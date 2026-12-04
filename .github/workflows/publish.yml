@@ -1,9 +1,9 @@
 # Publishes the single-file build maker to GitHub Pages.
 #
-# The page is one ~890 KB HTML file, which is too big to commit through the API,
-# so the workflow downloads the published copy at build time, deploys it, and
-# then keeps that copy in the repository. Later builds fall back to the copy in
-# the repository if the download is unavailable.
+# The page is one ~890 KB HTML file, too big to commit through the API, so this
+# workflow uses index.html from the repository (the first run fetched it and
+# committed it back). Edit or upload index.html in the repo and the site
+# republishes itself; no other setup is needed.
 name: Publish build maker
 
 on:
@@ -30,18 +30,21 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p public
-          urls="https://seed-parsley-s6o0c.ship.place/ https://pewter-acorn-pu646.ship.place/"
-          got=0
-          for url in $urls; do
-            for attempt in 1 2 3; do
-              if curl -fsSL --max-time 90 -o public/index.html "$url"; then got=1; break 2; fi
-              echo "retrying $url (attempt $attempt)"
-              sleep 8
-            done
-          done
-          if [ "$got" != "1" ]; then
-            echo "download unavailable; using the copy already in the repository"
+          if [ -s index.html ]; then
+            echo "using index.html from the repository"
             cp index.html public/index.html
+          else
+            echo "no index.html in the repository; fetching the published copy"
+            urls="https://seed-parsley-s6o0c.ship.place/ https://pewter-acorn-pu646.ship.place/"
+            got=0
+            for url in $urls; do
+              for attempt in 1 2 3; do
+                if curl -fsSL --max-time 90 -o public/index.html "$url"; then got=1; break 2; fi
+                echo "retrying $url (attempt $attempt)"
+                sleep 8
+              done
+            done
+            test "$got" = "1"
           fi
           test -s public/index.html
           grep -q "Tarnished Edition" public/index.html
