@@ -452,6 +452,52 @@
 
   .arm-block { min-width: 0; display: grid; gap: 4px; }
 
+  /* Whetblade unlockers and the damage-check inputs, above the weapon list. */
+  .arm-tools {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.16);
+  }
+
+  .arm-tool-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+  .mini-label {
+    font-size: 9.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--dim);
+    min-width: 74px;
+  }
+
+  .whet-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .whet-list .chip { font-size: 9.5px; padding: 3px 8px; letter-spacing: 0.04em; }
+
+  .mini-field { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--dim); }
+
+  .mini-field input {
+    width: 46px;
+    background: var(--panel-2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    color: var(--text);
+    font: inherit;
+    font-size: 10.5px;
+    padding: 2px 4px;
+    text-align: right;
+    -moz-appearance: textfield;
+  }
+
+  .mini-field input:focus { outline: none; border-color: var(--gold); }
+  .mini-field input::-webkit-outer-spin-button,
+  .mini-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .dmg-line { font-size: 10px; line-height: 1.4; color: var(--muted); margin: -1px 0 4px; }
+  .dmg-line b { color: var(--gold-bright); font-weight: 600; }
+
   /* Natural combos under an equipped armament. Collapsed by default so a full
      loadout of six weapons does not push the page down. */
   .combo {
@@ -533,6 +579,8 @@
   }
 
   .arm-controls select:focus { outline: none; border-color: var(--gold); }
+
+  .arm-controls select.ash-select { max-width: 158px; flex: 1 1 118px; }
 
   .step {
     display: inline-flex;
@@ -1007,6 +1055,19 @@
       <div class="col-mid">
         <section class="panel">
           <h2>Armaments <span class="hint" id="armamentWeight"></span></h2>
+          <div class="arm-tools">
+            <div class="arm-tool-row">
+              <span class="mini-label">Whetblades</span>
+              <div class="whet-list" id="whetList"></div>
+            </div>
+            <div class="arm-tool-row">
+              <span class="mini-label">Damage check</span>
+              <label class="mini-field">Motion <input id="dmgMv" type="number" min="10" max="300" step="5" value="100" />%</label>
+              <label class="mini-field">Defence <input id="dmgDef" type="number" min="0" max="400" step="10" value="120" /></label>
+              <label class="mini-field">Negation <input id="dmgNeg" type="number" min="0" max="90" step="5" value="20" />%</label>
+            </div>
+            <div class="foot">Untick a whetblade you have not found — its affinities fade out of the weapon menus. Damage is an estimate for the motion value and target you set here.</div>
+          </div>
           <div class="slot-list" id="armamentSlots"></div>
         </section>
 
@@ -1174,6 +1235,30 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   var AFFINITY_ORDER = ["Standard", "Heavy", "Keen", "Quality", "Fire", "Flame Art",
     "Lightning", "Sacred", "Magic", "Cold", "Poison", "Blood", "Occult"];
   var curveCache = {};
+
+  /* Whetblades unlock families of affinities. Without the matching one a weapon
+     can still hold an ash, but it cannot take that affinity. The Whetstone Knife
+     is the starting item and covers Standard. */
+  var WHETBLADES = [
+    { id: "knife", name: "Whetstone Knife", affinities: ["Standard"] },
+    { id: "iron", name: "Iron", affinities: ["Heavy", "Keen", "Quality"] },
+    { id: "glintstone", name: "Glintstone", affinities: ["Magic", "Cold"] },
+    { id: "redhot", name: "Red-Hot", affinities: ["Fire", "Flame Art"] },
+    { id: "sanctified", name: "Sanctified", affinities: ["Lightning", "Sacred"] },
+    { id: "black", name: "Black", affinities: ["Poison", "Blood", "Occult"] }
+  ];
+  var WHET_OF = {};
+  WHETBLADES.forEach(function (whet) {
+    whet.affinities.forEach(function (name) { WHET_OF[name] = whet; });
+  });
+  var ASH_MAP = {};
+  D.ashes.forEach(function (ash) { ASH_MAP[ash.n] = ash; });
+
+  function defaultWhetblades() {
+    var out = {};
+    WHETBLADES.forEach(function (whet) { out[whet.id] = true; });
+    return out;
+  }
 
   function normName(name) {
     return String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -1382,6 +1467,78 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     };
   }
 
+  function clampNumber(value, min, max, fallback) {
+    if (value == null || value === "") return fallback;
+    var n = Number(value);
+    if (!isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, Math.round(n)));
+  }
+
+  function whetbladeFor(affinity) {
+    return WHET_OF[affinity] || WHET_OF.Standard;
+  }
+
+  function affinityAllowed(name) {
+    var whet = whetbladeFor(name);
+    return !!(state && state.whet && state.whet[whet.id]);
+  }
+
+  /* Damage per hit. Attack power x motion value is compared with the target's
+     defence, which gives a multiplier (Fextralife, "Calculating Damage"):
+       ratio < 0.125   -> 0.10
+       ratio < 1       -> 0.10 + (ratio - 0.125)^2 / 2.552
+       ratio < 2.5     -> 0.70 - (2.5 - ratio)^2 / 7.5
+       ratio < 8       -> 0.90 - (8 - ratio)^2 / 151.25
+       otherwise       -> 0.90
+     Then damage = (1 - negation) x multiplier x attack power x motion value,
+     summed over the weapon's damage types. */
+  function defenseMultiplier(attack, defense) {
+    if (!defense || defense <= 0) return 0.9;
+    var ratio = attack / defense;
+    if (ratio < 0.125) return 0.1;
+    if (ratio < 1) return 0.1 + Math.pow(ratio - 0.125, 2) / 2.552;
+    if (ratio < 2.5) return 0.7 - Math.pow(2.5 - ratio, 2) / 7.5;
+    if (ratio < 8) return 0.9 - Math.pow(8 - ratio, 2) / 151.25;
+    return 0.9;
+  }
+
+  function damageFor(info) {
+    var mv = Math.max(0.1, num(state.dmg.mv) / 100);
+    var defense = num(state.dmg.def);
+    var negation = Math.max(0, Math.min(90, num(state.dmg.neg))) / 100;
+    var parts = (info.buffedParts || []).map(function (part) {
+      var attack = part.total * mv;
+      return {
+        typeId: part.typeId,
+        label: DAMAGE_NAMES[part.typeId],
+        total: attack * defenseMultiplier(attack, defense) * (1 - negation)
+      };
+    });
+    var total = parts.reduce(function (sum, part) { return sum + part.total; }, 0);
+    return { total: Math.floor(total), parts: parts };
+  }
+
+  function damagePartsText(damage) {
+    var parts = damage.parts.filter(function (part) { return part.total >= 1; });
+    if (parts.length < 2) return "";
+    return parts
+      .map(function (part) { return part.label.toLowerCase() + " " + Math.floor(part.total); })
+      .join(" · ");
+  }
+
+  /* Ashes the game lets this weapon carry: the ash's own affinity has to be one
+     the weapon supports. Somber armaments keep their fixed skill, so they get
+     no list at all. */
+  function ashesFor(weapon) {
+    if (!weapon) return [];
+    var names = Object.keys(weapon.a);
+    if (names.length < 2) return [];
+    return D.ashes.filter(function (ash) {
+      if (!keep(ash)) return false;
+      return ash.aff === "Standard" ? names.indexOf("Standard") !== -1 : names.indexOf(ash.aff) !== -1;
+    }).sort(function (a, b) { return a.n.localeCompare(b.n); });
+  }
+
   function affinitiesFor(weapon) {
     var keys = Object.keys(weapon.a);
     return AFFINITY_ORDER.filter(function (name) { return keys.indexOf(name) !== -1; })
@@ -1394,7 +1551,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var weapon = arWeapon(item.n);
     if (!weapon) return null;
     var affinity = state.aff[key] || "Standard";
-    if (!weapon.a[affinity]) affinity = "Standard";
+    if (!weapon.a[affinity] || !affinityAllowed(affinity)) affinity = "Standard";
     var entry = weapon.a[affinity];
     if (!entry) return null;
     var level = Math.max(0, Math.min(entry.x, Math.round(num(state.upg[key]))));
@@ -1406,11 +1563,15 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     result.parts.forEach(function (part) {
       buffedTotal += part.total * attackFactor(factors, part.typeId);
     });
+    var buffedParts = result.parts.map(function (part) {
+      return { typeId: part.typeId, total: part.total * attackFactor(factors, part.typeId) };
+    });
 
     return {
       weapon: weapon, entry: entry, affinity: affinity, level: level, max: entry.x,
       result: result,
       buffed: { total: Math.floor(buffedTotal) },
+      buffedParts: buffedParts,
       factors: factors
     };
   }
@@ -1538,7 +1699,10 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       buffs: [],
       upg: {},
       aff: {},
-      two: {}
+      two: {},
+      ash: {},
+      whet: defaultWhetblades(),
+      dmg: { mv: 100, def: 120, neg: 20 }
     };
   }
 
@@ -1560,6 +1724,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       "bt:Strength-knot Crystal Tear", "bt:Opaline Hardtear"],
     upg: { rh1: 25 },
     aff: { rh1: "Heavy" },
+    ash: { rh1: "Lion's Claw" },
     two: { rh1: true }
   };
 
@@ -1585,7 +1750,21 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       base.upg[slot.key] = Math.max(0, Math.min(40, Math.round(num(raw.upg && raw.upg[slot.key]))));
       base.aff[slot.key] = typeof (raw.aff && raw.aff[slot.key]) === "string" ? raw.aff[slot.key] : null;
       base.two[slot.key] = !!(raw.two && raw.two[slot.key]);
+      var ash = raw.ash && raw.ash[slot.key];
+      base.ash[slot.key] = typeof ash === "string" && ASH_MAP[ash] ? ash : null;
     });
+
+    base.whet = {};
+    WHETBLADES.forEach(function (whet) {
+      var owned = raw.whet && raw.whet[whet.id];
+      base.whet[whet.id] = owned == null ? true : !!owned;
+    });
+
+    base.dmg = {
+      mv: clampNumber(raw.dmg && raw.dmg.mv, 10, 300, 100),
+      def: clampNumber(raw.dmg && raw.dmg.def, 0, 400, 120),
+      neg: clampNumber(raw.dmg && raw.dmg.neg, 0, 90, 20)
+    };
 
     if (Array.isArray(raw.spells)) {
       base.spells = raw.spells.filter(function (id) { return typeof id === "string" && SPELL_MAP[id.slice(3)]; });
@@ -1893,8 +2072,10 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       select.setAttribute("aria-label", "Affinity");
       affinities.forEach(function (name) {
         var option = document.createElement("option");
+        var allowed = affinityAllowed(name);
         option.value = name;
-        option.textContent = name;
+        option.textContent = allowed ? name : name + " · needs " + whetbladeFor(name).name;
+        option.disabled = !allowed;
         if (name === info.affinity) option.selected = true;
         select.appendChild(option);
       });
@@ -1903,6 +2084,35 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
         changed();
       });
       controls.appendChild(select);
+    }
+
+    var ashOptions = ashesFor(info.weapon);
+    if (ashOptions.length) {
+      var ashSelect = document.createElement("select");
+      ashSelect.className = "ash-select";
+      ashSelect.setAttribute("aria-label", "Ash of War");
+      ashSelect.title = "The skill this armament uses. Picking one also applies the affinity it grants, if you own the whetblade.";
+      var noAsh = document.createElement("option");
+      noAsh.value = "";
+      noAsh.textContent = "No ash of war";
+      ashSelect.appendChild(noAsh);
+      ashOptions.forEach(function (ash) {
+        var option = document.createElement("option");
+        option.value = ash.n;
+        option.textContent = ash.sk + " · " + ash.aff;
+        if (state.ash[key] === ash.n) option.selected = true;
+        ashSelect.appendChild(option);
+      });
+      ashSelect.addEventListener("change", function () {
+        var name = ashSelect.value;
+        state.ash[key] = name || null;
+        var ash = name ? ASH_MAP[name] : null;
+        if (ash && ash.aff && ash.aff !== "Standard" && info.weapon.a[ash.aff] && affinityAllowed(ash.aff)) {
+          state.aff[key] = ash.aff;
+        }
+        changed();
+      });
+      controls.appendChild(ashSelect);
     }
 
     var step = document.createElement("div");
@@ -2370,6 +2580,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
             state.aff[key] = weapon && weapon.a.Standard ? "Standard" : null;
             state.upg[key] = 0;
             state.two[key] = false;
+            state.ash[key] = null;
             changed();
           }
         });
@@ -2699,11 +2910,16 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
         (info.affinity !== "Standard" ? " " + esc(info.affinity) : "") +
         (state.two[slot.key] ? " (2H)" : "") + "</span><b>" + info.buffed.total +
         (info.buffed.total !== info.result.total ? " <span class=\"inc\">(" + info.result.total + ")</span>" : "") + "</b></div>";
+      var damage = damageFor(info);
+      var skill = state.ash[slot.key];
+      html += '<div class="dmg-line">≈ <b>' + damage.total + "</b> damage per hit" +
+        (damagePartsText(damage) ? " · " + esc(damagePartsText(damage)) : "") +
+        (skill ? " · " + esc(skill) : "") + "</div>";
     });
     if (!anyAR) {
       html += '<div class="tally">No armament with attack data equipped.</div>';
     }
-    html += '<div class="foot">Includes stats, affinity and upgrade level. Buffs, weapon skills and enemy defence are not modelled.</div>';
+    html += '<div class="foot">Rating uses stats, affinity and upgrades. Damage uses the motion value and target defence above; buffs are included, talismans are not.</div>';
     html += "</div>";
 
     html += '<div class="sum-block">';
@@ -2767,10 +2983,42 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       t.armorWeight.toFixed(1) + " wt · poise " + t.poise;
     document.getElementById("spellSlots").textContent = t.slots + " slots";
     renderCharacter();
+    renderWhetblades();
+    syncDamageInputs();
     renderEquipment();
     renderSpells();
     renderBuffs();
     renderSummary();
+  }
+
+  function renderWhetblades() {
+    var host = document.getElementById("whetList");
+    if (!host) return;
+    host.innerHTML = "";
+    WHETBLADES.forEach(function (whet) {
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip" + (state.whet[whet.id] ? " on" : "");
+      chip.textContent = whet.name;
+      chip.title = whet.affinities.join(" · ") + " — untick if you have not found this whetblade";
+      chip.addEventListener("click", function () {
+        state.whet[whet.id] = !state.whet[whet.id];
+        ARMAMENTS.forEach(function (slot) {
+          if (state.aff[slot.key] && !affinityAllowed(state.aff[slot.key])) state.aff[slot.key] = "Standard";
+        });
+        changed();
+      });
+      host.appendChild(chip);
+    });
+  }
+
+  function syncDamageInputs() {
+    ["dmgMv", "dmgDef", "dmgNeg"].forEach(function (id) {
+      var input = document.getElementById(id);
+      if (!input) return;
+      var key = id === "dmgMv" ? "mv" : id === "dmgDef" ? "def" : "neg";
+      if (document.activeElement !== input) input.value = state.dmg[key];
+    });
   }
 
   /* ------------------------------------------------------------------ database */
@@ -3025,6 +3273,25 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     } else {
       fallback();
     }
+  });
+
+  /* ------ damage check: motion value, target defence and negation */
+
+  [
+    { id: "dmgMv", key: "mv", min: 10, max: 300 },
+    { id: "dmgDef", key: "def", min: 0, max: 400 },
+    { id: "dmgNeg", key: "neg", min: 0, max: 90 }
+  ].forEach(function (spec) {
+    var input = document.getElementById(spec.id);
+    if (!input) return;
+    input.addEventListener("input", function () {
+      state.dmg[spec.key] = clampNumber(input.value, spec.min, spec.max, state.dmg[spec.key]);
+      persist();
+      renderSummary();
+    });
+    input.addEventListener("change", function () {
+      input.value = state.dmg[spec.key];
+    });
   });
 
   /* ------------------------------------------------------------------ tabs */
