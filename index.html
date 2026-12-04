@@ -3286,6 +3286,10 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     if (!input) return;
     input.addEventListener("input", function () {
       state.dmg[spec.key] = clampNumber(input.value, spec.min, spec.max, state.dmg[spec.key]);
+      // Snap an over-large entry back straight away, so the box never shows a
+      // number the damage is not using. Small entries are left alone while
+      // typing and tidied up on blur.
+      if (Number(input.value) > spec.max) input.value = state.dmg[spec.key];
       persist();
       renderSummary();
     });
