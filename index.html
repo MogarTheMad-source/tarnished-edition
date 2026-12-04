@@ -2947,7 +2947,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       buffGroups.innerHTML = '<p class="empty">No buff matches that search.</p>';
     }
 
-    document.getElementById("buffCount").textContent = activeBuffList().length + " active";
+    var shown = activeBuffList().filter(function (buff) { return buff.slot !== "physick"; });
+    document.getElementById("buffCount").textContent = shown.length + " active";
   }
 
   /* ------------------------------------------------------------------ physick flask */
@@ -3158,8 +3159,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     html += '<div class="sum-title">Flask of Wondrous Physick</div>';
     if (tears.length) {
       tears.forEach(function (buff) {
-        html += '<div class="sum-row"><span>' + esc(buff.item.n) + "</span><b>" +
-          esc(buffEffectText(buff.item) || buff.item.e || "") + "</b></div>";
+        html += '<div class="tally" style="margin-bottom:3px"><b style="color:var(--gold-bright)">' +
+          esc(buff.item.n) + "</b> — " + esc(buffEffectText(buff.item) || buff.item.e || "") + "</div>";
       });
     } else {
       html += '<div class="tally">No tears mixed — choose up to two in the flask panel.</div>';
