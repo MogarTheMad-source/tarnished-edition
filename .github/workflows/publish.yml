@@ -1,9 +1,10 @@
 # Publishes the single-file build maker to GitHub Pages.
 #
-# The page is one ~900 KB HTML file, too big to write through the API. A page
-# update therefore arrives as update.patch.gz.b64: this workflow decodes it,
-# applies it to index.html, deploys the result and commits the updated page
-# back, so the repository always holds the published copy.
+# The page is one ~1 MB HTML file, too big to write through the API. A page
+# update therefore arrives as update.patch.xz.b64.part1of4 ... part4of4 (or the
+# older single update.patch.gz.b64): this workflow reassembles it, applies it to
+# index.html, deploys the result and commits the updated page back, so the
+# repository always holds the published copy.
 name: Publish build maker
 
 on:
@@ -29,7 +30,14 @@ jobs:
       - name: Apply the pending page update
         run: |
           set -euo pipefail
-          if [ -f update.patch.gz.b64 ] && [ -s index.html ]; then
+          if [ -f update.patch.xz.b64.part4of4 ] && [ -s index.html ]; then
+            cat update.patch.xz.b64.part1of4 update.patch.xz.b64.part2of4 \
+                update.patch.xz.b64.part3of4 update.patch.xz.b64.part4of4 > /tmp/update.xz.b64
+            base64 -d /tmp/update.xz.b64 | unxz > /tmp/update.patch
+            git apply --verbose /tmp/update.patch
+            rm update.patch.xz.b64.part*
+            echo "applied the pending update"
+          elif [ -f update.patch.gz.b64 ] && [ -s index.html ]; then
             base64 -d update.patch.gz.b64 | gunzip > /tmp/update.patch
             git apply --verbose /tmp/update.patch
             rm update.patch.gz.b64
@@ -56,13 +64,13 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain index.html update.patch.gz.b64)" ]; then
+          if [ -z "$(git status --porcelain index.html update.patch.*)" ]; then
             echo "repository copy already current"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A index.html update.patch.gz.b64
+          git add -A index.html update.patch.*
           git commit -m "Update published build maker [skip ci]"
           git push
 
