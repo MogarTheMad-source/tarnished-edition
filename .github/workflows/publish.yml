@@ -1,9 +1,9 @@
 # Publishes the single-file build maker to GitHub Pages.
 #
-# The page is one ~890 KB HTML file, too big to commit through the API, so this
-# workflow uses index.html from the repository (the first run fetched it and
-# committed it back). Edit or upload index.html in the repo and the site
-# republishes itself; no other setup is needed.
+# The page is one ~900 KB HTML file, too big to write through the API. A page
+# update therefore arrives as update.patch.gz.b64: this workflow decodes it,
+# applies it to index.html, deploys the result and commits the updated page
+# back, so the repository always holds the published copy.
 name: Publish build maker
 
 on:
@@ -26,29 +26,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Apply the pending page update
+        run: |
+          set -euo pipefail
+          if [ -f update.patch.gz.b64 ] && [ -s index.html ]; then
+            base64 -d update.patch.gz.b64 | gunzip > /tmp/update.patch
+            git apply --verbose /tmp/update.patch
+            rm update.patch.gz.b64
+            echo "applied the pending update"
+          else
+            echo "no pending update"
+          fi
+
       - name: Collect the page
         run: |
           set -euo pipefail
           mkdir -p public
-          if [ -s index.html ]; then
-            echo "using index.html from the repository"
-            cp index.html public/index.html
-          else
-            echo "no index.html in the repository; fetching the published copy"
-            urls="https://seed-parsley-s6o0c.ship.place/ https://pewter-acorn-pu646.ship.place/"
-            got=0
-            for url in $urls; do
-              for attempt in 1 2 3; do
-                if curl -fsSL --max-time 90 -o public/index.html "$url"; then got=1; break 2; fi
-                echo "retrying $url (attempt $attempt)"
-                sleep 8
-              done
-            done
-            test "$got" = "1"
-          fi
-          test -s public/index.html
-          grep -q "Tarnished Edition" public/index.html
-          cp public/index.html index.html
+          test -s index.html
+          grep -q "Tarnished Edition" index.html
+          cp index.html public/index.html
           touch public/.nojekyll
           ls -l public
 
@@ -56,17 +52,17 @@ jobs:
         with:
           path: public
 
-      - name: Keep a copy of the page in the repository
+      - name: Keep the updated page in the repository
         continue-on-error: true
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain -- index.html)" ]; then
+          if [ -z "$(git status --porcelain index.html update.patch.gz.b64)" ]; then
             echo "repository copy already current"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add -A index.html update.patch.gz.b64
           git commit -m "Update published build maker [skip ci]"
           git push
 
