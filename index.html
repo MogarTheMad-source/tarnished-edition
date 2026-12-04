@@ -484,8 +484,38 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
     min-width: 74px;
   }
 
-  .whet-list { display: flex; flex-wrap: wrap; gap: 4px; }
-  .whet-list .chip { font-size: 9.5px; padding: 3px 8px; letter-spacing: 0.04em; }
+  .whet-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  /* Sized for a thumb, not a cursor: these are the only way to unlock affinities. */
+  .whet-list .chip {
+    font-size: 10px;
+    padding: 7px 11px;
+    letter-spacing: 0.04em;
+    min-height: 32px;
+    touch-action: manipulation;
+  }
+
+  /* Ash of War: a button that opens the searchable picker. */
+  .ash-pick {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font: inherit;
+    font-size: 11px;
+    padding: 6px 10px;
+    min-height: 32px;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ash-pick:hover { border-color: var(--line-strong); }
+  .ash-pick.on { border-color: var(--line); background: rgba(201, 169, 95, 0.07); }
+  .ash-pick .ash-name { color: var(--gold-bright); }
+  .ash-pick .ash-aff { font-size: 9.5px; color: var(--dim); letter-spacing: 0.04em; }
+
+  .arm-fixed { font-size: 9.5px; color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; }
 
   /* The weapon's own motion values, one chip per attack type. */
   .attack-chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -2241,26 +2271,31 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var armName = (resolve(state.slots[key]) || {}).n;
     var ashOptions = ashesFor(info.weapon, armName);
     if (ashOptions.length) {
-      var ashSelect = document.createElement("select");
-      ashSelect.className = "ash-select";
-      ashSelect.setAttribute("aria-label", "Ash of War");
-      ashSelect.title = "The skill this armament uses. This only picks the skill — the affinity is set by the whetblade menu, so the two are independent.";
-      var noAsh = document.createElement("option");
-      noAsh.value = "";
-      noAsh.textContent = "No ash of war";
-      ashSelect.appendChild(noAsh);
-      ashOptions.forEach(function (ash) {
-        var option = document.createElement("option");
-        option.value = ash.n;
-        option.textContent = ash.sk + " · " + ash.aff;
-        if (state.ash[key] === ash.n) option.selected = true;
-        ashSelect.appendChild(option);
+      // Swapping in a weapon that cannot hold the chosen ash drops it, rather
+      // than leaving a skill on the sheet that the menu no longer shows.
+      if (state.ash[key] && !ashOptions.some(function (ash) { return ash.n === state.ash[key]; })) {
+        state.ash[key] = null;
+      }
+      var chosen = state.ash[key] ? ASH_MAP[state.ash[key]] : null;
+      var ashBtn = document.createElement("button");
+      ashBtn.type = "button";
+      ashBtn.className = "ash-pick" + (chosen ? " on" : "");
+      ashBtn.setAttribute("aria-label", "Ash of War");
+      ashBtn.title = "Pick the skill this armament uses. Only the skill changes — the affinity stays with the whetblades.";
+      ashBtn.innerHTML = '<span class="ash-name">' + esc(chosen ? skillLabel(chosen) : "Ash of war") + "</span>" +
+        '<span class="ash-aff">' + esc(chosen ? "grants " + chosen.aff : ashOptions.length + " available") + "</span>";
+      ashBtn.addEventListener("click", function () {
+        openAshPicker(key, ashOptions);
       });
-      ashSelect.addEventListener("change", function () {
-        state.ash[key] = ashSelect.value || null;
-        changed();
-      });
-      controls.appendChild(ashSelect);
+      controls.appendChild(ashBtn);
+    } else if (affinities.length <= 1) {
+      // Somber armaments: fixed skill, no affinity choice. Say so instead of
+      // leaving two empty gaps in the row.
+      var fixed = document.createElement("span");
+      fixed.className = "arm-fixed";
+      fixed.textContent = "fixed skill";
+      fixed.title = "Somber armaments keep the skill and affinity they were made with.";
+      controls.appendChild(fixed);
     }
 
     var step = document.createElement("div");
@@ -2326,6 +2361,38 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     controls.appendChild(badge);
 
     return controls;
+  }
+
+  // The data calls the basic parry "Parry Skill"; players know it as Parry.
+  function skillLabel(ash) {
+    return String(ash.sk || ash.n).replace(/\s+Skill$/, "");
+  }
+
+  /* The ash list is long, so it opens in the same searchable picker as the
+     weapons instead of a native dropdown that is a scrollbar on a phone. */
+  function openAshPicker(key, ashOptions) {
+    var items = ashOptions.map(function (ash) {
+      var label = skillLabel(ash);
+      return {
+        id: ash.n,
+        name: label,
+        meta: "grants " + ash.aff,
+        // Skip the ash name when it repeats the skill, as "Parry" does.
+        sub: ash.n === label ? "" : ash.n,
+        group: "Ashes of War",
+        dlc: !!ash.dlc
+      };
+    });
+    items.unshift({ id: "", name: "No ash of war", meta: "keep the weapon's own skill", sub: "" });
+    openPicker({
+      title: "Choose an Ash of War",
+      items: items,
+      placeholder: "Search by skill, ash name or affinity…",
+      onPick: function (picked) {
+        state.ash[key] = picked ? picked : null;
+        changed();
+      }
+    });
   }
 
   function armorItems(cats) {
