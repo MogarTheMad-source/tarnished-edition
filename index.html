@@ -478,7 +478,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
   /* Plain-language guide to every figure on the page. */
   #statGuide { margin-top: 14px; scroll-margin-top: calc(var(--top-h, 74px) + 12px); }
   #aboutPlanner { margin-top: 14px; }
-  .share-page { min-height: 38px; }
+  .share-page { min-height: 44px; }
   .guide-intro { font-size: 11px; line-height: 1.5; color: var(--dim); margin: 4px 0 10px; }
   .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; align-items: start; }
   .guide-group { border-top: 1px solid rgba(255, 255, 255, 0.05); }
@@ -5020,6 +5020,12 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   function effectiveStats() {
     var out = Object.assign({}, state.stats);
+    var rune = greatRuneByName(state.rune);
+    if (rune && rune.stats) {
+      STATS.forEach(function (stat) {
+        out[stat.key] = Math.min(99, num(out[stat.key]) + rune.stats);
+      });
+    }
     activeBuffList().forEach(function (buff) {
       var stats = (buff.item.fx || {}).stats || {};
       Object.keys(stats).forEach(function (key) {
@@ -5057,7 +5063,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   }
 
   function maxLoadBreakdown() {
-    var base = maxLoad(state.stats.endurance);
+    var base = maxLoad(effectiveStats().endurance);
     var bonus = buffFactors().extra.load;
     TALISMANS.forEach(function (slot) {
       var item = resolve(state.slots[slot.key]);
@@ -5443,7 +5449,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   }
 
   function resolve(id) {
-    if (!id) return null;
+    if (!id || typeof id !== "string") return null;
     var kind = id.slice(0, id.indexOf(":"));
     var name = id.slice(id.indexOf(":") + 1);
     if (kind === "w") return WEAPON_MAP[name] || null;
@@ -5764,7 +5770,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   function requirementIssues() {
     var issues = [];
-    var stats = state.stats;
+    // Runes and stat buffs count toward wielding requirements, as in game.
+    var stats = effectiveStats();
 
     function check(label, reqs, reqKeys) {
       var missing = [];
@@ -7650,7 +7657,9 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     if (!input) return;
     input.addEventListener("input", function () {
       state.bless[spec.key] = clampNumber(input.value, 0, spec.max, state.bless[spec.key]);
-      if (Number(input.value) > spec.max) input.value = state.bless[spec.key];
+      if (input.value !== "" && (Number(input.value) < 0 || Number(input.value) > spec.max)) {
+        input.value = state.bless[spec.key];
+      }
       persist();
       renderBlessingEffects();
       renderEquipment();
@@ -8150,12 +8159,12 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   }
 
   function buildDetailHtml(build) {
-    var payload = build.payload || {};
-    var stats = payload.stats || {};
-    var slots = payload.slots || {};
-    var upg = payload.upg || {};
-    var aff = payload.aff || {};
-    var ash = payload.ash || {};
+    var payload = build.payload && typeof build.payload === "object" ? build.payload : {};
+    var stats = payload.stats && typeof payload.stats === "object" ? payload.stats : {};
+    var slots = payload.slots && typeof payload.slots === "object" ? payload.slots : {};
+    var upg = payload.upg && typeof payload.upg === "object" ? payload.upg : {};
+    var aff = payload.aff && typeof payload.aff === "object" ? payload.aff : {};
+    var ash = payload.ash && typeof payload.ash === "object" ? payload.ash : {};
     var lines = [];
     [
       ["rh1", "Right 1"], ["rh2", "Right 2"], ["rh3", "Right 3"],
@@ -8176,8 +8185,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       if (ashItem) extra += " · Ash of War: " + skillLabel(ashItem);
       lines.push('<div><b>' + esc(pair[1]) + "</b> " + esc(item.n) + esc(extra) + "</div>");
     });
-    var spellNames = (payload.spells || []).map(resolve).filter(Boolean).map(function (s) { return s.n; });
-    var buffNames = (payload.buffs || []).map(resolve).filter(Boolean).map(function (b) { return b.n; });
+    var spellNames = (Array.isArray(payload.spells) ? payload.spells : []).map(resolve).filter(Boolean).map(function (s) { return s.n; });
+    var buffNames = (Array.isArray(payload.buffs) ? payload.buffs : []).map(resolve).filter(Boolean).map(function (b) { return b.n; });
     var bless = payload.bless || {};
     var blessLine = (bless.scadu || bless.spirit)
       ? '<div class="build-note">Scadutree ' + esc(bless.scadu || 0) + " · Revered Spirit " + esc(bless.spirit || 0) + "</div>"
@@ -8368,7 +8377,14 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
           title: document.title,
           text: "A free Elden Ring build planner, base game and Shadow of the Erdtree.",
           url: url
-        }).catch(function () { /* cancelled */ });
+        }).catch(function (err) {
+          // Cancelling the share sheet is normal; any other failure still
+          // leaves the visitor a way to pass the link on.
+          if (err && err.name === "AbortError") return;
+          copyLink(url, function (ok) {
+            toast(ok ? "Link copied — pass it on" : "Could not copy the link");
+          });
+        });
         return;
       }
       copyLink(url, function (ok) {
