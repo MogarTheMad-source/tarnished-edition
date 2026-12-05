@@ -1388,10 +1388,10 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
               <b class="rune-val" id="runeNext"><span id="runeNextNum"></span><span class="rune-unit" id="runeNextUnit"> runes</span></b>
             </div>
             <div class="rune-row">
-              <span class="rune-key">Total from level 1</span>
+              <span class="rune-key">Total since class start</span>
               <b class="rune-val gold" id="runeTotal"><span id="runeTotalNum"></span><span class="rune-unit"> runes</span></b>
             </div>
-            <div class="rune-foot">Runes for the next level, and for the whole climb up from level 1.</div>
+            <div class="rune-foot">Runes for the next level, and every rune spent since this class began.</div>
           </div>
           <details class="about">
             <summary>About the classes and the two packs</summary>
@@ -1516,20 +1516,53 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   /* ------------------------------------------------------------------ static data */
 
+  // Each class also carries the kit the game hands you on the character screen:
+  // right- and left-hand armaments plus the four armour pieces.
   var CLASSES = [
-    { name: "Vagabond",   stats: { vigor: 15, mind: 10, endurance: 11, strength: 14, dexterity: 13, intelligence: 9, faith: 9, arcane: 7 } },
-    { name: "Warrior",    stats: { vigor: 11, mind: 12, endurance: 11, strength: 10, dexterity: 16, intelligence: 10, faith: 8, arcane: 9 } },
-    { name: "Hero",       stats: { vigor: 14, mind: 9, endurance: 12, strength: 16, dexterity: 9, intelligence: 7, faith: 8, arcane: 11 } },
-    { name: "Bandit",     stats: { vigor: 10, mind: 11, endurance: 10, strength: 9, dexterity: 13, intelligence: 9, faith: 8, arcane: 14 } },
-    { name: "Astrologer", stats: { vigor: 9, mind: 15, endurance: 9, strength: 8, dexterity: 12, intelligence: 16, faith: 7, arcane: 9 } },
-    { name: "Prophet",    stats: { vigor: 10, mind: 14, endurance: 8, strength: 11, dexterity: 10, intelligence: 7, faith: 16, arcane: 10 } },
-    { name: "Confessor",  stats: { vigor: 10, mind: 13, endurance: 10, strength: 12, dexterity: 12, intelligence: 9, faith: 14, arcane: 9 } },
-    { name: "Samurai",    stats: { vigor: 12, mind: 11, endurance: 13, strength: 12, dexterity: 15, intelligence: 9, faith: 8, arcane: 8 } },
-    { name: "Prisoner",   stats: { vigor: 11, mind: 12, endurance: 11, strength: 11, dexterity: 14, intelligence: 14, faith: 6, arcane: 9 } },
-    { name: "Wretch",     stats: { vigor: 10, mind: 10, endurance: 10, strength: 10, dexterity: 10, intelligence: 10, faith: 10, arcane: 10 } },
+    { name: "Vagabond",   stats: { vigor: 15, mind: 10, endurance: 11, strength: 14, dexterity: 13, intelligence: 9, faith: 9, arcane: 7 },
+      gear: { rh1: "w:Longsword", rh2: "w:Halberd", lh1: "s:Heater Shield",
+        head: "a:Vagabond Knight Helm", chest: "a:Vagabond Knight Armor",
+        arms: "a:Vagabond Knight Gauntlets", legs: "a:Vagabond Knight Greaves" } },
+    { name: "Warrior",    stats: { vigor: 11, mind: 12, endurance: 11, strength: 10, dexterity: 16, intelligence: 10, faith: 8, arcane: 9 },
+      gear: { rh1: "w:Scimitar", lh1: "w:Scimitar", lh2: "s:Riveted Wooden Shield",
+        head: "a:Blue Cloth Cowl", chest: "a:Blue Cloth Vest",
+        arms: "a:Warrior Gauntlets", legs: "a:Warrior Greaves" } },
+    { name: "Hero",       stats: { vigor: 14, mind: 9, endurance: 12, strength: 16, dexterity: 9, intelligence: 7, faith: 8, arcane: 11 },
+      gear: { rh1: "w:Battle Axe", lh1: "s:Large Leather Shield",
+        head: "a:Champion Headband", chest: "a:Champion Pauldron",
+        arms: "a:Champion Bracers", legs: "a:Champion Greaves" } },
+    { name: "Bandit",     stats: { vigor: 10, mind: 11, endurance: 10, strength: 9, dexterity: 13, intelligence: 9, faith: 8, arcane: 14 },
+      gear: { rh1: "w:Great Knife", rh2: "w:Shortbow", lh1: "s:Buckler",
+        head: "a:Bandit Mask", chest: "a:Bandit Garb",
+        arms: "a:Bandit Manchettes", legs: "a:Bandit Boots" } },
+    { name: "Astrologer", stats: { vigor: 9, mind: 15, endurance: 9, strength: 8, dexterity: 12, intelligence: 16, faith: 7, arcane: 9 },
+      gear: { rh1: "w:Short Sword", rh2: "w:Astrologer's Staff", lh1: "s:Scripture Wooden Shield",
+        head: "a:Astrologer Hood", chest: "a:Astrologer Robe",
+        arms: "a:Astrologer Gloves", legs: "a:Astrologer Trousers" } },
+    { name: "Prophet",    stats: { vigor: 10, mind: 14, endurance: 8, strength: 11, dexterity: 10, intelligence: 7, faith: 16, arcane: 10 },
+      gear: { rh1: "w:Short Spear", rh2: "w:Finger Seal", lh1: "s:Rickety Shield",
+        head: "a:Prophet Blindfold", chest: "a:Prophet Robe", legs: "a:Prophet Trousers" } },
+    { name: "Confessor",  stats: { vigor: 10, mind: 13, endurance: 10, strength: 12, dexterity: 12, intelligence: 9, faith: 14, arcane: 9 },
+      gear: { rh1: "w:Broadsword", rh2: "w:Finger Seal", lh1: "s:Blue Crest Heater Shield",
+        head: "a:Confessor Hood", chest: "a:Confessor Armor",
+        arms: "a:Confessor Gloves", legs: "a:Confessor Boots" } },
+    { name: "Samurai",    stats: { vigor: 12, mind: 11, endurance: 13, strength: 12, dexterity: 15, intelligence: 9, faith: 8, arcane: 8 },
+      gear: { rh1: "w:Uchigatana", rh2: "w:Longbow", lh1: "s:Red Thorn Roundshield",
+        head: "a:Land Of Reeds Helm", chest: "a:Land Of Reeds Armor",
+        arms: "a:Land Of Reeds Gauntlets", legs: "a:Land Of Reeds Greaves" } },
+    { name: "Prisoner",   stats: { vigor: 11, mind: 12, endurance: 11, strength: 11, dexterity: 14, intelligence: 14, faith: 6, arcane: 9 },
+      gear: { rh1: "w:Estoc", rh2: "w:Glintstone Staff", lh1: "s:Rift Shield",
+        head: "a:Prisoner Iron Mask", chest: "a:Prisoner Clothing", legs: "a:Prisoner Trousers" } },
+    { name: "Wretch",     stats: { vigor: 10, mind: 10, endurance: 10, strength: 10, dexterity: 10, intelligence: 10, faith: 10, arcane: 10 },
+      gear: { rh1: "w:Club" } },
     // Tarnished Pack (patch 1.17)
-    { name: "Heavy Knight", stats: { vigor: 14, mind: 8, endurance: 17, strength: 15, dexterity: 11, intelligence: 7, faith: 8, arcane: 9 }, tp: true },
-    { name: "Idus Knight",  stats: { vigor: 10, mind: 12, endurance: 11, strength: 13, dexterity: 15, intelligence: 8, faith: 11, arcane: 6 }, tp: true }
+    { name: "Heavy Knight", stats: { vigor: 14, mind: 8, endurance: 17, strength: 15, dexterity: 11, intelligence: 7, faith: 8, arcane: 9 }, tp: true,
+      gear: { rh1: "w:Hefty Scimitar", head: "a:Steel Helm", chest: "a:Steel Armor",
+        arms: "a:Steel Gauntlets", legs: "a:Steel Greaves" } },
+    { name: "Idus Knight",  stats: { vigor: 10, mind: 12, endurance: 11, strength: 13, dexterity: 15, intelligence: 8, faith: 11, arcane: 6 }, tp: true,
+      gear: { rh1: "w:Idus Sword", lh1: "s:Silver Grooved Shield",
+        head: "a:Silver Grooved Helm", chest: "a:Silver Grooved Armor",
+        arms: "a:Silver Grooved Gauntlets", legs: "a:Silver Grooved Greaves" } }
   ];
 
   var STATS = [
@@ -2141,6 +2174,13 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return total;
   }
 
+  /* Runes spent since this class's own starting level, so a fresh character
+     reads zero instead of the price of the levels it was born with. */
+  function runesSinceStart() {
+    var start = levelOf(classByName(state.cls).stats);
+    return Math.max(0, runesToLevel(levelOf(state.stats)) - runesToLevel(start));
+  }
+
   /* Maximum equip load by Endurance (Fextralife / wiki.gg formulas), keeping the
      first decimal the way the published table does: 11 -> 49.8, 45 -> 97.9. */
   function maxLoad(endurance) {
@@ -2219,16 +2259,30 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   var state = null;
 
+  function emptySlots() {
+    return {
+      rh1: null, rh2: null, rh3: null, lh1: null, lh2: null, lh3: null,
+      head: null, chest: null, arms: null, legs: null,
+      t1: null, t2: null, t3: null, t4: null
+    };
+  }
+
+  /* The kit a class starts with, in the same slot shape as the build. */
+  function starterSlots(className) {
+    var slots = emptySlots();
+    var gear = classByName(className).gear || {};
+    Object.keys(gear).forEach(function (key) {
+      if (slots.hasOwnProperty(key) && resolve(gear[key])) slots[key] = gear[key];
+    });
+    return slots;
+  }
+
   function freshState() {
     return {
       name: "Unnamed Tarnished",
       cls: "Vagabond",
       stats: Object.assign({}, classByName("Vagabond").stats),
-      slots: {
-        rh1: null, rh2: null, rh3: null, lh1: null, lh2: null, lh3: null,
-        head: null, chest: null, arms: null, legs: null,
-        t1: null, t2: null, t3: null, t4: null
-      },
+      slots: starterSlots("Vagabond"),
       spells: [],
       buffs: [],
       upg: {},
@@ -2275,8 +2329,12 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       base.stats[s.key] = value ? Math.max(1, Math.min(99, Math.round(value))) : cls.stats[s.key];
     });
 
+    // A saved build keeps exactly the gear it was saved with, even an empty
+    // slot. Only a state with no slots at all gets the class's starting kit.
+    var savedSlots = raw.slots && typeof raw.slots === "object" ? raw.slots : null;
+    base.slots = savedSlots ? emptySlots() : starterSlots(cls.name);
     Object.keys(base.slots).forEach(function (key) {
-      var id = raw.slots && raw.slots[key];
+      var id = savedSlots && savedSlots[key];
       if (typeof id === "string" && resolve(id)) base.slots[key] = id;
     });
 
@@ -2847,7 +2905,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       nextNum.textContent = formatRunes(runeCost(level));
       nextUnit.textContent = " runes";
     }
-    document.getElementById("runeTotalNum").textContent = formatRunes(runesToLevel(level));
+    document.getElementById("runeTotalNum").textContent = formatRunes(runesSinceStart());
   }
 
   // A stat typed into its field redraws only what depends on stats, so the
@@ -2873,6 +2931,17 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       chip.addEventListener("click", function () {
         state.cls = cls.name;
         state.stats = Object.assign({}, cls.stats);
+        // A class change starts you over in its own kit, with none of the last
+        // class's upgrades or affinities left on the weapons.
+        state.slots = starterSlots(cls.name);
+        ARMAMENTS.forEach(function (slot) {
+          var item = resolve(state.slots[slot.key]);
+          var weapon = item && arWeapon(item.n);
+          state.aff[slot.key] = weapon && weapon.a.Standard ? "Standard" : null;
+          state.upg[slot.key] = 0;
+          state.two[slot.key] = false;
+          state.ash[slot.key] = null;
+        });
         changed();
       });
       classRow.appendChild(chip);
@@ -3544,7 +3613,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
     html += '<div class="sum-block">';
     html += '<div class="sum-row"><span>Level</span><b>' + level + " · " + esc(state.cls) + "</b></div>";
-    html += '<div class="sum-row"><span>Total runes</span><b>' + formatRunes(runesToLevel(level)) + "</b></div>";
+    html += '<div class="sum-row"><span>Runes since start</span><b>' + formatRunes(runesSinceStart()) + "</b></div>";
     html += '<div class="sum-row"><span>Equip load</span><b>' + t.weight.toFixed(1) + " / " + max.toFixed(1) + "</b></div>";
     if (load.bonus) {
       html += '<div class="foot">Max load ' + load.base.toFixed(1) +
