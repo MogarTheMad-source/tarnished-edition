@@ -3752,6 +3752,78 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return list.length ? list[Math.floor(Math.random() * list.length)] : null;
   }
 
+  // Pick at random, but let likely picks come up more often. Nothing is ever
+  // ruled out (unless its weight is zero), so rolls stay surprising.
+  function weightedPick(list, weightOf) {
+    if (!list.length) return null;
+    var total = 0;
+    var weights = list.map(function (item) {
+      var weight = Math.max(0.001, num(weightOf(item)));
+      total += weight;
+      return weight;
+    });
+    var roll = Math.random() * total;
+    for (var i = 0; i < list.length; i++) {
+      roll -= weights[i];
+      if (roll <= 0) return list[i];
+    }
+    return list[list.length - 1];
+  }
+
+  var OFFENCE = [
+    ["Str", "strength", "str"], ["Dex", "dexterity", "dex"],
+    ["Int", "intelligence", "int"], ["Fai", "faith", "fai"],
+    ["Arc", "arcane", "arc"]
+  ];
+
+  // The shapes a random build can take. Weighted, so outliers still happen.
+  var ARCHETYPES = [
+    { lead: "strength", focus: { strength: 4.6, vigor: 2.4, endurance: 2.2 } },
+    { lead: "dexterity", focus: { dexterity: 4.6, vigor: 2.4, endurance: 2 } },
+    { lead: "intelligence", focus: { intelligence: 4.6, mind: 3, vigor: 1.8 } },
+    { lead: "faith", focus: { faith: 4.6, mind: 2.6, vigor: 2 } },
+    { lead: "arcane", focus: { arcane: 4.4, vigor: 2.4, mind: 1.8 } },
+    { lead: "strength", focus: { strength: 3.2, dexterity: 3.2, vigor: 2.2, endurance: 1.8 } },
+    { lead: "vigor", focus: { vigor: 4, endurance: 3, strength: 2, dexterity: 2 } }
+  ];
+
+  // A weapon suits a rolled build when its damage actually grows with the
+  // build's best stats, and when it stays inside the weight it can carry.
+  function weaponFit(weapon, stats, classFamily) {
+    var arData = arWeapon(weapon.n);
+    var entry = arData && arData.a && arData.a.Standard;
+    if (!entry) return 0;
+    var ar = calcAR(entry, stats, entry.x, false, false, arData.t);
+    var power = ar ? ar.total : 60;
+
+    // Which attributes the weapon's damage scales with at all.
+    var scaling = {};
+    var table = AR && AR.aec ? AR.aec[entry.e] : null;
+    if (table) {
+      Object.keys(table).forEach(function (typeId) {
+        Object.keys(table[typeId] || {}).forEach(function (stat) { scaling[stat] = true; });
+      });
+    }
+
+    var top = OFFENCE.reduce(function (best, pair) {
+      return Math.max(best, num(stats[pair[1]]));
+    }, 0);
+    var best = OFFENCE.filter(function (pair) { return num(stats[pair[1]]) >= top - 5; });
+    var fit = 1;
+
+    var sharesTop = best.some(function (pair) { return scaling[pair[2]]; });
+    fit += sharesTop ? 0.8 : -0.6;
+
+    best.forEach(function (pair) {
+      if (num((weapon.r || {})[pair[0]]) > 0) fit += 0.2;
+    });
+    if (classFamily && weaponClassName(weapon, weapon.n) === classFamily) fit += 0.5;
+
+    var capacity = Math.max(1, maxLoad(stats.endurance) * 0.55);
+    var weightFit = Math.max(0.3, 1 - num(weapon.w) / capacity);
+    return Math.pow(Math.max(1, power), 0.55) * Math.pow(Math.max(0.12, fit), 2.2) * weightFit;
+  }
+
   function rollRandomBuild() {
     if (!randomLevel) return;
     var target = Math.round(num(randomLevel.value)) || 150;
@@ -3762,13 +3834,26 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var cls = pickOne(pool) || CLASSES[0];
     var stats = Object.assign({}, cls.stats);
 
+    // Give the build a shape instead of spreading points evenly: one archetype
+    // leads, but every attribute keeps a chance, so rolls still surprise.
+    var archetype = weightedPick(ARCHETYPES, function (plan) {
+      var own = num(cls.stats[plan.lead]);
+      var bestClass = OFFENCE.reduce(function (top, pair) {
+        return Math.max(top, num(cls.stats[pair[1]]));
+      }, 0);
+      return own >= bestClass - 2 ? 3 : 1;
+    }) || ARCHETYPES[0];
+
     // Spend the levels one at a time so no attribute shoots up alone. A level
     // is the attribute total minus 79, the lowest a level 1 character can have.
     var points = target + 79 - statSum(stats);
     while (points > 0) {
       var open = STATS.filter(function (s) { return stats[s.key] < 99; });
       if (!open.length) break;
-      stats[pickOne(open).key] += 1;
+      var pick = weightedPick(open, function (s) {
+        return 0.7 + num(archetype.focus[s.key]);
+      });
+      stats[pick.key] += 1;
       points -= 1;
     }
 
@@ -3781,17 +3866,58 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     state.two = {};
     state.ash = {};
 
-    var weapon = pickOne(D.weapons.filter(function (w) { return keep(w) && meetsReqs(w, stats); }));
+    // Weapon: usually one that grows with the rolled stats, sometimes anything usable.
+    var startWeapon = resolve(cls.gear && cls.gear.rh1);
+    var classFamily = startWeapon ? weaponClassName(startWeapon, startWeapon.n) : "";
+    // Casting tools are left out: the roll clears memorised spells, so a staff
+    // or seal would be a dead hand. Every other weapon class stays in the hat.
+    var usable = D.weapons.filter(function (w) {
+      var arData = arWeapon(w.n);
+      return keep(w) && meetsReqs(w, stats) && arData && arData.a && arData.a.Standard &&
+        w.c !== "Glintstone Staff" && w.c !== "Sacred Seal";
+    });
+    // Score every candidate, then roll inside the best-fitting shortlist. The
+    // shortlist keeps the spread wide (the whole top third is still in play),
+    // while the odd wildcard keeps the surprise.
+    var scored = usable.map(function (w) {
+      return { weapon: w, score: weaponFit(w, stats, classFamily) };
+    }).sort(function (a, b) { return b.score - a.score; });
+    var shortlist = scored.slice(0, Math.min(18, Math.max(8, Math.round(scored.length / 14))));
+    var weapon = Math.random() < 0.07
+      ? pickOne(usable)
+      : (weightedPick(shortlist, function (c) { return c.score; }) || {}).weapon;
     if (weapon) state.slots.rh1 = "w:" + weapon.n;
 
+    // Shield, weighted towards what the build can comfortably hold.
     var shields = D.shields.filter(function (s) { return keep(s) && meetsReqs(s, stats); });
-    if (shields.length && Math.random() < 0.7) state.slots.lh1 = "s:" + pickOne(shields).n;
+    if (shields.length && Math.random() < 0.75) {
+      var shield = weightedPick(shields, function (s) {
+        var big = /Greatshield/.test(s.c) ? (num(stats.strength) >= 30 ? 1.6 : 0.5) : 1;
+        return big * Math.max(0.3, 1 - num(s.w) / Math.max(1, maxLoad(stats.endurance) * 0.5));
+      });
+      state.slots.lh1 = "s:" + shield.n;
+    }
 
+    // Armour: style follows the build, and heavy pieces lose favour once the
+    // character is close to its carrying limit, so a roll stays playable.
+    var physical = num(stats.strength) + num(stats.dexterity) >=
+      num(stats.intelligence) + num(stats.faith) + num(stats.arcane);
+    var carry = maxLoad(stats.endurance) * 0.7;
+    var carried = weapon ? num(weapon.w) : 0;
+    if (state.slots.lh1) carried += num((resolve(state.slots.lh1) || {}).w);
     ARMOR.forEach(function (slot) {
-      var piece = pickOne(D.armors.filter(function (a) {
+      var candidates = D.armors.filter(function (a) {
         return slot.cats.indexOf(a.c) !== -1 && keep(a);
-      }));
-      if (piece) state.slots[slot.key] = "a:" + piece.n;
+      });
+      var piece = weightedPick(candidates, function (a) {
+        var room = carry - carried - num(a.w);
+        var style = physical ? Math.min(1.6, 0.6 + num(a.w) / 9) : Math.max(0.3, 1 - num(a.w) / 28);
+        return style * (room >= 0 ? 1 : 0.08);
+      });
+      if (piece) {
+        state.slots[slot.key] = "a:" + piece.n;
+        carried += num(piece.w);
+      }
     });
 
     var worn = {};
@@ -3804,6 +3930,30 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
         worn[talisman.n] = true;
       }
     });
+
+    // Last check: if the total still creeps past what the character can carry,
+    // trade the heaviest armour down until it fits.
+    var safety = 0;
+    while (totals().weight > maxLoadBreakdown().value && safety < 40) {
+      safety += 1;
+      var heaviestKey = null;
+      var heaviestW = -1;
+      ARMOR.forEach(function (slot) {
+        var item = resolve(state.slots[slot.key]);
+        if (item && num(item.w) > heaviestW) {
+          heaviestW = num(item.w);
+          heaviestKey = slot.key;
+        }
+      });
+      if (!heaviestKey) break;
+      var cats = [];
+      ARMOR.forEach(function (slot) { if (slot.key === heaviestKey) cats = slot.cats; });
+      var swap = pickOne(D.armors.filter(function (a) {
+        return cats.indexOf(a.c) !== -1 && keep(a) && num(a.w) < heaviestW;
+      }));
+      if (!swap) break;
+      state.slots[heaviestKey] = "a:" + swap.n;
+    }
 
     // Upgrade and infuse whatever was rolled, using only the whetblades on hand.
     ARMAMENTS.forEach(function (slot) {
