@@ -47,6 +47,13 @@ jobs:
             echo "no pending update"
           fi
 
+      - name: Draw the home-screen icons
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/icon-venv
+          /tmp/icon-venv/bin/pip install --quiet pillow
+          /tmp/icon-venv/bin/python scripts/make_app_icons.py public/icons
+
       - name: Collect the page
         run: |
           set -euo pipefail
@@ -54,8 +61,13 @@ jobs:
           test -s index.html
           grep -q "Tarnished Edition" index.html
           cp index.html public/index.html
+          # Home-screen app files: manifest and service worker (icons are drawn above).
+          test -s manifest.webmanifest
+          test -s sw.js
+          cp manifest.webmanifest public/manifest.webmanifest
+          cp sw.js public/sw.js
           touch public/.nojekyll
-          ls -l public
+          ls -l public public/icons
 
       - uses: actions/upload-pages-artifact@v3
         with:
