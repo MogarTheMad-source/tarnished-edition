@@ -701,6 +701,17 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
   /* ---------------- DLC blessings ---------------- */
   .bless-box { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 
+  .rune-pick {
+    width: 100%;
+    margin-top: 2px;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.14);
+    padding: 9px 10px;
+  }
+
+  .rune-pick .pick-name { font-size: 12px; }
+  .rune-pick .pick-sub { white-space: normal; line-height: 1.4; }
+
   .bless-item {
     padding: 9px 10px;
     border: 1px solid var(--line);
@@ -1454,6 +1465,19 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
 
   .build-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 
+  .build-vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+
+  .build-runeline {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--muted);
+    padding: 6px 8px;
+    border-left: 2px solid rgba(201, 169, 95, 0.5);
+    background: rgba(201, 169, 95, 0.05);
+  }
+
+  .build-runeline b { color: var(--text); font-weight: 500; }
+
   .build-stat {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.05);
@@ -1986,6 +2010,16 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
       </div>
 
       <div class="col-mid">
+        <section class="panel" id="runePanel">
+          <h2>Great Rune <span class="hint">Rune Arc</span></h2>
+          <button type="button" class="pick no-thumb rune-pick" id="greatRuneBtn" aria-haspopup="dialog">
+            <span class="pick-name" id="greatRuneName">No great rune</span>
+            <span class="pick-meta">Choose</span>
+            <span class="pick-sub" id="greatRuneEffect">Equip one Great Rune at a time. It needs a Rune Arc to take effect.</span>
+          </button>
+          <div class="foot">Only one Great Rune can be equipped. Its effect lasts while a Rune Arc is active, and the summary vitals include it.</div>
+        </section>
+
         <section class="panel" id="blessPanel">
           <h2>DLC blessings <span class="hint">Shadow Realm only</span></h2>
           <div class="bless-box">
@@ -5387,6 +5421,23 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return slots;
   }
 
+  /* The six equippable Great Runes. A Rune Arc is needed for their effect,
+     so the builder treats a selected rune as active and says so in the UI. */
+  var GREAT_RUNES = [
+    { n: "Godrick's Great Rune", e: "+5 to all attributes", stats: 5 },
+    { n: "Radahn's Great Rune", e: "+15% max HP, FP and Stamina", hp: 1.15, fp: 1.15, sta: 1.15 },
+    { n: "Morgott's Great Rune", e: "+25% max HP", hp: 1.25 },
+    { n: "Rykard's Great Rune", e: "Restores HP when you defeat an enemy" },
+    { n: "Mohg's Great Rune", e: "Grants the Blessing of Blood to summoned spirits" },
+    { n: "Malenia's Great Rune", e: "Attacks recover HP for a short time after taking damage" }
+  ];
+  var GREAT_RUNE_MAP = {};
+  GREAT_RUNES.forEach(function (rune) { GREAT_RUNE_MAP[rune.n] = rune; });
+
+  function greatRuneByName(name) {
+    return typeof name === "string" && GREAT_RUNE_MAP[name] ? GREAT_RUNE_MAP[name] : null;
+  }
+
   function freshState() {
     return {
       name: "Unnamed Tarnished",
@@ -5399,6 +5450,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       aff: {},
       two: {},
       ash: {},
+      rune: null,
       whet: defaultWhetblades(),
       dmg: { mv: 100, def: 120, neg: 20 },
       bless: { scadu: 0, spirit: 0 }
@@ -5465,6 +5517,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       var ash = raw.ash && raw.ash[slot.key];
       base.ash[slot.key] = typeof ash === "string" && ASH_MAP[ash] ? ash : null;
     });
+
+    base.rune = greatRuneByName(raw.rune) ? raw.rune : null;
 
     base.whet = {};
     WHETBLADES.forEach(function (whet) {
@@ -7082,6 +7136,46 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   var summary = document.getElementById("summary");
 
+  /* Max HP, FP and Stamina from the attributes, using the same piecewise
+     curves as the game. A Godrick's rune adds its five points first; Radahn
+     and Morgott multiply the finished pool. Talismans are not modelled. */
+  function hpAt(level) {
+    level = Math.max(1, Math.min(99, level));
+    if (level <= 25) return Math.floor(300 + 500 * Math.pow((level - 1) / 24, 1.5));
+    if (level <= 40) return Math.floor(800 + 650 * Math.pow((level - 25) / 15, 1.1));
+    if (level <= 60) return Math.floor(1450 + 450 * (1 - Math.pow(1 - (level - 40) / 20, 1.2)));
+    return Math.floor(1900 + 200 * (1 - Math.pow(1 - (level - 60) / 39, 1.2)));
+  }
+
+  function fpAt(level) {
+    level = Math.max(1, Math.min(99, level));
+    if (level <= 15) return Math.floor(50 + 45 * ((level - 1) / 14));
+    if (level <= 35) return Math.floor(95 + 105 * ((level - 15) / 20));
+    if (level <= 60) return Math.floor(200 + 150 * (1 - Math.pow(1 - (level - 35) / 25, 1.2)));
+    return Math.floor(350 + 100 * ((level - 60) / 39));
+  }
+
+  function staminaAt(level) {
+    level = Math.max(1, Math.min(99, level));
+    if (level <= 15) return Math.floor(80 + 25 * ((level - 1) / 14));
+    if (level <= 30) return Math.floor(105 + 25 * ((level - 15) / 15));
+    if (level <= 50) return Math.floor(130 + 25 * ((level - 30) / 20));
+    return Math.floor(155 + 15 * ((level - 50) / 49));
+  }
+
+  function vitalsFor(stats, runeName) {
+    var rune = greatRuneByName(runeName);
+    var bonus = rune && rune.stats ? rune.stats : 0;
+    var s = stats || {};
+    var hp = hpAt(num(s.vigor) + bonus);
+    var fp = fpAt(num(s.mind) + bonus);
+    var sta = staminaAt(num(s.endurance) + bonus);
+    if (rune && rune.hp) hp = Math.floor(hp * rune.hp);
+    if (rune && rune.fp) fp = Math.floor(fp * rune.fp);
+    if (rune && rune.sta) sta = Math.floor(sta * rune.sta);
+    return { hp: hp, fp: fp, sta: sta, rune: rune };
+  }
+
   function blessingSummaryHtml() {
     var fx = blessingFx();
     if (!fx.scaduLevel && !fx.spiritLevel) return "";
@@ -7148,6 +7242,17 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     html += '<div class="sum-row"><span>Armaments</span><b>' + t.armamentWeight.toFixed(1) + " wt</b></div>";
     html += '<div class="sum-row"><span>Armour</span><b>' + t.armorWeight.toFixed(1) + " wt</b></div>";
     html += '<div class="sum-row"><span>Talismans</span><b>' + t.talismanWeight.toFixed(1) + " wt</b></div>";
+    html += "</div>";
+
+    var vitals = vitalsFor(state.stats, state.rune);
+    html += '<div class="sum-block">';
+    html += '<div class="sum-title">Vitals</div>';
+    html += '<div class="sum-row"><span>HP</span><b>' + vitals.hp + "</b></div>";
+    html += '<div class="sum-row"><span>FP</span><b>' + vitals.fp + "</b></div>";
+    html += '<div class="sum-row"><span>Stamina</span><b>' + vitals.sta + "</b></div>";
+    html += '<div class="foot">From your attributes' +
+      (vitals.rune ? " plus " + esc(vitals.rune.n) + " (Rune Arc)" : ", no great rune") +
+      ". Talismans are not included.</div>";
     html += "</div>";
 
     html += '<div class="sum-block">';
@@ -7299,6 +7404,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       t.armorWeight.toFixed(1) + " wt · poise " + t.poise;
     document.getElementById("spellSlots").textContent = t.slots + " slots";
     renderCharacter();
+    renderGreatRune();
     renderWhetblades();
     syncDamageInputs();
     syncBlessingInputs();
@@ -7388,6 +7494,40 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     });
   }
 
+  function renderGreatRune() {
+    var button = document.getElementById("greatRuneBtn");
+    if (!button) return;
+    var rune = greatRuneByName(state.rune);
+    var nameEl = document.getElementById("greatRuneName");
+    var effectEl = document.getElementById("greatRuneEffect");
+    if (nameEl) nameEl.textContent = rune ? rune.n : "No great rune";
+    if (effectEl) {
+      effectEl.textContent = rune
+        ? rune.e + " · active while a Rune Arc is used"
+        : "Equip one Great Rune at a time. It needs a Rune Arc to take effect.";
+    }
+    button.classList.toggle("active", !!rune);
+  }
+
+  function openGreatRunePicker() {
+    var items = [{ id: "", name: "No great rune", meta: "none", sub: "Leave the slot empty", thumb: false, group: "Great Runes" }];
+    GREAT_RUNES.forEach(function (rune) {
+      items.push({ id: rune.n, name: rune.n, meta: "", sub: rune.e, thumb: false, group: "Great Runes" });
+    });
+    openPicker({
+      title: "Great Rune",
+      placeholder: "Search great runes…",
+      items: items,
+      onPick: function (picked) {
+        state.rune = greatRuneByName(picked) ? picked : null;
+        changed();
+      }
+    });
+  }
+
+  var greatRuneBtn = document.getElementById("greatRuneBtn");
+  if (greatRuneBtn) greatRuneBtn.addEventListener("click", openGreatRunePicker);
+
   function renderBlessingEffects() {
     var fx = blessingFx();
     var scadu = document.getElementById("scaduEffect");
@@ -7432,7 +7572,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     });
   });
 
-  document.querySelectorAll(".bless-step").forEach(function (button) {
+  document.querySelectorAll(".bless-level [data-bless][data-step]").forEach(function (button) {
     button.addEventListener("click", function () {
       var key = button.dataset.bless;
       var max = key === "scadu" ? 20 : 10;
@@ -7926,6 +8066,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var slots = payload.slots || {};
     var upg = payload.upg || {};
     var aff = payload.aff || {};
+    var ash = payload.ash || {};
     var lines = [];
     [
       ["rh1", "Right 1"], ["rh2", "Right 2"], ["rh3", "Right 3"],
@@ -7941,6 +8082,9 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       var level = upg[pair[0]];
       if (level != null && level !== "") extra += " +" + level;
       if (aff[pair[0]]) extra += " · " + aff[pair[0]];
+      var ashName = ash[pair[0]];
+      var ashItem = ashName && ASH_MAP[ashName];
+      if (ashItem) extra += " · Ash of War: " + skillLabel(ashItem);
       lines.push('<div><b>' + esc(pair[1]) + "</b> " + esc(item.n) + esc(extra) + "</div>");
     });
     var spellNames = (payload.spells || []).map(resolve).filter(Boolean).map(function (s) { return s.n; });
@@ -7949,6 +8093,12 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var blessLine = (bless.scadu || bless.spirit)
       ? '<div class="build-note">Scadutree ' + esc(bless.scadu || 0) + " · Revered Spirit " + esc(bless.spirit || 0) + "</div>"
       : "";
+    var rune = greatRuneByName(payload.rune);
+    var runeLine = rune
+      ? '<div class="build-runeline"><b>' + esc(rune.n) + "</b> — " + esc(rune.e) +
+        ' <span class="inc">(Rune Arc)</span></div>'
+      : "";
+    var vitals = vitalsFor(stats, payload.rune);
     return '<div class="build-detail">' +
       '<div class="build-detail-head">' + thumbHtml(build.weapon, "build-thumb") +
         '<div><div class="build-title">' + esc(build.name) + "</div>" +
@@ -7959,6 +8109,14 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       '<div class="build-stats">' + STATS.map(function (s) {
         return '<div class="build-stat">' + esc(s.label) + "<b>" + esc(stats[s.key] == null ? "?" : stats[s.key]) + "</b></div>";
       }).join("") + "</div>" +
+      '<div class="build-vitals">' +
+        '<div class="build-stat">HP<b>' + vitals.hp + "</b></div>" +
+        '<div class="build-stat">FP<b>' + vitals.fp + "</b></div>" +
+        '<div class="build-stat">Stamina<b>' + vitals.sta + "</b></div>" +
+      "</div>" +
+      '<div class="build-note">Vitals ' + (rune ? "with " + esc(rune.n) + " active" : "at base stats") +
+        " · talismans not included</div>" +
+      runeLine +
       '<div class="build-list-lines">' + (lines.length ? lines.join("") : "<div>No gear recorded.</div>") + "</div>" +
       (spellNames.length ? '<div><div class="build-note">Memorised spells</div><div class="build-list-lines">' + spellNames.map(function (n) { return "<div>" + esc(n) + "</div>"; }).join("") + "</div></div>" : "") +
       (buffNames.length ? '<div><div class="build-note">Buffs and flask</div><div class="build-list-lines">' + buffNames.map(function (n) { return "<div>" + esc(n) + "</div>"; }).join("") + "</div></div>" : "") +
@@ -8008,7 +8166,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
         '<input class="search" id="shareBuildName" maxlength="60" required value="' + esc(state.name) + '" /></div>' +
       '<div><label for="shareBuildAuthor">Your name</label>' +
         '<input class="search" id="shareBuildAuthor" maxlength="32" required value="' + esc(buildsAuthor) + '" placeholder="Who made it?" /></div>' +
-      '<p class="share-note">Sharing puts this build on the public shelf for anyone to view and rate. It includes stats, gear, spells, buffs and DLC blessings — nothing about you or your device.</p>' +
+      '<p class="share-note">Sharing puts this build on the public shelf for anyone to view and rate. It includes stats, gear, ashes of war, great rune, spells, buffs and DLC blessings — nothing about you or your device.</p>' +
       '<div class="share-actions"><button class="btn" type="button" data-cancel="1">Cancel</button>' +
         '<button class="btn share" type="submit">Share build</button></div></form>';
     var form = document.getElementById("shareBuildForm");
