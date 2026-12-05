@@ -774,10 +774,10 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
-    width: 42px;
-    height: 42px;
+    width: 52px;
+    height: 52px;
     border: 1px solid rgba(201, 169, 95, 0.18);
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
     background: radial-gradient(circle at 50% 32%, rgba(201, 169, 95, 0.14), rgba(0, 0, 0, 0.3) 72%);
   }
@@ -797,7 +797,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     z-index: 1;
     width: 100%;
     height: 100%;
-    padding: 3px;
+    padding: 4px;
     object-fit: contain;
     opacity: 0;
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
@@ -812,18 +812,18 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     align-items: center;
     justify-content: center;
     font-family: Georgia, serif;
-    font-size: 12px;
+    font-size: 15px;
     letter-spacing: 0.05em;
     color: rgba(233, 210, 154, 0.52);
   }
 
   .slot-btn.has-thumb {
-    grid-template-columns: 38px minmax(0, 1fr);
-    column-gap: 9px;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 10px;
     align-items: center;
   }
 
-  .slot-btn .slot-thumb { width: 38px; height: 38px; border-radius: 6px; }
+  .slot-btn .slot-thumb { width: 48px; height: 48px; border-radius: 8px; }
 
   .slot-text { display: grid; gap: 1px; min-width: 0; }
 
@@ -1300,7 +1300,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
 
   .db-row {
     display: grid;
-    grid-template-columns: 38px minmax(0, 220px) minmax(0, 1fr) auto;
+    grid-template-columns: 48px minmax(0, 220px) minmax(0, 1fr) auto;
     gap: 12px;
     align-items: center;
     background: var(--panel);
@@ -1313,7 +1313,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
 
   .db-row:hover { border-color: rgba(201, 169, 95, 0.26); background: var(--panel-2); }
 
-  .db-thumb { width: 38px; height: 38px; border-radius: 6px; }
+  .db-thumb { width: 48px; height: 48px; border-radius: 8px; }
   .db-row:hover .thumb img, .pick:hover .thumb img { transform: scale(1.07); }
 
   .db-name { color: var(--gold-bright); font-family: Georgia, serif; font-size: 14px; }
@@ -1403,7 +1403,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
 
   .pick {
     display: grid;
-    grid-template-columns: 42px minmax(0, 1fr) auto;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
     gap: 2px 10px;
     align-items: center;
     text-align: left;
@@ -1422,7 +1422,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
   .pick:hover { background: rgba(201, 169, 95, 0.08); border-color: var(--line); }
   .pick.active { background: rgba(201, 169, 95, 0.13); border-color: var(--gold); }
 
-  .pick-thumb { width: 42px; height: 42px; }
+  .pick-thumb { width: 52px; height: 52px; }
   .pick-name { font-size: 13px; color: var(--gold-bright); }
   .pick-meta { font-size: 11px; color: var(--muted); text-align: right; white-space: nowrap; }
   .pick-sub { grid-column: 2 / -1; font-size: 11px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; }
@@ -1535,8 +1535,8 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     .col-mid { order: 2; }
     .col-right { order: 3; }
     .stat-table { display: block; }
-    .db-row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 8px 10px; align-items: start; }
-    .db-thumb { width: 36px; height: 36px; grid-column: 1; grid-row: 1 / span 2; }
+    .db-row { grid-template-columns: 45px minmax(0, 1fr) auto; gap: 8px 10px; align-items: start; }
+    .db-thumb { width: 45px; height: 45px; grid-column: 1; grid-row: 1 / span 2; }
     .db-name { grid-column: 2; grid-row: 1; }
     .db-kind { grid-column: 3; grid-row: 1; align-self: center; }
     .guide-grid { grid-template-columns: 1fr; }
@@ -1598,17 +1598,17 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     .arm-controls select.ash-select { max-width: 62%; }
     /* Room from padding, not min-height: a grid container with a fixed height
        squeezes its own rows, which cut the stat line in half. */
-    .pick { padding: 10px 9px; grid-template-columns: 40px minmax(0, 1fr) auto; }
+    .pick { padding: 10px 9px; grid-template-columns: 50px minmax(0, 1fr) auto; }
     .pick.no-thumb { grid-template-columns: minmax(0, 1fr) auto; }
-    .pick-thumb { width: 40px; height: 40px; }
+    .pick-thumb { width: 50px; height: 50px; }
     .pick-name { font-size: 14px; }
     .pick-sub { line-height: 1.4; }
     .pick-wrap .clear { min-height: 44px; }
     .modal-x { width: 44px; height: 44px; font-size: 18px; }
     .modal-hint { display: none; }
     .db-row { padding: 9px 11px; }
-    .slot-btn.has-thumb { grid-template-columns: 36px minmax(0, 1fr); }
-    .slot-btn .slot-thumb { width: 36px; height: 36px; }
+    .slot-btn.has-thumb { grid-template-columns: 45px minmax(0, 1fr); }
+    .slot-btn .slot-thumb { width: 45px; height: 45px; }
     /* A full-screen blur re-renders on every scroll frame; phones stutter, and
        at 92% opaque the blur was invisible anyway. */
     .modal { backdrop-filter: none; background: rgba(6, 5, 4, 0.92); }
@@ -1995,8 +1995,8 @@ window.ER_ITEM_FILES={
 "ancient dragon florissax":"ancient_dragon_florissax_spirit_ash_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
 "ancient dragon knight kristoff ashes":"ancient_dragon_knight_kristoff_ashes_elden_ring_wiki_guide_200px.png",
 "ancient dragon s blessing":"ancient_dragons_blessing_1_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
-"ancient dragons lightning spear":"ancient_dragons_ lightning_spear_incantation_elden_ring_wiki_guide_200px.png",
-"ancient dragons lightning strike":"ancient_dragons_ lightning_strike_incantation_elden_ring_wiki_guide_200px.png",
+"ancient dragons lightning spear":"https://static0.fextralifeimages.com/file/eldenring/f/fe/Ancient_dragons_lightning_spear_incantation_elden_ring_wiki_guide_200px.png",
+"ancient dragons lightning strike":"https://static0.fextralifeimages.com/file/eldenring/c/c7/Ancient_dragons_lightning_strike_incantation_elden_ring_wiki_guide_200px.png",
 "ancient meteoric ore greatsword":"ancient_meteoric_ore_greatsword_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
 "ansbach s attire":"ansbachs_attire_chest_armor_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
 "ansbach s attire altered":"ansbachs_attire_(altered)_chest_armor_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
@@ -2725,7 +2725,7 @@ window.ER_ITEM_FILES={
 "fire prelate gauntlets":"fire_prelate_gauntlets_elden_ring_wiki_guide_200px.png",
 "fire prelate greaves":"fire_prelate_greaves_elden_ring_wiki_guide_200px.png",
 "fire prelate helm":"fire_prelate_helm_elden_ring_wiki_guide_200px.png",
-"fire s deadly sin":"fires_ deadly_sin_incantation_elden_ring_wiki_guide_200px.png",
+"fire s deadly sin":"https://static0.fextralifeimages.com/file/eldenring/1/1c/Fires_deadly_sin_incantation_elden_ring_wiki_guide_200px.png",
 "fire scorpion charm":"fire_scorpion_charm_talisman_elden_ring_wiki_guide_200px.png",
 "fire serpent":"fire_serpent_incantation_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
 "fireproof dried liver":"fireproof_dried_liver_elden_ring_wiki_guide_200px.png",
@@ -2737,8 +2737,8 @@ window.ER_ITEM_FILES={
 "flame crest wooden shield":"flame_crest_wooden_shield_elden_ring_wiki_guide_200px.png",
 "flame fall upon them":"flame_fall_upon_them_incantation_elden_ring_wiki_guide_200px.png",
 "flame fortification":"flame_fortification_incantation_elden_ring_wiki_guide_200px.png",
-"flame grant me strength":"flame_grant_me strength_incantation_elden_ring_wiki_guide_200px.png",
-"flame of the fell god":"flame_of_the_fell _god_incantation_elden_ring_wiki_guide_200px.png",
+"flame grant me strength":"flame_grant_me_strength_incantation_elden_ring_wiki_guide_200px.png",
+"flame of the fell god":"https://static0.fextralifeimages.com/file/eldenring/3/30/Flame_of_the_fell_god_incantation_elden_ring_wiki_guide_200px.png",
 "flame of the redmanes":"ash_of_war_flame_of_the_redmanes_elden_ring_wiki_guide_200px.png",
 "flame protect me":"flame_protect_me_incantation_elden_ring_wiki_guide_200px.png",
 "flame shrouding cracked tear":"flame-shrouding_cracked_tear_elden_ring_wiki_guide_200px.png",
@@ -2996,7 +2996,7 @@ window.ER_ITEM_FILES={
 "holy ground":"ash_of_war_holy_ground_elden_ring_wiki_guide_200px.png",
 "holy shrouding cracked tear":"holy-shrouding_cracked_tear_elden_ring_wiki_guide_200px.png",
 "holyproof pickled liver":"holyproof_pickled_liver_consumable_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
-"honed bolt":"honedbolt_incantation_elden_ring_wiki_guide_200px.png",
+"honed bolt":"https://static0.fextralifeimages.com/file/eldenring/1/1a/Honed_bolt_incantation_elden_ring_wiki_guide_200px.png",
 "hookclaws":"hookclaws_claw_weapon_elden_ring_wiki_guide_200px.png",
 "horn bow":"horn_bow_weapon_elden_ring_wiki_guide_200px.png",
 "horned warrior armor":"horned_warrior_armor_chest_armor_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
@@ -3430,7 +3430,7 @@ window.ER_ITEM_FILES={
 "prophet robe altered":"prophet_robe_(altered)_elden_ring_wiki_guide_200px.png",
 "prophet trousers":"prophet_trousers_elden_ring_wiki_guide_200px.png",
 "prosthesis wearer heirloom":"prosthesis-wearer_heriloom_talisman_elden_ring_wiki_guide_200px.png",
-"protection of the erdtree":"protection_of_the erdtree_incantation_elden_ring_wiki_guide_200px.png",
+"protection of the erdtree":"https://static0.fextralifeimages.com/file/eldenring/a/a8/Protection_of_the_erdtree_incantation_elden_ring_wiki_guide_200px.png",
 "pulley bow":"pulley_bow_weapon_elden_ring_wiki_guide_200px.png",
 "pulley crossbow":"pulley_crossbow_weapon_elden_ring_wiki_guide_200px.png",
 "pumpkin helm":"pumpkin_helm_elden_ring_wiki_guide_200px.png",
@@ -3447,7 +3447,7 @@ window.ER_ITEM_FILES={
 "radagon icon":"radagon_icon_talisman_elden_ring_wiki_guide_200px.png",
 "radagon s rings of light":"radagons_rings_of_light_incantation_elden_ring_wiki_guide_200.png",
 "radagon s scarseal":"radagons_scarseal_talisman_elden_ring_wiki_guide_200px.png",
-"radagon s soreseal":"radagons_ soreseal_talisman_elden_ring_wiki_guide_200px.png",
+"radagon s soreseal":"radagons_soreseal_talisman_elden_ring_wiki_guide_200px.png",
 "radahn s gauntlets":"radahns_gauntlets_elden_ring_wiki_guide_200px.png",
 "radahn s greaves":"radahns_greaves_elden_ring_wiki_guide_200px.png",
 "radahn s lion armor":"radahns_lion_armor_elden_ring_wiki_guide_200px.png",
@@ -3906,7 +3906,7 @@ window.ER_ITEM_FILES={
 "wolf crest shield":"wolf_crest_shield_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
 "wooden greatshield":"wooden_greatshield_elden_ring_wiki_guide_200px.png",
 "wrath from afar":"wrath_from_afar_incantation_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
-"wrath of gold":"wrath of gold_incantation_elden_ring_wiki_guide_200px.png",
+"wrath of gold":"https://static0.fextralifeimages.com/file/eldenring/7/7f/Wrath_of_gold_incantation_elden_ring_wiki_guide_200px.png",
 "young lion s armor":"young_lions_armor_chest_armor_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
 "young lion s armor altered":"young_lions_armor_(altered)_chest_armor_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
 "young lion s gauntlets":"young_lions_gauntlets_gauntlets_elden_ring_shadow_of_the_erdtree_dlc_wiki_guide_200px.png",
@@ -3918,7 +3918,38 @@ window.ER_ITEM_FILES={
 "zamor ice storm":"zamor_ice_storm_sorcery_elden_ring_wiki_guide_200px.png",
 "zamor legwraps":"zamor_legwraps_elden_ring_wiki_guide_200px.png",
 "zamor mask":"zamor_mask_elden_ring_wiki_guide_200px.png",
-"zweihander":"zweihander_colossal_swords_elden_ring_wiki_guide_200px.png"
+"zweihander":"zweihander_colossal_swords_elden_ring_wiki_guide_200px.png",
+"blackflame monk greave":"https://static0.fextralifeimages.com/file/eldenring/3/39/Blackflame_monk_greaves_elden_ring_wiki_guide_200px.png",
+"boiled crab":"https://static0.fextralifeimages.com/file/eldenring/7/72/Boiled-crab-consumable-elden-ring-wiki-guide.png",
+"broken gold mask":"https://static0.fextralifeimages.com/file/eldenring/a/a4/Golden-tattoo-Mask-elden-ring-wiki-guide.png",
+"chain gauntlets":"https://static0.fextralifeimages.com/file/eldenring/c/c0/Chain_gauntlets_elden_ring_wiki_guide_200px.png",
+"champion gauntlets":"https://static0.fextralifeimages.com/file/eldenring/a/a5/Champion_bracers_elden_ring_wiki_guide_200px.png",
+"gold tattoo arm":"https://static0.fextralifeimages.com/file/eldenring/b/b6/Golden-tattoo-arm-elden-ring-wiki-guide.png",
+"gold tattoo chest":"https://static0.fextralifeimages.com/file/eldenring/4/4e/Golden-tattoo-chest-elden-ring-wiki-guide.png",
+"gold tattoo leg":"https://static0.fextralifeimages.com/file/eldenring/6/6f/Golden_tattoo_leg-elden-ring-wiki-guide.png",
+"golden order flail":"https://static0.fextralifeimages.com/file/eldenring/f/f1/Golden-Order-Flail-elden-ring-wiki-guide.png",
+"hefty scimitar":"https://static0.fextralifeimages.com/file/eldenring/0/08/Hefty_Scimitar-elden-ring-wiki-guide.png",
+"idus sword":"https://static0.fextralifeimages.com/file/eldenring/a/a2/Idus_Sword-elden-ring-wiki-guide.png",
+"leontiel s armor":"https://static0.fextralifeimages.com/file/eldenring/b/b9/Leontiels_Armor-elden-ring-wiki-guide.png",
+"leontiel s gauntlets":"https://static0.fextralifeimages.com/file/eldenring/8/84/Leontiels_Leather_Gloves-elden-ring-wiki-guide.png",
+"leontiel s greatsword":"https://static0.fextralifeimages.com/file/eldenring/f/f5/Leontiels_Greatsword-elden-ring-wiki-guide.png",
+"leontiel s greaves":"https://static0.fextralifeimages.com/file/eldenring/d/db/Leontiels_Boots-elden-ring-wiki-guide.png",
+"leontiel s hat":"https://static0.fextralifeimages.com/file/eldenring/8/87/Leontiels_Hat-elden-ring-wiki-guide.png",
+"nox monk bracelets":"https://static0.fextralifeimages.com/file/eldenring/6/6f/Nox_monk_bracelets_elden_ring_wiki_guide_200px.png",
+"nox monk greaves":"https://static0.fextralifeimages.com/file/eldenring/a/af/Nox_monk_greaves_elden_ring_wiki_guide_200px.png",
+"old sorcerer legwraps":"https://static0.fextralifeimages.com/file/eldenring/9/9d/Old_sorcerers_legwraps_elden_ring_wiki_guide_200px.png",
+"reed great katana":"https://static0.fextralifeimages.com/file/eldenring/2/2c/Reed_Great_Katana-elden-ring-wiki-guide.png",
+"reverse bladed sword":"https://static0.fextralifeimages.com/file/eldenring/d/d0/Reverse-Bladed_Sword-elden-ring-wiki-guide.png",
+"ritual thrusting shield":"https://static0.fextralifeimages.com/file/eldenring/4/40/Ritual_Thrusting_Shield-elden-ring-wiki-guide.png",
+"silver grooved armor":"https://static0.fextralifeimages.com/file/eldenring/0/06/Silver_Grooved_Armor-elden-ring-wiki-guide.png",
+"silver grooved gauntlets":"https://static0.fextralifeimages.com/file/eldenring/9/97/Silver_Grooved_Gauntlets-elden-ring-wiki-guide.png",
+"silver grooved greaves":"https://static0.fextralifeimages.com/file/eldenring/1/18/Silver_Grooved_Greaves-elden-ring-wiki-guide.png",
+"silver grooved helm":"https://static0.fextralifeimages.com/file/eldenring/7/71/Silver_Grooved_Helm-elden-ring-wiki-guide.png",
+"steel armor":"https://static0.fextralifeimages.com/file/eldenring/d/df/Steel_Armor2-elden-ring-wiki-guide.png",
+"steel gauntlets":"https://static0.fextralifeimages.com/file/eldenring/3/32/Steel_Gauntlets2-elden-ring-wiki-guide.png",
+"steel greaves":"https://static0.fextralifeimages.com/file/eldenring/2/24/Steel_Greaves2-elden-ring-wiki-guide.png",
+"steel helm":"https://static0.fextralifeimages.com/file/eldenring/e/e9/Steel_Helm2-elden-ring-wiki-guide.png",
+"terra magica":"terra_magicus_sorcery_elden_ring_wiki_guide_200px.png"
 };
 </script>
 <script>
@@ -4920,10 +4951,13 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
      monogram instead of a broken-image icon. */
   function thumbHtml(name, className) {
     var file = itemFile(name);
+    // Some newer artwork only lives under the wiki's static image host, so an
+    // entry may hold a complete URL instead of just a file name.
+    var src = file ? (/^https?:\/\//i.test(file) ? file : ITEM_IMG_BASE + encodeURIComponent(file)) : "";
     var cls = "thumb" + (className ? " " + className : "");
     return '<span class="' + cls + '" aria-hidden="true">' +
-      (file
-        ? '<img src="' + esc(ITEM_IMG_BASE + encodeURIComponent(file)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
+      (src
+        ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
         : "") +
       '<span class="thumb-fallback">' + esc(itemInitials(name)) + "</span></span>";
   }
