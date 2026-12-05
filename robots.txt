@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mogarthemad-source.github.io/tarnished-edition/sitemap.xml

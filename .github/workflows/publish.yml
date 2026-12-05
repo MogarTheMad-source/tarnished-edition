@@ -66,6 +66,7 @@ jobs:
           test -s sw.js
           cp manifest.webmanifest public/manifest.webmanifest
           cp sw.js public/sw.js
+          cp robots.txt sitemap.xml public/
           touch public/.nojekyll
           ls -l public public/icons
 
