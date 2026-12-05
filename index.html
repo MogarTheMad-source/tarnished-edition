@@ -1176,7 +1176,9 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
     .stat-row button { width: 40px; height: 40px; font-size: 18px; }
     .stat-input { font-size: 17px; min-height: 40px; }
     .slot-btn { padding: 11px 12px; }
-    .slot-name { font-size: 14px; }
+    /* Phones have no room for an ellipsis, so long item names wrap instead of
+       being cut off ("Dragoncrest Greatshield Tali…"). */
+    .slot-name { font-size: 14px; white-space: normal; overflow-wrap: break-word; line-height: 1.3; }
     .slot-sub { font-size: 12px; }
     .step button { min-width: 40px; min-height: 40px; padding: 8px 10px; font-size: 15px; }
     .step span { min-width: 30px; font-size: 12px; }
@@ -2182,6 +2184,15 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       if (typeof id === "string" && resolve(id)) base.slots[key] = id;
     });
 
+    // An older save could hold the same talisman in two slots; keep the first.
+    var worn = {};
+    TALISMANS.forEach(function (slot) {
+      var id = base.slots[slot.key];
+      if (!id) return;
+      if (worn[id]) base.slots[slot.key] = null;
+      else worn[id] = true;
+    });
+
     ARMAMENTS.forEach(function (slot) {
       base.upg[slot.key] = Math.max(0, Math.min(40, Math.round(num(raw.upg && raw.upg[slot.key]))));
       base.aff[slot.key] = typeof (raw.aff && raw.aff[slot.key]) === "string" ? raw.aff[slot.key] : null;
@@ -2206,7 +2217,14 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       base.spells = raw.spells.filter(function (id) { return typeof id === "string" && SPELL_MAP[id.slice(3)]; });
     }
     if (Array.isArray(raw.buffs)) {
-      base.buffs = raw.buffs.filter(function (id) { return typeof id === "string" && resolve(id); });
+      // Duplicates used to be possible for the flask, which counted the tear
+      // twice; drop the repeats so an old save cannot double a buff.
+      var seen = {};
+      base.buffs = raw.buffs.filter(function (id) {
+        if (typeof id !== "string" || !resolve(id) || seen[id]) return false;
+        seen[id] = true;
+        return true;
+      });
     }
     return base;
   }
@@ -3131,7 +3149,20 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
           title: "Choose a talisman",
           items: talismanItems(),
           placeholder: "Search talismans…",
-          onPick: function (picked) { state.slots[slot.key] = picked; changed(); }
+          onPick: function (picked) {
+            // One talisman, one slot: picking one already worn elsewhere moves
+            // it instead of letting its effect stack twice.
+            var moved = false;
+            TALISMANS.forEach(function (other) {
+              if (other.key !== slot.key && state.slots[other.key] === picked) {
+                state.slots[other.key] = null;
+                moved = true;
+              }
+            });
+            state.slots[slot.key] = picked;
+            if (moved) toast("“" + (resolve(picked) || {}).n + "” moved here — one talisman, one slot.");
+            changed();
+          }
         });
       }, function () { state.slots[slot.key] = null; changed(); }));
     });
@@ -3321,11 +3352,16 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     }).sort(byName);
   }
 
-  // Fill one of the two flask slots; the other tear stays where it is.
+  // Fill one of the two flask slots; the other tear stays where it is, unless
+  // it is the same tear — a flask cannot hold two of one kind, so it moves.
   function chooseTear(index, name) {
     var current = physickTears();
     var next = [current[0] || null, current[1] || null];
     next[index] = name || null;
+    if (name && next[1 - index] === name) {
+      next[1 - index] = null;
+      toast("“" + name + "” moved here — a flask cannot hold the same tear twice.");
+    }
     state.buffs = state.buffs.filter(function (id) { return id.indexOf("bt:") !== 0; });
     next.forEach(function (tear) {
       if (tear && TEAR_MAP[tear]) state.buffs.push("bt:" + tear);
