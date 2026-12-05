@@ -654,6 +654,10 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
   .random-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .random-line .mini-field input { width: 62px; }
   .random-line .btn { padding: 6px 10px; }
+  .random-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .random-box .rune-foot b { color: var(--muted); font-weight: 600; }
+  .btn.madness { color: var(--bad); border-color: rgba(201, 112, 95, 0.4); }
+  .btn.madness:hover { color: #f0a494; border-color: var(--bad); }
 
   .stat-tip { font-size: 10.5px; color: var(--dim); margin: 8px 0 2px; }
 
@@ -1739,9 +1743,12 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
               <label class="mini-field">Random build level
                 <input id="randomLevel" type="number" min="1" max="713" step="1" value="150" aria-label="Level for the random build" />
               </label>
-              <button class="btn" id="btnRandom" type="button" title="Roll a random class, stats and gear at this level">Roll a random build</button>
+              <div class="random-actions">
+                <button class="btn" id="btnRandom" type="button" title="Roll a class, stats and gear the build can really use">Viable build</button>
+                <button class="btn madness" id="btnMadness" type="button" title="Roll anything at all: no stat, weight or requirement rules">Madness</button>
+              </div>
             </div>
-            <div class="rune-foot">This level belongs to the randomizer only. Press Roll for a fresh class, stats and gear it can really use; your own build stays exactly as it is until you do.</div>
+            <div class="rune-foot"><b>Viable build</b> rolls a class, stats and gear it can actually use. <b>Madness</b> throws the rules out: any stats, any gear, any spells, no matter the requirements or weight. This level belongs to the randomizer only, and your own build stays as it is until you roll.</div>
           </div>
           <details class="about">
             <summary>About the classes and the two packs</summary>
@@ -6518,8 +6525,11 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return Math.pow(Math.max(1, power), 0.55) * Math.pow(Math.max(0.12, fit), 2.2) * weightFit;
   }
 
-  function rollRandomBuild() {
+  // One roller, two moods. A viable roll keeps to requirements, weight and
+  // castable gear. Madness drops every rule: any class, any gear, any spells.
+  function rollRandomBuild(madness) {
     if (!randomLevel) return;
+    madness = !!madness;
     var target = Math.round(num(randomLevel.value)) || 150;
     target = Math.max(1, Math.min(713, target));
 
@@ -6530,13 +6540,13 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
     // Give the build a shape instead of spreading points evenly: one archetype
     // leads, but every attribute keeps a chance, so rolls still surprise.
-    var archetype = weightedPick(ARCHETYPES, function (plan) {
+    var archetype = madness ? null : (weightedPick(ARCHETYPES, function (plan) {
       var own = num(cls.stats[plan.lead]);
       var bestClass = OFFENCE.reduce(function (top, pair) {
         return Math.max(top, num(cls.stats[pair[1]]));
       }, 0);
       return own >= bestClass - 2 ? 3 : 1;
-    }) || ARCHETYPES[0];
+    }) || ARCHETYPES[0]);
 
     // Spend the levels one at a time so no attribute shoots up alone. A level
     // is the attribute total minus 79, the lowest a level 1 character can have.
@@ -6544,7 +6554,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     while (points > 0) {
       var open = STATS.filter(function (s) { return stats[s.key] < 99; });
       if (!open.length) break;
-      var pick = weightedPick(open, function (s) {
+      var pick = madness ? pickOne(open) : weightedPick(open, function (s) {
         return 0.7 + num(archetype.focus[s.key]);
       });
       stats[pick.key] += 1;
@@ -6567,8 +6577,9 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     // or seal would be a dead hand. Every other weapon class stays in the hat.
     var usable = D.weapons.filter(function (w) {
       var arData = arWeapon(w.n);
-      return keep(w) && meetsReqs(w, stats) && arData && arData.a && arData.a.Standard &&
-        w.c !== "Glintstone Staff" && w.c !== "Sacred Seal";
+      if (!keep(w) || !arData || !arData.a || !arData.a.Standard) return false;
+      if (madness) return true;
+      return meetsReqs(w, stats) && w.c !== "Glintstone Staff" && w.c !== "Sacred Seal";
     });
     // Score every candidate, then roll inside the best-fitting shortlist. The
     // shortlist keeps the spread wide (the whole top third is still in play),
@@ -6577,15 +6588,15 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       return { weapon: w, score: weaponFit(w, stats, classFamily) };
     }).sort(function (a, b) { return b.score - a.score; });
     var shortlist = scored.slice(0, Math.min(18, Math.max(8, Math.round(scored.length / 14))));
-    var weapon = Math.random() < 0.07
+    var weapon = madness ? pickOne(usable) : (Math.random() < 0.07
       ? pickOne(usable)
-      : (weightedPick(shortlist, function (c) { return c.score; }) || {}).weapon;
+      : (weightedPick(shortlist, function (c) { return c.score; }) || {}).weapon);
     if (weapon) state.slots.rh1 = "w:" + weapon.n;
 
     // Shield, weighted towards what the build can comfortably hold.
-    var shields = D.shields.filter(function (s) { return keep(s) && meetsReqs(s, stats); });
+    var shields = D.shields.filter(function (s) { return keep(s) && (madness || meetsReqs(s, stats)); });
     if (shields.length && Math.random() < 0.75) {
-      var shield = weightedPick(shields, function (s) {
+      var shield = madness ? pickOne(shields) : weightedPick(shields, function (s) {
         var big = /Greatshield/.test(s.c) ? (num(stats.strength) >= 30 ? 1.6 : 0.5) : 1;
         return big * Math.max(0.3, 1 - num(s.w) / Math.max(1, maxLoad(stats.endurance) * 0.5));
       });
@@ -6603,7 +6614,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       var candidates = D.armors.filter(function (a) {
         return slot.cats.indexOf(a.c) !== -1 && keep(a);
       });
-      var piece = weightedPick(candidates, function (a) {
+      var piece = madness ? pickOne(candidates) : weightedPick(candidates, function (a) {
         var room = carry - carried - num(a.w);
         var style = physical ? Math.min(1.6, 0.6 + num(a.w) / 9) : Math.max(0.3, 1 - num(a.w) / 28);
         return style * (room >= 0 ? 1 : 0.08);
@@ -6617,7 +6628,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var worn = {};
     TALISMANS.forEach(function (slot) {
       var talisman = pickOne(D.talismans.filter(function (t) {
-        return keep(t) && !worn[t.n] && meetsReqs(t, stats);
+        return keep(t) && !worn[t.n] && (madness || meetsReqs(t, stats));
       }));
       if (talisman) {
         state.slots[slot.key] = "t:" + talisman.n;
@@ -6625,10 +6636,25 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       }
     });
 
+    // Madness memorises spells it has no business casting. That is the point.
+    if (madness) {
+      var spellPool = D.spells.filter(keep);
+      var slotsLeft = 10;
+      var spellRolls = 1 + Math.floor(Math.random() * 3);
+      while (spellRolls > 0 && spellPool.length) {
+        spellRolls -= 1;
+        var spell = pickOne(spellPool);
+        if (!spell || state.spells.indexOf("sp:" + spell.n) !== -1) continue;
+        if (num(spell.sl) > slotsLeft) continue;
+        state.spells.push("sp:" + spell.n);
+        slotsLeft -= num(spell.sl);
+      }
+    }
+
     // Last check: if the total still creeps past what the character can carry,
-    // trade the heaviest armour down until it fits.
+    // trade the heaviest armour down until it fits. Madness never bothers.
     var safety = 0;
-    while (totals().weight > maxLoadBreakdown().value && safety < 40) {
+    while (!madness && totals().weight > maxLoadBreakdown().value && safety < 40) {
       safety += 1;
       var heaviestKey = null;
       var heaviestW = -1;
@@ -6660,14 +6686,18 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       state.aff[slot.key] = affinity;
       var entry = info.weapon.a[affinity] || info.weapon.a.Standard;
       var max = entry ? entry.x : 0;
-      state.upg[slot.key] = Math.round(max * (0.35 + Math.random() * 0.65));
+      state.upg[slot.key] = madness
+        ? Math.round(max * Math.random())
+        : Math.round(max * (0.35 + Math.random() * 0.65));
     });
 
     randomLevel.value = levelOf(stats);
     changed();
   }
 
-  if (btnRandom) btnRandom.addEventListener("click", rollRandomBuild);
+  var btnMadness = document.getElementById("btnMadness");
+  if (btnRandom) btnRandom.addEventListener("click", function () { rollRandomBuild(false); });
+  if (btnMadness) btnMadness.addEventListener("click", function () { rollRandomBuild(true); });
 
   /* ------------------------------------------------------------------ summary */
 
