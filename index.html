@@ -1981,6 +1981,177 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
 </style>
 </head>
 <body>
+<script>
+/* Tarnished Edition — UI sound.
+   Every effect is synthesised in the browser with the Web Audio API, so the
+   page ships no audio files and nothing is taken from the game itself. The
+   whole engine degrades to a silent no-op wherever AudioContext is missing
+   (old browsers, test runners) or the visitor has switched sound off. */
+(function () {
+  "use strict";
+
+  var KEY = "tarnished.sound";
+  var on = true;
+  try { on = localStorage.getItem(KEY) !== "0"; } catch (err) { /* private mode */ }
+
+  var ctx = null;
+  var master = null;
+  var noise = null;
+  var lastPlayed = {};
+
+  function audio() {
+    if (ctx) return ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { ctx = new AC(); } catch (err) { ctx = null; return null; }
+    master = ctx.createGain();
+    master.gain.value = 0.55;
+    master.connect(ctx.destination);
+    // One shared noise buffer gives the stone-and-air texture every hit needs.
+    var len = Math.floor(ctx.sampleRate * 0.4);
+    noise = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = noise.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+
+  // A short exponential fade, which is what keeps a click from sounding like a
+  // pop: quick attack, no hard cut at the end.
+  function envelope(gainNode, start, attack, decay, peak) {
+    var g = gainNode.gain;
+    g.setValueAtTime(0.0001, start);
+    g.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + attack);
+    g.exponentialRampToValueAtTime(0.0001, start + attack + decay);
+  }
+
+  function tone(freq, start, attack, decay, peak, type, bendTo) {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, start);
+    if (bendTo) osc.frequency.exponentialRampToValueAtTime(bendTo, start + attack + decay);
+    envelope(gain, start, attack, decay, peak);
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start(start);
+    osc.stop(start + attack + decay + 0.03);
+  }
+
+  function air(start, decay, peak, filterType, freq, q) {
+    var src = ctx.createBufferSource();
+    src.buffer = noise;
+    var filter = ctx.createBiquadFilter();
+    filter.type = filterType || "bandpass";
+    filter.frequency.setValueAtTime(freq, start);
+    filter.Q.value = q || 1;
+    var gain = ctx.createGain();
+    envelope(gain, start, 0.004, decay, peak);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(master);
+    src.start(start, Math.random() * 0.2, decay + 0.06);
+  }
+
+  var SOUNDS = {
+    // A light tap: enough to feel, quiet enough to click through a list.
+    tap: function (t) {
+      air(t, 0.035, 0.1, "bandpass", 2100, 1.2);
+      tone(196, t, 0.003, 0.05, 0.05, "triangle", 150);
+    },
+    // Moving between Builder, Database and Builds: a page-turn sort of breath.
+    tab: function (t) {
+      air(t, 0.16, 0.11, "lowpass", 1500, 0.8);
+      tone(147, t, 0.006, 0.12, 0.07, "sine", 110);
+      tone(294, t + 0.03, 0.004, 0.09, 0.035, "triangle");
+    },
+    // Picking something rare: a small metallic shimmer.
+    pick: function (t) {
+      tone(1046, t, 0.004, 0.16, 0.05, "triangle");
+      tone(1568, t + 0.008, 0.004, 0.11, 0.025, "sine");
+      air(t, 0.05, 0.05, "highpass", 3000, 0.7);
+    },
+    // Fitting gear: leather and steel coming together.
+    equip: function (t) {
+      tone(87, t, 0.005, 0.13, 0.16, "sine", 60);
+      air(t, 0.09, 0.1, "lowpass", 900, 0.9);
+      tone(523, t + 0.01, 0.004, 0.07, 0.02, "triangle");
+    },
+    up: function (t) {
+      tone(392, t, 0.004, 0.07, 0.05, "triangle");
+      tone(587, t + 0.045, 0.004, 0.09, 0.05, "triangle");
+    },
+    down: function (t) {
+      tone(392, t, 0.004, 0.07, 0.05, "triangle");
+      tone(262, t + 0.045, 0.004, 0.09, 0.05, "triangle");
+    },
+    // A low bell for a Scadutree or Spirit Ash level.
+    bless: function (t) {
+      tone(110, t, 0.01, 0.55, 0.09, "sine");
+      tone(220.5, t, 0.01, 0.45, 0.05, "sine");
+      tone(331, t + 0.012, 0.01, 0.35, 0.03, "sine");
+      air(t, 0.12, 0.05, "lowpass", 700, 0.8);
+    },
+    // Spending runes on a level: a short rising figure.
+    levelup: function (t) {
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
+        tone(freq, t + i * 0.075, 0.006, 0.28, 0.045, "triangle");
+      });
+      air(t, 0.3, 0.035, "highpass", 4000, 0.6);
+    }
+  };
+
+  function play(name) {
+    if (!on) return;
+    var sound = SOUNDS[name] || SOUNDS.tap;
+    var now = Date.now();
+    // Held-down keys and fast clicking should not machine-gun the same effect.
+    if (lastPlayed[name] && now - lastPlayed[name] < 40) return;
+    lastPlayed[name] = now;
+    var c = audio();
+    if (!c || !master) return;
+    if (c.state === "suspended" && c.resume) c.resume().catch(function () { /* fine */ });
+    try { sound(c.currentTime + 0.001); } catch (err) { /* never break the page over a sound */ }
+  }
+
+  function setEnabled(value) {
+    on = !!value;
+    try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (err) { /* ignore */ }
+    var box = document.getElementById("soundToggle");
+    if (box) box.checked = on;
+  }
+
+  // The script loads before the header exists, so the switch is wired as soon
+  // as the document has one.
+  function wireToggle() {
+    var toggle = document.getElementById("soundToggle");
+    if (!toggle || toggle.dataset.soundWired) return;
+    toggle.dataset.soundWired = "1";
+    toggle.checked = on;
+    toggle.addEventListener("change", function () {
+      setEnabled(toggle.checked);
+      if (toggle.checked) play("pick");
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", wireToggle);
+  } else {
+    wireToggle();
+  }
+
+  // Phones only unlock audio inside a real gesture, so warm the context on the
+  // first touch rather than waiting for the first sound that needs it.
+  document.addEventListener("pointerdown", function () {
+    if (on) audio();
+  }, { once: true, passive: true });
+
+  window.ER_SFX = {
+    play: play,
+    setEnabled: setEnabled,
+    isOn: function () { return on; }
+  };
+})();
+</script>
 
 <section class="hero" id="hero">
   <div class="hero-inner">
@@ -2017,6 +2188,9 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
       </label>
       <label class="dlc-toggle" title="Include Tarnished Pack items (Heavy Knight, Idus Knight and their gear)">
         <input type="checkbox" id="tpToggle" checked /> Tarnished
+      </label>
+      <label class="dlc-toggle" title="Sound effects for taps, equips, blessings and levels">
+        <input type="checkbox" id="soundToggle" checked /> Sound
       </label>
     </div>
   </div>
@@ -4417,6 +4591,12 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   /* --------------------------------------------------------- data corrections */
   // A handful of entries came out of the source scrape wrong. Fixing them here
   // keeps the big generated data file byte-stable, so published updates stay small.
+  // Game-feel UI sound. The engine (assets/sound.js) makes every effect with
+  // Web Audio and no-ops where the browser lacks it or sound is switched off.
+  function sfx(name) {
+    if (window.ER_SFX) window.ER_SFX.play(name);
+  }
+
   (function fixData() {
     // Names the scraped API spelled differently from the game. The attack-rating
     // table uses the game's spelling, so these weapons showed no AR or damage.
@@ -5865,6 +6045,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   }
 
   function openPicker(options) {
+    sfx("tap");
     pickerState.items = options.items || [];
     pickerState.filters = options.filters || [];
     pickerState.filter = "All";
@@ -5918,6 +6099,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       chip.textContent = label;
       chip.addEventListener("click", function () {
         pickerState.filter = label;
+        sfx("tap");
         renderModalChips();
         renderModalList();
       });
@@ -5963,6 +6145,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
         '<span class="pick-sub">' + esc(item.sub || "") + "</span>";
       row.addEventListener("click", function () {
         if (pickerState.onPick) pickerState.onPick(item.id);
+        sfx("equip");
         closePicker();
       });
 
@@ -6282,8 +6465,13 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   var statTable = document.getElementById("statTable");
 
   // Level, class, the cost of the next level and the whole rune climb so far.
+  var lastLevel = null;
+
   function renderLevelLine() {
     var level = levelOf(state.stats);
+    // Only a level gained during this visit rings; loading a build stays quiet.
+    if (lastLevel !== null && level > lastLevel) sfx("levelup");
+    lastLevel = level;
     document.getElementById("levelNum").textContent = level;
     document.getElementById("levelClass").textContent = state.cls;
     var start = levelOf(classByName(state.cls).stats);
@@ -6340,6 +6528,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
           state.two[slot.key] = false;
           state.ash[slot.key] = null;
         });
+        sfx("equip");
         changed();
       });
       classRow.appendChild(chip);
@@ -6374,6 +6563,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       minus.disabled = value <= 1;
       minus.addEventListener("click", function (event) {
         state.stats[stat.key] = Math.max(1, value - (event.shiftKey ? 5 : 1));
+        sfx("down");
         changed();
       });
 
@@ -6385,6 +6575,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       plus.disabled = value >= 99;
       plus.addEventListener("click", function (event) {
         state.stats[stat.key] = Math.min(99, value + (event.shiftKey ? 5 : 1));
+        sfx("up");
         changed();
       });
 
@@ -7712,6 +7903,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       var key = button.dataset.bless;
       var max = key === "scadu" ? 20 : 10;
       setBlessing(key, num(state.bless[key]) + num(button.dataset.step));
+      sfx("bless");
       var input = document.getElementById(key === "scadu" ? "scaduBless" : "spiritBless");
       if (input) input.value = Math.max(0, Math.min(max, state.bless[key]));
     });
@@ -8358,12 +8550,15 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   /* ------------------------------------------------------------------ tabs */
 
   function activateTab(name) {
+    var current = document.querySelector(".tab-btn.on");
+    var switched = !current || current.dataset.tab !== name;
     document.querySelectorAll(".tab-btn").forEach(function (b) {
       b.classList.toggle("on", b.dataset.tab === name);
     });
     document.querySelectorAll(".tab-page").forEach(function (page) {
       page.classList.toggle("on", page.id === "tab-" + name);
     });
+    if (switched) sfx("tab");
     if (name === "db") renderDb();
     if (name === "builds") loadBuilds();
     // Each tab is its own view, so arriving at the top of it beats landing
@@ -8526,188 +8721,3 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 </script>
 </body>
 </html>
-      <label class="dlc-toggle" title="Sound effects for taps, equips, blessings and levels">
-        <input type="checkbox" id="soundToggle" checked /> Sound
-      </label>
-/* Tarnished Edition — UI sound.
-   Every effect is synthesised in the browser with the Web Audio API, so the
-   page ships no audio files and nothing is taken from the game itself. The
-   whole engine degrades to a silent no-op wherever AudioContext is missing
-   (old browsers, test runners) or the visitor has switched sound off. */
-(function () {
-  "use strict";
-
-  var KEY = "tarnished.sound";
-  var on = true;
-  try { on = localStorage.getItem(KEY) !== "0"; } catch (err) { /* private mode */ }
-
-  var ctx = null;
-  var master = null;
-  var noise = null;
-  var lastPlayed = {};
-
-  function audio() {
-    if (ctx) return ctx;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    try { ctx = new AC(); } catch (err) { ctx = null; return null; }
-    master = ctx.createGain();
-    master.gain.value = 0.55;
-    master.connect(ctx.destination);
-    // One shared noise buffer gives the stone-and-air texture every hit needs.
-    var len = Math.floor(ctx.sampleRate * 0.4);
-    noise = ctx.createBuffer(1, len, ctx.sampleRate);
-    var data = noise.getChannelData(0);
-    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-    return ctx;
-  }
-
-  // A short exponential fade, which is what keeps a click from sounding like a
-  // pop: quick attack, no hard cut at the end.
-  function envelope(gainNode, start, attack, decay, peak) {
-    var g = gainNode.gain;
-    g.setValueAtTime(0.0001, start);
-    g.exponentialRampToValueAtTime(Math.max(0.0002, peak), start + attack);
-    g.exponentialRampToValueAtTime(0.0001, start + attack + decay);
-  }
-
-  function tone(freq, start, attack, decay, peak, type, bendTo) {
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = type || "sine";
-    osc.frequency.setValueAtTime(freq, start);
-    if (bendTo) osc.frequency.exponentialRampToValueAtTime(bendTo, start + attack + decay);
-    envelope(gain, start, attack, decay, peak);
-    osc.connect(gain);
-    gain.connect(master);
-    osc.start(start);
-    osc.stop(start + attack + decay + 0.03);
-  }
-
-  function air(start, decay, peak, filterType, freq, q) {
-    var src = ctx.createBufferSource();
-    src.buffer = noise;
-    var filter = ctx.createBiquadFilter();
-    filter.type = filterType || "bandpass";
-    filter.frequency.setValueAtTime(freq, start);
-    filter.Q.value = q || 1;
-    var gain = ctx.createGain();
-    envelope(gain, start, 0.004, decay, peak);
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(master);
-    src.start(start, Math.random() * 0.2, decay + 0.06);
-  }
-
-  var SOUNDS = {
-    // A light tap: enough to feel, quiet enough to click through a list.
-    tap: function (t) {
-      air(t, 0.035, 0.1, "bandpass", 2100, 1.2);
-      tone(196, t, 0.003, 0.05, 0.05, "triangle", 150);
-    },
-    // Moving between Builder, Database and Builds: a page-turn sort of breath.
-    tab: function (t) {
-      air(t, 0.16, 0.11, "lowpass", 1500, 0.8);
-      tone(147, t, 0.006, 0.12, 0.07, "sine", 110);
-      tone(294, t + 0.03, 0.004, 0.09, 0.035, "triangle");
-    },
-    // Picking something rare: a small metallic shimmer.
-    pick: function (t) {
-      tone(1046, t, 0.004, 0.16, 0.05, "triangle");
-      tone(1568, t + 0.008, 0.004, 0.11, 0.025, "sine");
-      air(t, 0.05, 0.05, "highpass", 3000, 0.7);
-    },
-    // Fitting gear: leather and steel coming together.
-    equip: function (t) {
-      tone(87, t, 0.005, 0.13, 0.16, "sine", 60);
-      air(t, 0.09, 0.1, "lowpass", 900, 0.9);
-      tone(523, t + 0.01, 0.004, 0.07, 0.02, "triangle");
-    },
-    up: function (t) {
-      tone(392, t, 0.004, 0.07, 0.05, "triangle");
-      tone(587, t + 0.045, 0.004, 0.09, 0.05, "triangle");
-    },
-    down: function (t) {
-      tone(392, t, 0.004, 0.07, 0.05, "triangle");
-      tone(262, t + 0.045, 0.004, 0.09, 0.05, "triangle");
-    },
-    // A low bell for a Scadutree or Spirit Ash level.
-    bless: function (t) {
-      tone(110, t, 0.01, 0.55, 0.09, "sine");
-      tone(220.5, t, 0.01, 0.45, 0.05, "sine");
-      tone(331, t + 0.012, 0.01, 0.35, 0.03, "sine");
-      air(t, 0.12, 0.05, "lowpass", 700, 0.8);
-    },
-    // Spending runes on a level: a short rising figure.
-    levelup: function (t) {
-      [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
-        tone(freq, t + i * 0.075, 0.006, 0.28, 0.045, "triangle");
-      });
-      air(t, 0.3, 0.035, "highpass", 4000, 0.6);
-    }
-  };
-
-  function play(name) {
-    if (!on) return;
-    var sound = SOUNDS[name] || SOUNDS.tap;
-    var now = Date.now();
-    // Held-down keys and fast clicking should not machine-gun the same effect.
-    if (lastPlayed[name] && now - lastPlayed[name] < 40) return;
-    lastPlayed[name] = now;
-    var c = audio();
-    if (!c || !master) return;
-    if (c.state === "suspended" && c.resume) c.resume().catch(function () { /* fine */ });
-    try { sound(c.currentTime + 0.001); } catch (err) { /* never break the page over a sound */ }
-  }
-
-  function setEnabled(value) {
-    on = !!value;
-    try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (err) { /* ignore */ }
-    var box = document.getElementById("soundToggle");
-    if (box) box.checked = on;
-  }
-
-  var toggle = document.getElementById("soundToggle");
-  if (toggle) {
-    toggle.checked = on;
-    toggle.addEventListener("change", function () {
-      setEnabled(toggle.checked);
-      if (toggle.checked) play("pick");
-    });
-  }
-
-  // Phones only unlock audio inside a real gesture, so warm the context on the
-  // first touch rather than waiting for the first sound that needs it.
-  document.addEventListener("pointerdown", function () {
-    if (on) audio();
-  }, { once: true, passive: true });
-
-  window.ER_SFX = {
-    play: play,
-    setEnabled: setEnabled,
-    isOn: function () { return on; }
-  };
-})();
-</script>
-<script>
-  // Game-feel UI sound. The engine (assets/sound.js) makes every effect with
-  // Web Audio and no-ops where the browser lacks it or sound is switched off.
-  function sfx(name) {
-    if (window.ER_SFX) window.ER_SFX.play(name);
-  }
-
-    sfx("tap");
-        sfx("tap");
-        sfx("equip");
-  var lastLevel = null;
-
-    // Only a level gained during this visit rings; loading a build stays quiet.
-    if (lastLevel !== null && level > lastLevel) sfx("levelup");
-    lastLevel = level;
-        sfx("equip");
-        sfx("down");
-        sfx("up");
-      sfx("bless");
-    var current = document.querySelector(".tab-btn.on");
-    var switched = !current || current.dataset.tab !== name;
-    if (switched) sfx("tab");
