@@ -1514,6 +1514,40 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   var D = window.ER_DATA;
 
+  /* --------------------------------------------------------- data corrections */
+  // A handful of entries came out of the source scrape wrong. Fixing them here
+  // keeps the big generated data file byte-stable, so published updates stay small.
+  (function fixData() {
+    D.weapons.forEach(function (w) {
+      // The axe's weight is missing in the scrape; the game lists 8.5.
+      if (w.n === "Gargoyle's Great Axe") w.w = 8.5;
+    });
+    D.armors.forEach(function (a) {
+      // The helm was filed with the gauntlets, so it never showed under Head.
+      if (a.n === "Redmane Knight Helm") a.c = "Helm";
+    });
+    // The Hero class starts in Champion Gaiters, but the piece was missing from
+    // the armour list, which left Hero builds with an empty legs slot.
+    var hasGaiters = D.armors.some(function (a) { return a.n === "Champion Gaiters"; });
+    if (!hasGaiters) {
+      D.armors.push({
+        n: "Champion Gaiters", c: "Leg Armor", w: 3.9,
+        g: { Phy: 4, Strike: 5, Slash: 4, Pierce: 5, Magic: 5, Fire: 5, Ligt: 6, Holy: 5 },
+        s: { Poise: 3, Immunity: 31, Robustness: 20, Focus: 26, Vitality: 24 }
+      });
+    }
+  })();
+
+  // Summons that pay with hit points instead of FP. The data file records those
+  // as 0 FP, which read like a broken entry; show the real cost instead.
+  var SPIRIT_HP = {
+    "Bloodfiend Hexer's Ashes": 500,
+    "Land Squirt Ashes": 240,
+    "Miranda Sprout Ashes": 185,
+    "Mimic Tear Ashes": 660,
+    "Soldjars of Fortune Ashes": 135
+  };
+
   /* ------------------------------------------------------------------ static data */
 
   // Each class also carries the kit the game hands you on the character screen:
@@ -1530,7 +1564,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     { name: "Hero",       stats: { vigor: 14, mind: 9, endurance: 12, strength: 16, dexterity: 9, intelligence: 7, faith: 8, arcane: 11 },
       gear: { rh1: "w:Battle Axe", lh1: "s:Large Leather Shield",
         head: "a:Champion Headband", chest: "a:Champion Pauldron",
-        arms: "a:Champion Bracers", legs: "a:Champion Greaves" } },
+        arms: "a:Champion Bracers", legs: "a:Champion Gaiters" } },
     { name: "Bandit",     stats: { vigor: 10, mind: 11, endurance: 10, strength: 9, dexterity: 13, intelligence: 9, faith: 8, arcane: 14 },
       gear: { rh1: "w:Great Knife", rh2: "w:Shortbow", lh1: "s:Buckler",
         head: "a:Bandit Mask", chest: "a:Bandit Garb",
@@ -3879,7 +3913,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       DB.push({ name: a.n, kind: "Ash of War", sub: "affinity " + a.aff + " · skill " + a.sk, dlc: !!a.dlc });
     });
     D.spirits.forEach(function (s) {
-      DB.push({ name: s.n, kind: "Spirit Ash", sub: s.f + " FP · " + s.e, dlc: !!s.dlc });
+      var cost = SPIRIT_HP[s.n] ? SPIRIT_HP[s.n] + " HP (instead of FP)" : s.f + " FP";
+      DB.push({ name: s.n, kind: "Spirit Ash", sub: cost + " · " + s.e, dlc: !!s.dlc });
     });
     D.buffSpells.forEach(function (b) {
       DB.push({ name: b.n, kind: "Buff", sub: b.t + " · " + b.e, dlc: !!b.dlc });
