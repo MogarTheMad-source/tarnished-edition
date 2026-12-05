@@ -657,6 +657,67 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
 
   .stat-tip { font-size: 10.5px; color: var(--dim); margin: 8px 0 2px; }
 
+  /* ---------------- DLC blessings ---------------- */
+  .bless-box { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+  .bless-item {
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.14);
+  }
+
+  .bless-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .bless-name { font-size: 11.5px; font-weight: 600; color: var(--text); }
+  .bless-level { display: flex; align-items: center; gap: 3px; }
+
+  .bless-level button {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 4px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .bless-level button:hover { color: var(--gold-bright); border-color: var(--gold); }
+
+  .bless-level input {
+    width: 38px;
+    background: var(--panel-2);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 4px;
+    color: var(--gold-bright);
+    font: inherit;
+    font-size: 12px;
+    padding: 3px 4px;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .bless-level input:focus { outline: none; border-color: var(--gold); }
+  .bless-level input::-webkit-outer-spin-button,
+  .bless-level input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .bless-cap { font-size: 9.5px; color: var(--dim); }
+
+  .bless-effect {
+    margin-top: 5px;
+    font-size: 10px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
   /* ---------------- slots ---------------- */
   .slot-list { display: grid; gap: 6px; }
 
@@ -1695,9 +1756,41 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
           <div class="stat-tip">Type a stat, or shift-click − / + for five.</div>
           <div class="stat-table" id="statTable"></div>
         </section>
+
       </div>
 
       <div class="col-mid">
+        <section class="panel" id="blessPanel">
+          <h2>DLC blessings <span class="hint">Shadow Realm only</span></h2>
+          <div class="bless-box">
+            <div class="bless-item">
+              <div class="bless-head">
+                <span class="bless-name">Scadutree Blessing</span>
+                <span class="bless-level">
+                  <button type="button" data-bless="scadu" data-step="-1" aria-label="Lower Scadutree Blessing">−</button>
+                  <input id="scaduBless" type="number" min="0" max="20" step="1" value="0" inputmode="numeric" aria-label="Scadutree Blessing level" />
+                  <span class="bless-cap">/ 20</span>
+                  <button type="button" data-bless="scadu" data-step="1" aria-label="Raise Scadutree Blessing">+</button>
+                </span>
+              </div>
+              <div class="bless-effect" id="scaduEffect">No blessing — base damage dealt and taken.</div>
+            </div>
+            <div class="bless-item">
+              <div class="bless-head">
+                <span class="bless-name">Revered Spirit Ash Blessing</span>
+                <span class="bless-level">
+                  <button type="button" data-bless="spirit" data-step="-1" aria-label="Lower Revered Spirit Ash Blessing">−</button>
+                  <input id="spiritBless" type="number" min="0" max="10" step="1" value="0" inputmode="numeric" aria-label="Revered Spirit Ash Blessing level" />
+                  <span class="bless-cap">/ 10</span>
+                  <button type="button" data-bless="spirit" data-step="1" aria-label="Raise Revered Spirit Ash Blessing">+</button>
+                </span>
+              </div>
+              <div class="bless-effect" id="spiritEffect">No blessing — summons at base strength.</div>
+            </div>
+          </div>
+          <div class="foot">These blessings work only inside the Shadow Realm. Scadutree strengthens your damage and defence; Revered Spirit Ash strengthens summons and Torrent.</div>
+        </section>
+
         <section class="panel">
           <h2>Armaments <span class="hint" id="armamentWeight"></span></h2>
           <div class="arm-tools">
@@ -1803,7 +1896,9 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
           <div class="guide-item"><b>Attack rating</b><span>One number for how strong a weapon is with these stats, upgrades and affinity.</span></div>
           <div class="guide-item"><b>+0 to +25</b><span>The weapon's upgrade level. Somber weapons go to +10 instead.</span></div>
           <div class="guide-item"><b>(2H)</b><span>Held two-handed, which counts your Strength as half again as high.</span></div>
-          <div class="guide-item"><b>Number in brackets</b><span>The rating before your buffs.</span></div>
+          <div class="guide-item"><b>Number in brackets</b><span>The rating before your buffs and DLC blessings.</span></div>
+          <div class="guide-item"><b>Scadutree Blessing</b><span>Up to 20 in the DLC: raises your damage and lowers the damage you take. It is included in weapon ratings and hit estimates.</span></div>
+          <div class="guide-item"><b>Revered Spirit Ash</b><span>Up to 10 in the DLC: strengthens summoned spirits and Torrent, not your own attributes.</span></div>
           <div class="guide-item"><b>Per swing</b><span>Light, heavy and charged attack damage for the motion value you set in the damage check.</span></div>
           <div class="guide-item"><b>≈ damage per hit</b><span>An estimate after the target's defence and negation you typed in. A planning figure, not a promise.</span></div>
         </details>
@@ -4392,6 +4487,72 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   var DAMAGE_KEYS = ["phys", "mag", "fire", "ligt", "holy"];
   var DAMAGE_LABEL = { phys: "Physical", mag: "Magic", fire: "Fire", ligt: "Lightning", holy: "Holy" };
 
+  /* Shadow of the Erdtree blessings. These only apply inside the Shadow
+     Realm, so the builder keeps them separate from ordinary buffs. Scadutree
+     values are the post-1.12.2 table; Revered Spirit Ash includes the 1.13
+     summon improvement. */
+  var SCADUTREE_BLESSING = [
+    { dealt: 1, taken: 1 },
+    { dealt: 1.10, taken: 0.909 },
+    { dealt: 1.20, taken: 0.833 },
+    { dealt: 1.25, taken: 0.800 },
+    { dealt: 1.30, taken: 0.769 },
+    { dealt: 1.35, taken: 0.740 },
+    { dealt: 1.42, taken: 0.701 },
+    { dealt: 1.50, taken: 0.666 },
+    { dealt: 1.55, taken: 0.645 },
+    { dealt: 1.60, taken: 0.625 },
+    { dealt: 1.65, taken: 0.606 },
+    { dealt: 1.75, taken: 0.571 },
+    { dealt: 1.85, taken: 0.540 },
+    { dealt: 1.87, taken: 0.533 },
+    { dealt: 1.90, taken: 0.526 },
+    { dealt: 1.92, taken: 0.519 },
+    { dealt: 1.95, taken: 0.512 },
+    { dealt: 1.97, taken: 0.506 },
+    { dealt: 2.00, taken: 0.500 },
+    { dealt: 2.02, taken: 0.493 },
+    { dealt: 2.05, taken: 0.487 }
+  ];
+  var SPIRIT_BLESSING = [
+    { melee: 1, magic: 1, taken: 1 },
+    { melee: 1.075, magic: 1.075, taken: 0.932 },
+    { melee: 1.150, magic: 1.150, taken: 0.875 },
+    { melee: 1.225, magic: 1.225, taken: 0.827 },
+    { melee: 1.300, magic: 1.300, taken: 0.786 },
+    { melee: 1.400, magic: 1.375, taken: 0.730 },
+    { melee: 1.566, magic: 1.450, taken: 0.661 },
+    { melee: 1.647, magic: 1.525, taken: 0.636 },
+    { melee: 1.728, magic: 1.600, taken: 0.613 },
+    { melee: 1.809, magic: 1.675, taken: 0.593 },
+    { melee: 1.890, magic: 1.750, taken: 0.575 }
+  ];
+
+  function blessingFx() {
+    var scaduLevel = Math.max(0, Math.min(20, Math.round(num(state && state.bless && state.bless.scadu))));
+    var spiritLevel = Math.max(0, Math.min(10, Math.round(num(state && state.bless && state.bless.spirit))));
+    var scadu = SCADUTREE_BLESSING[scaduLevel];
+    var spirit = SPIRIT_BLESSING[spiritLevel];
+    return {
+      scaduLevel: scaduLevel,
+      spiritLevel: spiritLevel,
+      scadu: scadu,
+      spirit: spirit,
+      summonMelee: scadu.dealt * spirit.melee,
+      summonMagic: scadu.dealt * spirit.magic,
+      summonTaken: scadu.taken * spirit.taken
+    };
+  }
+
+  function factorText(factor) {
+    return "×" + factor.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+  }
+
+  function percentText(factor) {
+    var value = Math.round((factor - 1) * 1000) / 10;
+    return (value > 0 ? "+" : "") + value + "%";
+  }
+
   function buffById(id) {
     var cut = id.indexOf(":");
     var kind = id.slice(0, cut);
@@ -4692,12 +4853,13 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     if (!result) return null;
 
     var factors = buffFactors();
+    var scaduDealt = blessingFx().scadu.dealt;
     var buffedTotal = 0;
     result.parts.forEach(function (part) {
-      buffedTotal += part.total * attackFactor(factors, part.typeId);
+      buffedTotal += part.total * attackFactor(factors, part.typeId) * scaduDealt;
     });
     var buffedParts = result.parts.map(function (part) {
-      return { typeId: part.typeId, total: part.total * attackFactor(factors, part.typeId) };
+      return { typeId: part.typeId, total: part.total * attackFactor(factors, part.typeId) * scaduDealt };
     });
 
     return {
@@ -4913,7 +5075,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       two: {},
       ash: {},
       whet: defaultWhetblades(),
-      dmg: { mv: 100, def: 120, neg: 20 }
+      dmg: { mv: 100, def: 120, neg: 20 },
+      bless: { scadu: 0, spirit: 0 }
     };
   }
 
@@ -4988,6 +5151,10 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       mv: clampNumber(raw.dmg && raw.dmg.mv, 10, 300, 100),
       def: clampNumber(raw.dmg && raw.dmg.def, 0, 400, 120),
       neg: clampNumber(raw.dmg && raw.dmg.neg, 0, 90, 20)
+    };
+    base.bless = {
+      scadu: clampNumber(raw.bless && raw.bless.scadu, 0, 20, 0),
+      spirit: clampNumber(raw.bless && raw.bless.spirit, 0, 10, 0)
     };
 
     if (Array.isArray(raw.spells)) {
@@ -5473,7 +5640,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     badge.title = info.result.penalized
       ? "Requirements not met — damage penalised to 60%"
       : "Attack rating at +" + info.level + (state.two[key] ? ", two-handed" : "") +
-        (info.buffed.total !== info.result.total ? " (base " + info.result.total + ", with buffs " + info.buffed.total + ")" : "");
+        (info.buffed.total !== info.result.total ? " (base " + info.result.total + ", with buffs and blessings " + info.buffed.total + ")" : "");
     controls.appendChild(badge);
 
     return controls;
@@ -6506,6 +6673,30 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   var summary = document.getElementById("summary");
 
+  function blessingSummaryHtml() {
+    var fx = blessingFx();
+    if (!fx.scaduLevel && !fx.spiritLevel) return "";
+    var html = '<div class="sum-block">';
+    html += '<div class="sum-title">DLC blessings</div>';
+    if (fx.scaduLevel) {
+      html += '<div class="sum-row"><span>Scadutree ' + fx.scaduLevel + "</span><b>Damage " +
+        percentText(fx.scadu.dealt) + " · taken " + percentText(fx.scadu.taken) + "</b></div>";
+    }
+    if (fx.spiritLevel) {
+      html += '<div class="sum-row"><span>Revered Spirit Ash ' + fx.spiritLevel + "</span><b>Summons " +
+        percentText(fx.spirit.melee) + " melee · " + percentText(fx.spirit.magic) + " magic · taken " +
+        percentText(fx.spirit.taken) + "</b></div>";
+    }
+    if (fx.scaduLevel && fx.spiritLevel) {
+      html += '<div class="sum-row"><span>Summons with both</span><b>Damage ' +
+        percentText(fx.summonMelee) + " melee · " + percentText(fx.summonMagic) + " magic · taken " +
+        percentText(fx.summonTaken) + "</b></div>";
+    }
+    html += '<div class="foot">Shadow Realm only. Weapon ratings and hit estimates include the Scadutree damage bonus.</div>';
+    html += "</div>";
+    return html;
+  }
+
   function renderSummary() {
     var level = levelOf(state.stats);
     var t = totals();
@@ -6570,6 +6761,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     html += '<div class="sum-row"><span>Focus / Vitality</span><b>' + t.res.Focus + " / " + t.res.Vitality + "</b></div>";
     html += "</div>";
 
+    html += blessingSummaryHtml();
+
     html += '<div class="sum-block">';
     html += '<div class="sum-title">Requirements</div>';
     if (issues.length) {
@@ -6612,7 +6805,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     if (!anyAR) {
       html += '<div class="tally">No armament with attack data equipped.</div>';
     }
-    html += '<div class="foot">Rating uses stats, affinity and upgrades. Damage uses the motion value and target defence above; buffs are included, talismans are not.</div>';
+    html += '<div class="foot">Rating uses stats, affinity and upgrades, plus buffs and the Scadutree bonus. Damage uses the motion value and target defence above; talismans are not included.</div>';
     html += "</div>";
 
     html += '<div class="sum-block">';
@@ -6699,6 +6892,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     renderCharacter();
     renderWhetblades();
     syncDamageInputs();
+    syncBlessingInputs();
+    renderBlessingEffects();
     renderEquipment();
     renderSpells();
     renderBuffs();
@@ -6769,6 +6964,74 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       if (document.activeElement !== input) input.value = state.dmg[key];
     });
   }
+
+  /* ------ DLC blessings: Scadutree damage and Revered Spirit Ash summons */
+
+  var BLESS_INPUTS = [
+    { id: "scaduBless", key: "scadu", max: 20 },
+    { id: "spiritBless", key: "spirit", max: 10 }
+  ];
+
+  function syncBlessingInputs() {
+    BLESS_INPUTS.forEach(function (spec) {
+      var input = document.getElementById(spec.id);
+      if (input && document.activeElement !== input) input.value = state.bless[spec.key];
+    });
+  }
+
+  function renderBlessingEffects() {
+    var fx = blessingFx();
+    var scadu = document.getElementById("scaduEffect");
+    var spirit = document.getElementById("spiritEffect");
+    if (scadu) {
+      scadu.textContent = fx.scaduLevel
+        ? "Damage dealt " + factorText(fx.scadu.dealt) + " (" + percentText(fx.scadu.dealt) +
+          ") · damage taken " + factorText(fx.scadu.taken) + " (" + percentText(fx.scadu.taken) + ")"
+        : "No blessing — base damage dealt and taken.";
+    }
+    if (spirit) {
+      spirit.textContent = fx.spiritLevel
+        ? "Summons " + factorText(fx.spirit.melee) + " melee / " + factorText(fx.spirit.magic) +
+          " magic · damage taken " + factorText(fx.spirit.taken)
+        : "No blessing — summons at base strength.";
+    }
+  }
+
+  function setBlessing(key, value) {
+    var max = key === "scadu" ? 20 : 10;
+    state.bless[key] = clampNumber(value, 0, max, state.bless[key]);
+    persist();
+    syncBlessingInputs();
+    renderBlessingEffects();
+    renderEquipment();
+    renderSummary();
+  }
+
+  BLESS_INPUTS.forEach(function (spec) {
+    var input = document.getElementById(spec.id);
+    if (!input) return;
+    input.addEventListener("input", function () {
+      state.bless[spec.key] = clampNumber(input.value, 0, spec.max, state.bless[spec.key]);
+      if (Number(input.value) > spec.max) input.value = state.bless[spec.key];
+      persist();
+      renderBlessingEffects();
+      renderEquipment();
+      renderSummary();
+    });
+    input.addEventListener("change", function () {
+      input.value = state.bless[spec.key];
+    });
+  });
+
+  document.querySelectorAll(".bless-step").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var key = button.dataset.bless;
+      var max = key === "scadu" ? 20 : 10;
+      setBlessing(key, num(state.bless[key]) + num(button.dataset.step));
+      var input = document.getElementById(key === "scadu" ? "scaduBless" : "spiritBless");
+      if (input) input.value = Math.max(0, Math.min(max, state.bless[key]));
+    });
+  });
 
   /* ------------------------------------------------------------------ database */
 
@@ -7011,6 +7274,9 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     }
     if (state.buffs.length) {
       lines.push("Buffs: " + state.buffs.map(function (id) { return resolve(id).n; }).join(", "));
+    }
+    if (state.bless.scadu || state.bless.spirit) {
+      lines.push("Blessings: Scadutree " + state.bless.scadu + ", Revered Spirit Ash " + state.bless.spirit);
     }
     lines.push("Equip load " + t.weight.toFixed(1) + " / " + max.toFixed(1) + " (" + roll.label + ") · Poise " + t.poise);
 
