@@ -4273,6 +4273,13 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       if (fix.s) item.s = fix.s;
     });
 
+    // Two weapons came out of the scrape with no critical value at all, which
+    // read as 0 in the summary. Both are 100 in game.
+    ["Star Fist", "Vulgar Militia Shotel"].forEach(function (name) {
+      var item = D.weapons.filter(function (x) { return x.n === name; })[0];
+      if (item && !item.a.Crit) item.a.Crit = 100;
+    });
+
     // Equipment values checked against the current wiki tables. The original
     // scrape carried launch-era guard numbers for most shields.
     Object.keys(window.ER_EQUIP_FIX || {}).forEach(function (name) {
