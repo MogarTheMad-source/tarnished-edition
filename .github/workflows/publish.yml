@@ -66,7 +66,12 @@ jobs:
           test -s sw.js
           cp manifest.webmanifest public/manifest.webmanifest
           cp sw.js public/sw.js
-          cp robots.txt sitemap.xml af914a1a6b45a34b55a415f0e2a1e7d2.txt public/
+          cp robots.txt sitemap.xml public/
+          # IndexNow key files are 32 hex characters; pick up whatever key is
+          # currently in the repository instead of hard-coding its name.
+          key_file=$(ls [0-9a-f][0-9a-f]*.txt 2>/dev/null | head -n1 || true)
+          test -n "$key_file"
+          cp "$key_file" public/
           touch public/.nojekyll
           ls -l public public/icons
 
