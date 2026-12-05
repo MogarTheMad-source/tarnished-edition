@@ -546,6 +546,15 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
   .stat-input::-webkit-outer-spin-button,
   .stat-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
+  /* Randomizer: its own level, separate from the build's stat table. */
+  .random-box {
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .random-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .random-line .mini-field input { width: 62px; }
+  .random-line .btn { padding: 6px 10px; }
+
   .stat-tip { font-size: 10.5px; color: var(--dim); margin: 8px 0 2px; }
 
   /* ---------------- slots ---------------- */
@@ -1416,6 +1425,15 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
               <b class="rune-val gold" id="runeTotal"><span id="runeTotalNum"></span><span class="rune-unit"> runes</span></b>
             </div>
             <div class="rune-foot">Runes for the next level, and every rune spent since this class began.</div>
+          </div>
+          <div class="random-box">
+            <div class="random-line">
+              <label class="mini-field">Random build level
+                <input id="randomLevel" type="number" min="1" max="713" step="1" value="150" aria-label="Level for the random build" />
+              </label>
+              <button class="btn" id="btnRandom" type="button" title="Roll a random class, stats and gear at this level">Roll a random build</button>
+            </div>
+            <div class="rune-foot">This level belongs to the randomizer only. Press Roll for a fresh class, stats and gear it can really use; your own build stays exactly as it is until you do.</div>
           </div>
           <details class="about">
             <summary>About the classes and the two packs</summary>
@@ -3708,6 +3726,104 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     if (fx.load) parts.push("+" + fx.load + "% max load");
     return parts.join(" · ");
   }
+
+  /* ------------------------------------------------------------------ random build */
+
+  var randomLevel = document.getElementById("randomLevel");
+  var btnRandom = document.getElementById("btnRandom");
+
+  function statSum(stats) {
+    var total = 0;
+    STATS.forEach(function (s) { total += num(stats[s.key]); });
+    return total;
+  }
+
+  // A rolled build should be playable, not just random, so gear is filtered by
+  // the requirements the rolled stats can actually meet.
+  function meetsReqs(item, stats) {
+    var reqs = item && item.r;
+    if (!reqs) return true;
+    return REQ.every(function (req) {
+      return num(stats[req.stat]) >= num(reqs[req.key]);
+    });
+  }
+
+  function pickOne(list) {
+    return list.length ? list[Math.floor(Math.random() * list.length)] : null;
+  }
+
+  function rollRandomBuild() {
+    if (!randomLevel) return;
+    var target = Math.round(num(randomLevel.value)) || 150;
+    target = Math.max(1, Math.min(713, target));
+
+    // Pack classes follow the same toggle as their gear.
+    var pool = CLASSES.filter(function (cls) { return !cls.tp || showTp; });
+    var cls = pickOne(pool) || CLASSES[0];
+    var stats = Object.assign({}, cls.stats);
+
+    // Spend the levels one at a time so no attribute shoots up alone. A level
+    // is the attribute total minus 79, the lowest a level 1 character can have.
+    var points = target + 79 - statSum(stats);
+    while (points > 0) {
+      var open = STATS.filter(function (s) { return stats[s.key] < 99; });
+      if (!open.length) break;
+      stats[pickOne(open).key] += 1;
+      points -= 1;
+    }
+
+    state.cls = cls.name;
+    state.stats = stats;
+    state.slots = emptySlots();
+    state.spells = [];
+    state.upg = {};
+    state.aff = {};
+    state.two = {};
+    state.ash = {};
+
+    var weapon = pickOne(D.weapons.filter(function (w) { return keep(w) && meetsReqs(w, stats); }));
+    if (weapon) state.slots.rh1 = "w:" + weapon.n;
+
+    var shields = D.shields.filter(function (s) { return keep(s) && meetsReqs(s, stats); });
+    if (shields.length && Math.random() < 0.7) state.slots.lh1 = "s:" + pickOne(shields).n;
+
+    ARMOR.forEach(function (slot) {
+      var piece = pickOne(D.armors.filter(function (a) {
+        return slot.cats.indexOf(a.c) !== -1 && keep(a);
+      }));
+      if (piece) state.slots[slot.key] = "a:" + piece.n;
+    });
+
+    var worn = {};
+    TALISMANS.forEach(function (slot) {
+      var talisman = pickOne(D.talismans.filter(function (t) {
+        return keep(t) && !worn[t.n] && meetsReqs(t, stats);
+      }));
+      if (talisman) {
+        state.slots[slot.key] = "t:" + talisman.n;
+        worn[talisman.n] = true;
+      }
+    });
+
+    // Upgrade and infuse whatever was rolled, using only the whetblades on hand.
+    ARMAMENTS.forEach(function (slot) {
+      var info = arForSlot(slot.key);
+      if (!info) return;
+      var affinity = "Standard";
+      if (isInfusable(info.weapon, weaponClassName(info.weapon, info.weapon.n))) {
+        affinity = pickOne(affinitiesFor(info.weapon).filter(affinityAllowed)) || "Standard";
+      }
+      state.aff[slot.key] = affinity;
+      var entry = info.weapon.a[affinity] || info.weapon.a.Standard;
+      var max = entry ? entry.x : 0;
+      state.upg[slot.key] = Math.round(max * (0.35 + Math.random() * 0.65));
+    });
+
+    randomLevel.value = levelOf(stats);
+    changed();
+  }
+
+  if (btnRandom) btnRandom.addEventListener("click", rollRandomBuild);
 
   /* ------------------------------------------------------------------ summary */
 
