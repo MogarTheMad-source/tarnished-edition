@@ -773,6 +773,19 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
   .rune-pick .pick-name { font-size: 12px; }
   .rune-pick .pick-sub { white-space: normal; line-height: 1.4; }
 
+  .rune-arc {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    min-height: 44px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .rune-arc input { width: 16px; height: 16px; accent-color: var(--gold); }
+  .rune-arc:has(input:disabled) { opacity: 0.45; cursor: default; }
+
   .bless-item {
     padding: 9px 10px;
     border: 1px solid var(--line);
@@ -1483,6 +1496,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
   .build-title { font-family: Georgia, serif; color: var(--gold-bright); font-size: 15px; line-height: 1.25; display: block; }
   .build-by { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
   .build-weapon { display: block; font-size: 11.5px; color: var(--dim); margin-top: 3px; }
+  .build-ash { display: block; font-size: 11px; color: var(--gold); margin-top: 2px; }
 
   .build-foot {
     display: flex;
@@ -2078,7 +2092,11 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
             <span class="pick-meta">Choose</span>
             <span class="pick-sub" id="greatRuneEffect">Equip one Great Rune at a time. It needs a Rune Arc to take effect.</span>
           </button>
-          <div class="foot">Only one Great Rune can be equipped. Its effect lasts while a Rune Arc is active, and the summary vitals include it.</div>
+          <label class="rune-arc" for="runeArcToggle">
+            <input type="checkbox" id="runeArcToggle" checked />
+            <span>Rune Arc active</span>
+          </label>
+          <div class="foot">Only one Great Rune can be equipped. Its effect only counts while a Rune Arc is active.</div>
         </section>
 
         <section class="panel" id="blessPanel">
@@ -5020,7 +5038,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   function effectiveStats() {
     var out = Object.assign({}, state.stats);
-    var rune = greatRuneByName(state.rune);
+    var rune = activeRune();
     if (rune && rune.stats) {
       STATS.forEach(function (stat) {
         out[stat.key] = Math.min(99, num(out[stat.key]) + rune.stats);
@@ -5533,6 +5551,10 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return typeof name === "string" && GREAT_RUNE_MAP[name] ? GREAT_RUNE_MAP[name] : null;
   }
 
+  function activeRune() {
+    return state.runeActive === false ? null : greatRuneByName(state.rune);
+  }
+
   function freshState() {
     return {
       name: "Unnamed Tarnished",
@@ -5546,6 +5568,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       two: {},
       ash: {},
       rune: null,
+      runeActive: true,
       whet: defaultWhetblades(),
       dmg: { mv: 100, def: 120, neg: 20 },
       bless: { scadu: 0, spirit: 0 }
@@ -5614,6 +5637,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     });
 
     base.rune = greatRuneByName(raw.rune) ? raw.rune : null;
+    base.runeActive = raw.runeActive !== false;
 
     base.whet = {};
     WHETBLADES.forEach(function (whet) {
@@ -7259,8 +7283,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return Math.floor(155 + 15 * ((level - 50) / 49));
   }
 
-  function vitalsFor(stats, runeName) {
-    var rune = greatRuneByName(runeName);
+  function vitalsFor(stats, runeName, runeActive) {
+    var rune = runeActive === false ? null : greatRuneByName(runeName);
     var bonus = rune && rune.stats ? rune.stats : 0;
     var s = stats || {};
     var hp = hpAt(num(s.vigor) + bonus);
@@ -7340,14 +7364,14 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     html += '<div class="sum-row"><span>Talismans</span><b>' + t.talismanWeight.toFixed(1) + " wt</b></div>";
     html += "</div>";
 
-    var vitals = vitalsFor(state.stats, state.rune);
+    var vitals = vitalsFor(state.stats, state.rune, state.runeActive);
     html += '<div class="sum-block">';
     html += '<div class="sum-title">Vitals</div>';
     html += '<div class="sum-row"><span>HP</span><b>' + vitals.hp + "</b></div>";
     html += '<div class="sum-row"><span>FP</span><b>' + vitals.fp + "</b></div>";
     html += '<div class="sum-row"><span>Stamina</span><b>' + vitals.sta + "</b></div>";
     html += '<div class="foot">From your attributes' +
-      (vitals.rune ? " plus " + esc(vitals.rune.n) + " (Rune Arc)" : ", no great rune") +
+      (vitals.rune ? " plus " + esc(vitals.rune.n) + " (Rune Arc)" : state.rune ? ", great rune not active" : ", no great rune") +
       ". Talismans are not included.</div>";
     html += "</div>";
 
@@ -7594,15 +7618,21 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var button = document.getElementById("greatRuneBtn");
     if (!button) return;
     var rune = greatRuneByName(state.rune);
+    var on = state.runeActive !== false;
     var nameEl = document.getElementById("greatRuneName");
     var effectEl = document.getElementById("greatRuneEffect");
     if (nameEl) nameEl.textContent = rune ? rune.n : "No great rune";
     if (effectEl) {
       effectEl.textContent = rune
-        ? rune.e + " · active while a Rune Arc is used"
+        ? rune.e + (on ? " · Rune Arc active" : " · Rune Arc not active")
         : "Equip one Great Rune at a time. It needs a Rune Arc to take effect.";
     }
     button.classList.toggle("active", !!rune);
+    var toggle = document.getElementById("runeArcToggle");
+    if (toggle) {
+      toggle.checked = !!rune && on;
+      toggle.disabled = !rune;
+    }
   }
 
   function openGreatRunePicker() {
@@ -7623,6 +7653,13 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   var greatRuneBtn = document.getElementById("greatRuneBtn");
   if (greatRuneBtn) greatRuneBtn.addEventListener("click", openGreatRunePicker);
+  var runeArcToggle = document.getElementById("runeArcToggle");
+  if (runeArcToggle) {
+    runeArcToggle.addEventListener("change", function () {
+      state.runeActive = !!runeArcToggle.checked;
+      changed();
+    });
+  }
 
   function renderBlessingEffects() {
     var fx = blessingFx();
@@ -8019,7 +8056,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   // The shelf lives in a small Worker with its own database, so shared builds
   // and their ratings are the same for every visitor. The page still works
   // normally when that service cannot be reached.
-  var BUILDS_API = "https://tarnished-builds-api-ixokds-preview.freebuff.site";
+  var BUILDS_API = "https://tarnished-builds-api-ixokds.freebuff.site";
   var buildsSort = "top";
   var buildsPhase = "idle";
   var buildsList = [];
@@ -8087,6 +8124,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
           '<span class="build-title">' + esc(build.name) + "</span>" +
           '<span class="build-by">by ' + esc(build.author) + "</span>" +
           '<span class="build-weapon">' + esc(build.cls) + " · level " + esc(build.level) + " · " + esc(build.weapon) + "</span>" +
+          (build.ash ? '<span class="build-ash">Ash of War: ' + esc(build.ash) + "</span>" : "") +
         "</span>" +
       "</button>" +
       '<div class="build-foot">' + starsHtml(build) +
@@ -8192,11 +8230,12 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       ? '<div class="build-note">Scadutree ' + esc(bless.scadu || 0) + " · Revered Spirit " + esc(bless.spirit || 0) + "</div>"
       : "";
     var rune = greatRuneByName(payload.rune);
+    var runeOn = payload.runeActive !== false;
     var runeLine = rune
       ? '<div class="build-runeline"><b>' + esc(rune.n) + "</b> — " + esc(rune.e) +
-        ' <span class="inc">(Rune Arc)</span></div>'
+        ' <span class="inc">(' + (runeOn ? "Rune Arc" : "Rune Arc not active") + ")</span></div>"
       : "";
-    var vitals = vitalsFor(stats, payload.rune);
+    var vitals = vitalsFor(stats, payload.rune, runeOn);
     return '<div class="build-detail">' +
       '<div class="build-detail-head">' + thumbHtml(build.weapon, "build-thumb") +
         '<div><div class="build-title">' + esc(build.name) + "</div>" +
@@ -8212,7 +8251,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
         '<div class="build-stat">FP<b>' + vitals.fp + "</b></div>" +
         '<div class="build-stat">Stamina<b>' + vitals.sta + "</b></div>" +
       "</div>" +
-      '<div class="build-note">Vitals ' + (rune ? "with " + esc(rune.n) + " active" : "at base stats") +
+      '<div class="build-note">Vitals ' + (rune && runeOn ? "with " + esc(rune.n) + " active" : rune ? "at base stats (" + esc(rune.n) + " not active)" : "at base stats") +
         " · talismans not included</div>" +
       runeLine +
       '<div class="build-list-lines">' + (lines.length ? lines.join("") : "<div>No gear recorded.</div>") + "</div>" +
