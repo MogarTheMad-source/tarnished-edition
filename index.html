@@ -808,6 +808,11 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     transition: transform 0.18s ease;
   }
 
+  /* The initials sit under the artwork so a failed image still shows
+     something. Some wiki art is mostly transparent, so once a real image has
+     loaded the letters are hidden instead of showing through the gaps. */
+  .thumb.has-img .thumb-fallback { display: none; }
+
   .thumb-fallback {
     position: absolute;
     inset: 0;
@@ -1526,8 +1531,8 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     /* Brand and build name share the first row, so the header stops eating a
        quarter of the screen before any of the build is visible. */
     .name-wrap { flex: 1 1 120px; min-width: 0; }
-    .name-input { font-size: 16px; }
-    .top-actions .btn { min-height: 40px; padding: 0 13px; }
+    .name-input { font-size: 16px; min-height: 44px; }
+    .top-actions .btn { min-height: 44px; padding: 0 12px; }
     .top-group { padding-left: 0; margin-left: 0; border-left: 0; }
     main { padding-bottom: 26px; }
     .builder { grid-template-columns: 1fr; }
@@ -1569,8 +1574,8 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
 
     .tab-btn.on { border-top-color: var(--gold); }
 
-    body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
-    .toast { bottom: calc(66px + env(safe-area-inset-bottom)); }
+    body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+    .toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
   }
 
   /* Touch screens of any width: every control a finger has to hit grows, and
@@ -1578,26 +1583,38 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
      width half of the query covers phones whose browser still reports a fine
      pointer, and narrow windows on a touchscreen laptop. */
   @media (max-width: 820px), (pointer: coarse) {
-    .class-chip { min-height: 40px; padding: 8px 12px; font-size: 12px; }
-    .chip { min-height: 38px; padding: 8px 13px; font-size: 11px; }
-    .pill { min-height: 38px; padding: 8px 13px; font-size: 12px; }
-    .whet-list .chip { min-height: 40px; padding: 9px 12px; font-size: 11px; }
-    .ash-pick { min-height: 40px; padding: 8px 11px; }
-    .twohand, .mini { min-height: 36px; padding: 6px 10px; }
-    .dlc-toggle { min-height: 36px; padding: 8px 10px; font-size: 11px; }
-    .dlc-toggle input { width: 18px; height: 18px; }
-    .clear { width: 40px; flex-basis: 40px; font-size: 15px; }
-    .stat-row { grid-template-columns: minmax(0, 1fr) 40px 40px 52px; }
-    .stat-row button { width: 40px; height: 40px; font-size: 18px; }
-    .stat-input { font-size: 17px; min-height: 40px; }
-    .slot-btn { padding: 11px 12px; }
+    .class-chip { min-height: 44px; padding: 8px 12px; font-size: 12px; }
+    .chip { min-height: 44px; padding: 8px 13px; font-size: 11px; }
+    .pill { min-height: 44px; padding: 8px 13px; font-size: 12px; }
+    .whet-list .chip { min-height: 44px; padding: 9px 12px; font-size: 11px; }
+    .ash-pick { min-height: 44px; padding: 8px 11px; }
+    .twohand, .mini { min-height: 44px; min-width: 44px; padding: 6px 10px; }
+    .dlc-toggle { min-height: 44px; padding: 8px 10px; font-size: 11px; }
+    .dlc-toggle input { width: 20px; height: 20px; }
+    .clear { width: 44px; flex-basis: 44px; font-size: 16px; }
+    .stat-row { grid-template-columns: minmax(0, 1fr) 44px 44px 56px; }
+    .stat-row button { width: 44px; height: 44px; font-size: 19px; }
+    .stat-input { font-size: 17px; min-height: 44px; }
+    .slot-btn { padding: 11px 12px; min-height: 44px; }
     /* Phones have no room for an ellipsis, so long item names wrap instead of
        being cut off ("Dragoncrest Greatshield Tali…"). */
     .slot-name { font-size: 14px; white-space: normal; overflow-wrap: break-word; line-height: 1.3; }
-    .slot-sub { font-size: 12px; }
-    .step button { min-width: 40px; min-height: 40px; padding: 8px 10px; font-size: 15px; }
+    .slot-sub { font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+    .step button { min-width: 44px; min-height: 44px; padding: 8px 10px; font-size: 15px; }
+    .bless-level button { width: 44px; height: 44px; font-size: 17px; border-radius: 6px; }
+    .bless-level input { width: 52px; height: 44px; font-size: 16px; }
+    .bless-cap { font-size: 10px; }
+    .buff-search, .db-search, .search { min-height: 44px; }
+    .random-line .btn { min-height: 44px; }
+    .mini-field { font-size: 11.5px; }
+    .random-line .mini-field input { width: 72px; min-height: 44px; font-size: 16px; }
+    .quickstart .btn { min-height: 44px; }
+    #dmgMv, #dmgDef, #dmgNeg { min-height: 44px; font-size: 16px; width: 64px; }
+    /* The collapsible headings are a tap target too, so give the text room. */
+    .guide-group > summary, .about > summary, .combo > summary, .buff-group > summary { padding-top: 14px; padding-bottom: 14px; }
+    .guide-jump { padding: 10px 0; }
     .step span { min-width: 30px; font-size: 12px; }
-    .arm-controls select { min-height: 38px; font-size: 12px; max-width: 46%; }
+    .arm-controls select { min-height: 44px; font-size: 13px; max-width: 46%; }
     .arm-controls select.ash-select { max-width: 62%; }
     /* Room from padding, not min-height: a grid container with a fixed height
        squeezes its own rows, which cut the stat line in half. */
@@ -1627,10 +1644,10 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
         linear-gradient(180deg, rgba(7, 6, 5, 0.45) 0%, rgba(7, 6, 5, 0) 45%,
           rgba(7, 6, 5, 0.9) 100%);
     }
-    .hero-inner { padding: 26px 14px 22px; gap: 7px; }
+    .hero-inner { padding: 18px 14px 16px; gap: 5px; }
     .hero-eyebrow { font-size: 9px; letter-spacing: 0.2em; }
-    .hero-title { font-size: clamp(34px, 10.4vw, 46px); }
-    .hero-tag { font-size: 11.5px; max-width: 34ch; }
+    .hero-title { font-size: clamp(30px, 9.2vw, 40px); }
+    .hero-tag { font-size: 11px; max-width: 36ch; }
     .panel { padding: 12px 12px 14px; }
     .slot { grid-template-columns: 64px minmax(0, 1fr); gap: 7px; }
     .slot-label { font-size: 9.5px; letter-spacing: 0.05em; }
@@ -1640,11 +1657,53 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     .quickstart .btn { width: 100%; }
 
     /* The stat row becomes the stepper a thumb expects: name, − value + . */
+    /* Two big buttons either side of the number, at the size a thumb hits. */
     .stat-row {
-      grid-template-columns: minmax(0, 1fr) 40px 52px 40px;
+      grid-template-columns: minmax(0, 1fr) 44px 56px 44px;
       grid-template-areas: "name minus value plus";
       padding: 3px 0;
     }
+
+    /* The randomizer gets its own stacked block: level on top, then two
+       full-width buttons instead of 28px-tall slivers. */
+    .random-line { flex-direction: column; align-items: stretch; }
+    .random-line .mini-field { justify-content: space-between; }
+    .random-actions { margin-left: 0; }
+    .random-actions .btn { flex: 1 1 0; }
+
+    /* Thirteen classes stacked in five rows would push the stats a screen
+       down, so the row scrolls sideways with the chosen class kept in view.
+       The fading right edge says there is more to swipe. */
+    .col-left, .col-mid, .col-right, .panel { min-width: 0; }
+    .class-row {
+      flex-wrap: nowrap;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-right: 18px;
+      mask-image: linear-gradient(to right, #000 0, #000 88%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, #000 0, #000 88%, transparent 100%);
+    }
+    .class-row::-webkit-scrollbar { display: none; }
+    .class-row .class-chip { flex: 0 0 auto; scroll-snap-align: start; }
+
+    /* The database filters are a single swipeable strip too, so the first
+       results start on the same screen as the search box. */
+    #dbChips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+      mask-image: linear-gradient(to right, #000 0, #000 90%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, #000 0, #000 90%, transparent 100%);
+    }
+    #dbChips::-webkit-scrollbar { display: none; }
+    #dbChips .chip { flex: 0 0 auto; scroll-snap-align: start; }
     .stat-name { grid-area: name; font-size: 13px; }
     .stat-row button:nth-of-type(1) { grid-area: minus; }
     .stat-row button:nth-of-type(2) { grid-area: plus; }
@@ -1764,7 +1823,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
               edition) is what adds the <b>Heavy Knight</b> and <b>Idus Knight</b> classes.
             </div>
           </details>
-          <div class="stat-tip">Type a stat, or shift-click − / + for five.</div>
+          <div class="stat-tip">Type a stat, tap − / + by one — or shift-click for five.</div>
           <div class="stat-table" id="statTable"></div>
         </section>
 
@@ -4961,7 +5020,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var cls = "thumb" + (className ? " " + className : "");
     return '<span class="' + cls + '" aria-hidden="true">' +
       (src
-        ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
+        ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" ' +
+          'onload="this.parentNode.classList.add(\'has-img\')" onerror="this.remove()">'
         : "") +
       '<span class="thumb-fallback">' + esc(itemInitials(name)) + "</span></span>";
   }
@@ -5890,6 +5950,15 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       });
       classRow.appendChild(chip);
     });
+
+    // On a phone the class row scrolls sideways, so keep the chosen class in
+    // view instead of leaving the build looking like it has no class.
+    var activeClass = classRow.querySelector(".class-chip.on");
+    if (activeClass && classRow.scrollWidth > classRow.clientWidth) {
+      var rowBox = classRow.getBoundingClientRect();
+      var chipBox = activeClass.getBoundingClientRect();
+      classRow.scrollLeft += chipBox.left - rowBox.left - (rowBox.width - chipBox.width) / 2;
+    }
 
     renderLevelLine();
 
@@ -7223,6 +7292,14 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       });
       dbChips.appendChild(chip);
     });
+
+    // The filter strip scrolls sideways on a phone; show the active filter.
+    var activeChip = dbChips.querySelector(".chip.on");
+    if (activeChip && dbChips.scrollWidth > dbChips.clientWidth) {
+      var stripBox = dbChips.getBoundingClientRect();
+      var chipBox = activeChip.getBoundingClientRect();
+      dbChips.scrollLeft += chipBox.left - stripBox.left - (stripBox.width - chipBox.width) / 2;
+    }
   }
 
   function renderDb() {
