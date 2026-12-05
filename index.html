@@ -1362,6 +1362,125 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
   .db-sub { color: var(--muted); font-size: 11.5px; }
   .db-kind { font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
 
+  /* ---------------- community builds ---------------- */
+  .builds-head { margin-bottom: 14px; }
+  .builds-head h2 { font-family: "Old English", Georgia, serif; font-size: 26px; margin-bottom: 4px; }
+
+  .builds-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 13px;
+  }
+
+  .build-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+  }
+
+  .build-card {
+    background: var(--panel);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 9px;
+    padding: 12px;
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .build-card:hover { border-color: rgba(201, 169, 95, 0.28); }
+
+  .build-main {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 11px;
+    align-items: center;
+    background: none;
+    border: 0;
+    color: inherit;
+    text-align: left;
+    padding: 0;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .build-main .thumb { width: 58px; height: 58px; border-radius: 8px; }
+  .build-title { font-family: Georgia, serif; color: var(--gold-bright); font-size: 15px; line-height: 1.25; display: block; }
+  .build-by { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .build-weapon { display: block; font-size: 11.5px; color: var(--dim); margin-top: 3px; }
+
+  .build-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 8px;
+  }
+
+  .stars { display: flex; align-items: center; gap: 1px; }
+
+  .stars .star {
+    background: none;
+    border: 0;
+    color: #5c5347;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 3px;
+    cursor: pointer;
+  }
+
+  .stars .star.on { color: var(--gold-bright); }
+  .stars .star:hover { color: #f0d79a; }
+  .stars .avg { font-size: 10.5px; color: var(--muted); margin-left: 5px; white-space: nowrap; }
+  .build-note { font-size: 10.5px; color: var(--dim); }
+
+  .build-empty {
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+    padding: 26px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .build-sheet { overflow-y: auto; overscroll-behavior: contain; }
+  .build-detail { display: grid; gap: 12px; padding: 4px 2px 2px; }
+  .build-detail-head { display: flex; gap: 12px; align-items: center; }
+  .build-detail-head .thumb { width: 68px; height: 68px; flex: none; }
+
+  .build-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+
+  .build-stat {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .build-stat b { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
+
+  .build-list-lines { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .build-list-lines b { color: var(--text); font-weight: 500; }
+
+  .share-form { display: grid; gap: 10px; padding: 4px 0 2px; }
+  .share-form label { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim); }
+  .share-form .search { margin: 4px 0 0; }
+  .share-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; flex-wrap: wrap; }
+  .share-note { font-size: 11px; color: var(--dim); line-height: 1.5; }
+
+  @media (max-width: 700px) {
+    .build-grid { grid-template-columns: 1fr; }
+    .builds-bar { align-items: stretch; }
+    .builds-bar .btn { width: 100%; }
+    .stars .star { padding: 8px 4px; font-size: 20px; }
+  }
+
   /* ---------------- modal ---------------- */
   .modal {
     position: fixed;
@@ -1591,7 +1710,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
       bottom: 0;
       z-index: 40;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 0;
       padding: 0 0 env(safe-area-inset-bottom);
       background: var(--panel);
@@ -1805,6 +1924,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
   <nav class="tabs top-group">
     <button class="tab-btn on" data-tab="builder" type="button">Builder</button>
     <button class="tab-btn" data-tab="db" type="button">Database</button>
+    <button class="tab-btn" data-tab="builds" type="button">Builds</button>
   </nav>
 </header>
 
@@ -2032,6 +2152,25 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     </div>
     <div class="db-list" id="dbList"></div>
   </section>
+
+  <section class="tab-page" id="tab-builds">
+    <div class="builds-head">
+      <h2>Community builds</h2>
+      <p class="muted" style="margin:0">
+        Builds shared by other Tarnished. Open one to see the whole loadout, rate it with stars,
+        or load it into the builder and make it your own.
+      </p>
+      <div class="builds-bar">
+        <button class="btn share" id="btnShareBuild" type="button">Share this build</button>
+        <div class="chips" id="buildsSort">
+          <button class="chip on" type="button" data-sort="top">Top rated</button>
+          <button class="chip" type="button" data-sort="new">Newest</button>
+        </div>
+      </div>
+      <div class="db-count" id="buildsStatus">Loading shared builds…</div>
+    </div>
+    <div class="build-grid" id="buildList"></div>
+  </section>
 </main>
 
 <div class="modal" id="modal" hidden>
@@ -2047,6 +2186,16 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
       <span class="modal-hint">↑↓ move · Enter choose</span>
     </div>
     <div class="modal-list" id="modalList"></div>
+  </div>
+</div>
+
+<div class="modal" id="buildModal" hidden>
+  <div class="modal-box build-sheet" role="dialog" aria-modal="true" aria-labelledby="buildModalTitle">
+    <div class="modal-head">
+      <h3 id="buildModalTitle">Community build</h3>
+      <button class="modal-x" id="buildModalClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div id="buildModalBody"></div>
   </div>
 </div>
 
@@ -7627,24 +7776,357 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     });
   });
 
+  /* --------------------------------------------------------- community builds */
+
+  // The shelf lives in a small Worker with its own database, so shared builds
+  // and their ratings are the same for every visitor. The page still works
+  // normally when that service cannot be reached.
+  var BUILDS_API = "https://tarnished-builds-api-ixokds-preview.freebuff.site";
+  var buildsSort = "top";
+  var buildsPhase = "idle";
+  var buildsList = [];
+  var buildDetail = null;
+  var buildReturnFocus = null;
+
+  function readStored(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch (err) { return fallback; }
+  }
+
+  function writeStored(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* ignore */ }
+  }
+
+  // One anonymous device id, so the same person can change their rating but
+  // cannot stack extra votes on one build.
+  var buildsVoter = (function () {
+    var id = "";
+    try { id = localStorage.getItem("er.builds.voter") || ""; } catch (err) { id = ""; }
+    if (!/^[a-z0-9-]{8,64}$/.test(id)) {
+      id = "v" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+      try { localStorage.setItem("er.builds.voter", id); } catch (err) { /* ignore */ }
+    }
+    return id;
+  })();
+
+  var myVotes = readStored("er.builds.votes", {}) || {};
+  var buildsAuthor = readStored("er.builds.author", "") || "";
+
+  function buildsRequest(path, options) {
+    if (typeof fetch !== "function") {
+      return Promise.reject(new Error("This browser cannot reach shared builds."));
+    }
+    return fetch(BUILDS_API + path, options).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (!res.ok) throw new Error(body.error || "The build shelf did not answer.");
+        return body;
+      });
+    });
+  }
+
+  function starsHtml(build) {
+    var mine = myVotes[build.id] || 0;
+    var filled = mine || Math.round(Number(build.avg) || 0);
+    var out = '<div class="stars" role="group" aria-label="Rate ' + esc(build.name) + '">';
+    for (var i = 1; i <= 5; i++) {
+      out += '<button class="star' + (i <= filled ? " on" : "") + '" type="button" data-rate="' + i +
+        '" data-build="' + esc(build.id) + '" aria-label="Rate ' + i + ' star' + (i === 1 ? "" : "s") +
+        '" aria-pressed="' + (mine === i) + '">' + (i <= filled ? "★" : "☆") + "</button>";
+    }
+    out += '<span class="avg">' + (build.count
+      ? Number(build.avg).toFixed(1) + " · " + build.count + (build.count === 1 ? " rating" : " ratings")
+      : "No ratings yet") + "</span></div>";
+    return out;
+  }
+
+  function buildCardHtml(build) {
+    return '<article class="build-card" data-id="' + esc(build.id) + '">' +
+      '<button class="build-main" type="button" data-open="' + esc(build.id) + '">' +
+        thumbHtml(build.weapon, "build-thumb") +
+        '<span class="build-copy">' +
+          '<span class="build-title">' + esc(build.name) + "</span>" +
+          '<span class="build-by">by ' + esc(build.author) + "</span>" +
+          '<span class="build-weapon">' + esc(build.cls) + " · level " + esc(build.level) + " · " + esc(build.weapon) + "</span>" +
+        "</span>" +
+      "</button>" +
+      '<div class="build-foot">' + starsHtml(build) +
+        '<button class="btn" type="button" data-open="' + esc(build.id) + '">View</button>' +
+      "</div></article>";
+  }
+
+  function renderBuilds() {
+    var listEl = document.getElementById("buildList");
+    var status = document.getElementById("buildsStatus");
+    if (!listEl || !status) return;
+    if (buildsPhase === "loading") {
+      status.textContent = "Loading shared builds…";
+      listEl.innerHTML = '<div class="build-empty">Fetching builds from the community shelf…</div>';
+      return;
+    }
+    if (buildsPhase === "error") {
+      status.textContent = "The community shelf is not answering.";
+      listEl.innerHTML = '<div class="build-empty">Could not reach the shared builds right now.' +
+        '<br><button class="btn" type="button" data-retry="1">Try again</button></div>';
+      return;
+    }
+    status.textContent = buildsList.length
+      ? buildsList.length + (buildsList.length === 1 ? " build shared" : " builds shared") + " · tap one to see the loadout"
+      : "";
+    if (!buildsList.length) {
+      listEl.innerHTML = '<div class="build-empty">No builds have been shared yet. Set one up in the builder, then press “Share this build” to be the first.</div>';
+      return;
+    }
+    listEl.innerHTML = buildsList.map(buildCardHtml).join("");
+  }
+
+  function loadBuilds() {
+    if (buildsPhase === "loading") return;
+    buildsPhase = "loading";
+    renderBuilds();
+    buildsRequest("/api/builds?sort=" + encodeURIComponent(buildsSort)).then(function (data) {
+      buildsList = data.builds || [];
+      buildsPhase = "ready";
+      renderBuilds();
+    }).catch(function (err) {
+      buildsPhase = "error";
+      renderBuilds();
+      toast(err.message || "Could not reach the shared builds");
+    });
+  }
+
+  function rateBuild(id, stars) {
+    buildsRequest("/api/builds/" + encodeURIComponent(id) + "/rate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ stars: stars, voter: buildsVoter })
+    }).then(function (res) {
+      myVotes[id] = stars;
+      writeStored("er.builds.votes", myVotes);
+      buildsList.forEach(function (b) {
+        if (b.id === id) { b.avg = res.avg; b.count = res.count; }
+      });
+      if (buildDetail && buildDetail.id === id) {
+        buildDetail.avg = res.avg;
+        buildDetail.count = res.count;
+        var holder = document.getElementById("detailStars");
+        if (holder) holder.innerHTML = starsHtml(buildDetail);
+      }
+      renderBuilds();
+      toast("Rated " + stars + " star" + (stars === 1 ? "" : "s"));
+    }).catch(function (err) {
+      toast(err.message || "Could not save that rating");
+    });
+  }
+
+  function buildDetailHtml(build) {
+    var payload = build.payload || {};
+    var stats = payload.stats || {};
+    var slots = payload.slots || {};
+    var upg = payload.upg || {};
+    var aff = payload.aff || {};
+    var lines = [];
+    [
+      ["rh1", "Right 1"], ["rh2", "Right 2"], ["rh3", "Right 3"],
+      ["lh1", "Left 1"], ["lh2", "Left 2"], ["lh3", "Left 3"],
+      ["head", "Head"], ["chest", "Chest"], ["arms", "Arms"], ["legs", "Legs"],
+      ["t1", "Talisman 1"], ["t2", "Talisman 2"], ["t3", "Talisman 3"], ["t4", "Talisman 4"]
+    ].forEach(function (pair) {
+      var id = slots[pair[0]];
+      if (!id) return;
+      var item = resolve(id);
+      if (!item) return;
+      var extra = "";
+      var level = upg[pair[0]];
+      if (level != null && level !== "") extra += " +" + level;
+      if (aff[pair[0]]) extra += " · " + aff[pair[0]];
+      lines.push('<div><b>' + esc(pair[1]) + "</b> " + esc(item.n) + esc(extra) + "</div>");
+    });
+    var spellNames = (payload.spells || []).map(resolve).filter(Boolean).map(function (s) { return s.n; });
+    var buffNames = (payload.buffs || []).map(resolve).filter(Boolean).map(function (b) { return b.n; });
+    var bless = payload.bless || {};
+    var blessLine = (bless.scadu || bless.spirit)
+      ? '<div class="build-note">Scadutree ' + esc(bless.scadu || 0) + " · Revered Spirit " + esc(bless.spirit || 0) + "</div>"
+      : "";
+    return '<div class="build-detail">' +
+      '<div class="build-detail-head">' + thumbHtml(build.weapon, "build-thumb") +
+        '<div><div class="build-title">' + esc(build.name) + "</div>" +
+        '<div class="build-by">by ' + esc(build.author) + "</div>" +
+        '<div class="build-weapon">' + esc(build.cls) + " · level " + esc(build.level) + "</div></div>" +
+      "</div>" +
+      '<div id="detailStars">' + starsHtml(build) + "</div>" +
+      '<div class="build-stats">' + STATS.map(function (s) {
+        return '<div class="build-stat">' + esc(s.label) + "<b>" + esc(stats[s.key] == null ? "?" : stats[s.key]) + "</b></div>";
+      }).join("") + "</div>" +
+      '<div class="build-list-lines">' + (lines.length ? lines.join("") : "<div>No gear recorded.</div>") + "</div>" +
+      (spellNames.length ? '<div><div class="build-note">Memorised spells</div><div class="build-list-lines">' + spellNames.map(function (n) { return "<div>" + esc(n) + "</div>"; }).join("") + "</div></div>" : "") +
+      (buffNames.length ? '<div><div class="build-note">Buffs and flask</div><div class="build-list-lines">' + buffNames.map(function (n) { return "<div>" + esc(n) + "</div>"; }).join("") + "</div></div>" : "") +
+      blessLine +
+      '<div class="share-actions"><button class="btn share" type="button" data-load="' + esc(build.id) + '">Load into builder</button></div>' +
+    "</div>";
+  }
+
+  function openBuildModal(title) {
+    buildReturnFocus = document.activeElement;
+    document.getElementById("buildModalTitle").textContent = title;
+    document.getElementById("buildModal").hidden = false;
+    lockPageScroll();
+    var sheet = document.querySelector("#buildModal .modal-box");
+    if (sheet) sheet.scrollTop = 0;
+  }
+
+  function closeBuildModal() {
+    var modalEl = document.getElementById("buildModal");
+    if (!modalEl || modalEl.hidden) return;
+    modalEl.hidden = true;
+    unlockPageScroll();
+    document.getElementById("buildModalBody").innerHTML = "";
+    buildDetail = null;
+    if (buildReturnFocus && document.contains(buildReturnFocus)) buildReturnFocus.focus();
+    buildReturnFocus = null;
+  }
+
+  function showBuildDetail(id) {
+    openBuildModal("Community build");
+    var body = document.getElementById("buildModalBody");
+    body.innerHTML = '<p class="empty">Loading the build…</p>';
+    buildsRequest("/api/builds/" + encodeURIComponent(id)).then(function (data) {
+      buildDetail = data.build;
+      document.getElementById("buildModalTitle").textContent = buildDetail.name;
+      body.innerHTML = buildDetailHtml(buildDetail);
+    }).catch(function (err) {
+      body.innerHTML = '<p class="empty">' + esc(err.message || "Could not load that build.") + "</p>";
+    });
+  }
+
+  function showShareForm() {
+    openBuildModal("Share this build");
+    var body = document.getElementById("buildModalBody");
+    body.innerHTML = '<form class="share-form" id="shareBuildForm">' +
+      '<div><label for="shareBuildName">Build name</label>' +
+        '<input class="search" id="shareBuildName" maxlength="60" required value="' + esc(state.name) + '" /></div>' +
+      '<div><label for="shareBuildAuthor">Your name</label>' +
+        '<input class="search" id="shareBuildAuthor" maxlength="32" required value="' + esc(buildsAuthor) + '" placeholder="Who made it?" /></div>' +
+      '<p class="share-note">Sharing puts this build on the public shelf for anyone to view and rate. It includes stats, gear, spells, buffs and DLC blessings — nothing about you or your device.</p>' +
+      '<div class="share-actions"><button class="btn" type="button" data-cancel="1">Cancel</button>' +
+        '<button class="btn share" type="submit">Share build</button></div></form>';
+    var form = document.getElementById("shareBuildForm");
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var name = document.getElementById("shareBuildName").value.trim();
+      var author = document.getElementById("shareBuildAuthor").value.trim();
+      if (name.length < 2) { toast("Give the build a name"); return; }
+      if (author.length < 2) { toast("Add your name so the build is credited"); return; }
+      var payload;
+      try { payload = JSON.parse(JSON.stringify(state)); } catch (err) { toast("Could not read this build"); return; }
+      payload.name = name;
+      var submit = form.querySelector('[type="submit"]');
+      submit.disabled = true;
+      buildsRequest("/api/builds", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name, author: author, build: payload })
+      }).then(function () {
+        buildsAuthor = author;
+        writeStored("er.builds.author", author);
+        closeBuildModal();
+        buildsSort = "new";
+        document.querySelectorAll("#buildsSort .chip").forEach(function (chip) {
+          chip.classList.toggle("on", chip.dataset.sort === "new");
+        });
+        loadBuilds();
+        toast("Shared “" + name + "” to the community");
+      }).catch(function (err) {
+        submit.disabled = false;
+        toast(err.message || "Could not share this build");
+      });
+    });
+    var cancel = body.querySelector("[data-cancel]");
+    if (cancel) cancel.addEventListener("click", closeBuildModal);
+  }
+
+  function loadCommunityBuild(build) {
+    if (!build || !build.payload) { toast("That build could not be loaded"); return; }
+    try {
+      state = sanitise(JSON.parse(JSON.stringify(build.payload)));
+    } catch (err) { toast("That build could not be loaded"); return; }
+    buffOpen = {};
+    persist();
+    render();
+    closeBuildModal();
+    activateTab("builder");
+    window.scrollTo({ top: 0, behavior: "auto" });
+    toast("Loaded “" + build.name + "” from the community");
+  }
+
   /* ------------------------------------------------------------------ tabs */
 
-  document.querySelectorAll(".tab-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("on"); });
-      btn.classList.add("on");
-      document.querySelectorAll(".tab-page").forEach(function (page) {
-        page.classList.toggle("on", page.id === "tab-" + btn.dataset.tab);
-      });
-      if (btn.dataset.tab === "db") renderDb();
-      // Each tab is its own view, so arriving at the top of it beats landing
-      // halfway down the list you were reading before.
-      if (window.scrollY > 0) {
-        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-      }
+  function activateTab(name) {
+    document.querySelectorAll(".tab-btn").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.tab === name);
     });
+    document.querySelectorAll(".tab-page").forEach(function (page) {
+      page.classList.toggle("on", page.id === "tab-" + name);
+    });
+    if (name === "db") renderDb();
+    if (name === "builds") loadBuilds();
+    // Each tab is its own view, so arriving at the top of it beats landing
+    // halfway down the list you were reading before.
+    if (window.scrollY > 0) {
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    }
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { activateTab(btn.dataset.tab); });
   });
+
+  var buildListEl = document.getElementById("buildList");
+  if (buildListEl) {
+    buildListEl.addEventListener("click", function (event) {
+      var star = event.target.closest("[data-rate]");
+      if (star) { rateBuild(star.dataset.build, Number(star.dataset.rate)); return; }
+      var open = event.target.closest("[data-open]");
+      if (open) { showBuildDetail(open.dataset.open); return; }
+      var retry = event.target.closest("[data-retry]");
+      if (retry) { buildsPhase = "idle"; loadBuilds(); }
+    });
+  }
+
+  var buildsSortEl = document.getElementById("buildsSort");
+  if (buildsSortEl) {
+    buildsSortEl.addEventListener("click", function (event) {
+      var chip = event.target.closest("[data-sort]");
+      if (!chip) return;
+      buildsSort = chip.dataset.sort;
+      buildsSortEl.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("on", c === chip); });
+      buildsPhase = "idle";
+      loadBuilds();
+    });
+  }
+
+  var shareBuildBtn = document.getElementById("btnShareBuild");
+  if (shareBuildBtn) shareBuildBtn.addEventListener("click", showShareForm);
+
+  var buildModalEl = document.getElementById("buildModal");
+  if (buildModalEl) {
+    buildModalEl.addEventListener("click", function (event) {
+      if (event.target === buildModalEl) closeBuildModal();
+    });
+    var buildCloseBtn = document.getElementById("buildModalClose");
+    if (buildCloseBtn) buildCloseBtn.addEventListener("click", closeBuildModal);
+    document.getElementById("buildModalBody").addEventListener("click", function (event) {
+      var rate = event.target.closest("[data-rate]");
+      if (rate) { rateBuild(rate.dataset.build, Number(rate.dataset.rate)); return; }
+      var load = event.target.closest("[data-load]");
+      if (load && buildDetail && buildDetail.id === load.dataset.load) loadCommunityBuild(buildDetail);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !buildModalEl.hidden) closeBuildModal();
+    });
+  }
 
   document.getElementById("dbSearch").addEventListener("input", function (event) {
     dbQuery = event.target.value;
