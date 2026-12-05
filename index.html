@@ -282,6 +282,29 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
   .class-chip.tp { border-color: rgba(125, 159, 212, 0.4); }
   .class-chip.tp.on { background: rgba(125, 159, 212, 0.18); border-color: var(--blue); color: #cfe0f7; }
 
+  /* Plain-language guide to every figure on the page. */
+  #statGuide { scroll-margin-top: calc(var(--top-h, 74px) + 12px); }
+  .guide-intro { font-size: 11px; line-height: 1.5; color: var(--dim); margin: 4px 0 10px; }
+  .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; align-items: start; }
+  .guide-group { border-top: 1px solid rgba(255, 255, 255, 0.05); }
+  .guide-group > summary {
+    cursor: pointer; list-style: none; padding: 8px 0;
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  }
+  .guide-group > summary::-webkit-details-marker { display: none; }
+  .guide-group > summary::before { content: "▸ "; }
+  .guide-group[open] > summary::before { content: "▾ "; }
+  .guide-group > summary:hover { color: var(--gold); }
+  .guide-group[open] { padding-bottom: 8px; }
+  .guide-item { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 8px; padding: 2px 0 5px; }
+  .guide-item b { font-size: 11px; font-weight: 600; color: var(--gold-bright); }
+  .guide-item span { font-size: 11px; line-height: 1.55; color: var(--muted); }
+  .guide-jump {
+    display: inline-block; margin: 0 0 10px; font-size: 10.5px; color: var(--gold);
+    text-decoration: none; border-bottom: 1px dotted rgba(201, 166, 107, 0.5);
+  }
+  .guide-jump:hover { color: var(--gold-bright); border-bottom-color: var(--gold-bright); }
+
   .about { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.05); }
 
   .about > summary {
@@ -1201,6 +1224,7 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
     .col-right { order: 3; }
     .stat-table { display: block; }
     .db-row { grid-template-columns: 1fr auto; }
+    .guide-grid { grid-template-columns: 1fr; }
     .db-sub { grid-column: 1 / -1; }
 
     .tabs {
@@ -1463,6 +1487,70 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
         <section class="panel" id="summary"></section>
       </div>
     </div>
+
+    <section class="panel" id="statGuide">
+      <h2>What the numbers mean</h2>
+      <p class="guide-intro">Every figure on this page, in plain words. Open the part you need.</p>
+      <div class="guide-grid">
+        <details class="guide-group">
+          <summary>Level and runes</summary>
+          <div class="guide-item"><b>Level</b><span>The sum of your eight attributes. Adding a point anywhere raises it by one.</span></div>
+          <div class="guide-item"><b>Next level</b><span>The runes needed to raise any one attribute by a point.</span></div>
+          <div class="guide-item"><b>Total since class start</b><span>Every rune spent levelling since this class's starting level, so a fresh character begins at zero.</span></div>
+        </details>
+        <details class="guide-group">
+          <summary>The eight attributes</summary>
+          <div class="guide-item"><b>Vigor</b><span>Health. The more you have, the more hits you survive.</span></div>
+          <div class="guide-item"><b>Mind</b><span>FP — the blue bar that pays for spells and weapon skills.</span></div>
+          <div class="guide-item"><b>Endurance</b><span>Stamina for running, rolling and swinging, and how much gear you can carry.</span></div>
+          <div class="guide-item"><b>Strength</b><span>What heavy weapons need, and how much extra damage they get.</span></div>
+          <div class="guide-item"><b>Dexterity</b><span>What quick weapons need, and how much extra damage they get. Also speeds casting up a little.</span></div>
+          <div class="guide-item"><b>Intelligence</b><span>What sorceries and magic weapons need, and how hard they hit.</span></div>
+          <div class="guide-item"><b>Faith</b><span>What incantations and holy weapons need, and how hard they hit.</span></div>
+          <div class="guide-item"><b>Arcane</b><span>What some blood and dragon spells need, and a better chance of finding items.</span></div>
+        </details>
+        <details class="guide-group">
+          <summary>Equip load and rolling</summary>
+          <div class="guide-item"><b>Equip load</b><span>Everything you are carrying against the most your Endurance allows.</span></div>
+          <div class="guide-item"><b>% used</b><span>How full that allowance is. The bar changes colour as you get close to the limit.</span></div>
+          <div class="guide-item"><b>Roll type</b><span>Under 30% is the fastest roll, 30–70% a normal roll, 70–100% a heavy short roll. Over 100% you can barely move.</span></div>
+          <div class="guide-item"><b>Armaments, armour, talismans</b><span>The weight of each group, so you can see what is filling the bar.</span></div>
+        </details>
+        <details class="guide-group">
+          <summary>Defence and resistances</summary>
+          <div class="guide-item"><b>Poise</b><span>How hard you are to knock out of an attack. High poise keeps your swing going when something hits you.</span></div>
+          <div class="guide-item"><b>Physical negation</b><span>The share of physical damage your armour stops. Higher is better.</span></div>
+          <div class="guide-item"><b>Magic, fire, lightning, holy</b><span>The same idea for each of those damage types.</span></div>
+          <div class="guide-item"><b>Arrow (→)</b><span>What the figure becomes with your selected buffs running.</span></div>
+          <div class="guide-item"><b>Immunity</b><span>Resistance to poison and scarlet rot: higher means it builds up more slowly.</span></div>
+          <div class="guide-item"><b>Robustness</b><span>Resistance to bleeding and frostbite.</span></div>
+          <div class="guide-item"><b>Focus</b><span>Resistance to sleep and madness.</span></div>
+          <div class="guide-item"><b>Vitality</b><span>Resistance to death blight.</span></div>
+          <div class="guide-item"><b>Note</b><span>Talismans are not counted in these figures; their effects are listed under Talismans instead.</span></div>
+        </details>
+        <details class="guide-group">
+          <summary>Requirements and spell slots</summary>
+          <div class="guide-item"><b>Requirements</b><span>Anything listed in red means your stats are too low: the weapon hits weaker, or the spell cannot be cast.</span></div>
+          <div class="guide-item"><b>Spell slots used</b><span>How many memory slots your memorised spells take, out of the total your Mind allows.</span></div>
+        </details>
+        <details class="guide-group">
+          <summary>Attack rating and damage</summary>
+          <div class="guide-item"><b>Attack rating</b><span>One number for how strong a weapon is with these stats, upgrades and affinity.</span></div>
+          <div class="guide-item"><b>+0 to +25</b><span>The weapon's upgrade level. Somber weapons go to +10 instead.</span></div>
+          <div class="guide-item"><b>(2H)</b><span>Held two-handed, which counts your Strength as half again as high.</span></div>
+          <div class="guide-item"><b>Number in brackets</b><span>The rating before your buffs.</span></div>
+          <div class="guide-item"><b>Per swing</b><span>Light, heavy and charged attack damage for the motion value you set in the damage check.</span></div>
+          <div class="guide-item"><b>≈ damage per hit</b><span>An estimate after the target's defence and negation you typed in. A planning figure, not a promise.</span></div>
+        </details>
+        <details class="guide-group">
+          <summary>Weights, scaling and costs</summary>
+          <div class="guide-item"><b>Weight (wt)</b><span>How much the item adds to your equip load.</span></div>
+          <div class="guide-item"><b>Scaling letters</b><span>How much each attribute adds to a weapon's damage: S is best, then A, B, C, D, E. A dash means it gains nothing from that attribute.</span></div>
+          <div class="guide-item"><b>Armour rows</b><span>Poise is how steady the piece keeps you; Phys and Mag are the physical and magic damage it blocks.</span></div>
+          <div class="guide-item"><b>Spirit ash cost</b><span>Usually FP. Some summons pay with HP instead and say so.</span></div>
+        </details>
+      </div>
+    </section>
   </section>
 
   <section class="tab-page" id="tab-db">
@@ -3651,6 +3739,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
     var html = "";
     html += '<h2>Loadout <span class="hint">live</span></h2>';
+    html += '<a class="guide-jump" href="#statGuide">What the numbers mean ↓</a>';
 
     html += '<div class="sum-block">';
     html += '<div class="sum-row"><span>Level</span><b>' + level + " · " + esc(state.cls) + "</b></div>";
