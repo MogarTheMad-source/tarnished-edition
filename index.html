@@ -447,6 +447,9 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
 
   .btn:hover { color: var(--gold-bright); border-color: var(--gold); }
 
+  .btn.share { color: var(--gold); border-color: var(--line-strong); }
+  .btn.share:hover { color: var(--gold-bright); border-color: var(--gold); background: rgba(201, 169, 95, 0.06); }
+
   .tabs { display: flex; gap: 4px; }
 
   .tab-btn {
@@ -1693,6 +1696,7 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
       <button class="btn" id="btnLoad" type="button" title="Open one of your saved builds">Load</button>
       <button class="btn" id="btnNew" type="button" title="Clear everything and start over">New</button>
       <button class="btn" id="btnCopy" type="button" title="Copy the build as plain text you can paste anywhere">Copy</button>
+      <button class="btn share" id="btnShare" type="button" title="Copy a link that opens this exact build for a friend">Share</button>
     </div>
     <div class="top-group">
       <label class="dlc-toggle" title="Include Shadow of the Erdtree items">
@@ -5231,6 +5235,58 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     render();
   }
 
+  /* ------------------------------------------------------------------ sharing */
+
+  // A shared link carries the whole build in its hash, so a friend opens the
+  // page and sees exactly the same build. The encodeURIComponent step keeps
+  // item names with non-Latin letters (a few spirits have Japanese names)
+  // intact, and base64url keeps the link free of characters that need escaping.
+  function encodeShared(build) {
+    try {
+      var bin = unescape(encodeURIComponent(JSON.stringify(build)));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    } catch (err) { return ""; }
+  }
+
+  function decodeShared(token) {
+    try {
+      var b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      return JSON.parse(decodeURIComponent(escape(atob(b64))));
+    } catch (err) { return null; }
+  }
+
+  function sharedBuildFromHash() {
+    var match = (window.location.hash || "").match(/(?:^#|&)build=([A-Za-z0-9_-]+)/);
+    return match ? decodeShared(match[1]) : null;
+  }
+
+  function shareUrl() {
+    var token = encodeShared(state);
+    var base = window.location.href.split("#")[0];
+    return token ? base + "#build=" + token : "";
+  }
+
+  function copyLink(text, done) {
+    function fallback() {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(area);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
   /* ------------------------------------------------------------------ totals */
 
   function totals() {
@@ -7306,6 +7362,40 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     toast("New build");
   });
 
+  var btnShare = document.getElementById("btnShare");
+  if (btnShare) {
+    btnShare.addEventListener("click", function () {
+      var url = shareUrl();
+      if (!url) {
+        toast("Could not make a share link");
+        return;
+      }
+      // Leave the link in the address bar too, so it can be copied by hand.
+      try { window.history.replaceState(null, "", url); } catch (err) { /* ignore */ }
+
+      function finish(ok) {
+        toast(ok ? "Share link copied — send it to a friend" : "Link ready — copy it from the address bar");
+      }
+
+      // A phone's own share sheet is the shortest path to a friend. If it is
+      // not there (or the share is cancelled), fall back to the clipboard.
+      if (navigator.share) {
+        navigator.share({
+          title: state.name,
+          text: state.name + " — a Tarnished Edition build",
+          url: url
+        }).then(function () {
+          toast("Shared");
+        }).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          copyLink(url, finish);
+        });
+      } else {
+        copyLink(url, finish);
+      }
+    });
+  }
+
   document.getElementById("btnCopy").addEventListener("click", function () {
     var level = levelOf(state.stats);
     var t = totals();
@@ -7463,7 +7553,17 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   renderDbChips();
   renderDb();
   state = loadState();
+  var shared = sharedBuildFromHash();
+  if (shared) {
+    // A shared link wins over whatever was last open in this browser. Clearing
+    // the hash afterwards stops later edits from leaving a stale link behind.
+    state = sanitise(shared);
+    buffOpen = {};
+    persist();
+    try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (err) { /* ignore */ }
+  }
   render();
+  if (shared) toast("Loaded a shared build");
 })();
 </script>
 </body>
