@@ -1,0 +1,30 @@
+name: Fetch blessing page
+
+on:
+  push:
+    paths:
+      - .github/workflows/fetch-once.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o index.html https://pomf2.lain.la/f/yrr86yjk.txt
+          echo "4259edc5b302aaacfcdfff96034e931d20105609e2c5e0fda8b015b921729740  index.html" | sha256sum -c -
+
+      - name: Commit the page
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Publish DLC blessings"
+          git push
