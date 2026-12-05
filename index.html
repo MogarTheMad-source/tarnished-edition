@@ -1643,6 +1643,27 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     "Old Sorcerer Legwraps": "Old Sorcerer's Legwraps"
   };
 
+  // Buff tools the old scrape left out, checked against the wiki tables.
+  var EXTRA_CONSUMABLES = [
+    { n: "Holyproof Dried Liver", e: "Temporarily boosts holy damage negation", s: "body", fx: { neg: { holy: 35 } } },
+    { n: "Lightningproof Dried Liver", e: "Temporarily boosts lightning damage negation", s: "body", fx: { neg: { ligt: 15 } } },
+    { n: "Dappled Cured Meat", e: "Temporarily boosts Immunity, Robustness and Focus", s: "body" },
+    { n: "Dappled White Cured Meat", e: "Temporarily boosts immunity, robustness and focus", s: "body" },
+    { n: "Gold-Pickled Fowl Foot", e: "Boosts rune acquisition for a time (30%)", s: "unique" },
+    { n: "Silver-Pickled Fowl Foot", e: "Temporarily boosts item discovery (+50)", s: "unique" },
+    { n: "Freezing Grease", e: "Coats armament, inflicting frost", s: "weapon" },
+    { n: "Soporific Grease", e: "Coats armament, inflicting sleep", s: "weapon" },
+    { n: "Drawstring Soporific Grease", e: "Quickly coats armament, inflicting sleep", s: "weapon" },
+    { n: "Messmerfire Grease", e: "Coats armament, inflicting heavy fire damage", s: "weapon", dlc: 1 },
+    { n: "Drawstring Messmerfire Grease", e: "Quickly coats armament, inflicting heavy fire damage", s: "weapon", dlc: 1 },
+    { n: "Dragonbolt Grease", e: "Coats armament, inflicting heavy lightning damage", s: "weapon", dlc: 1 },
+    { n: "Drawstring Dragonbolt Grease", e: "Quickly coats armament, inflicting heavy lightning damage", s: "weapon", dlc: 1 },
+    { n: "Eternal Sleep Grease", e: "Coats armament, inflicting eternal sleep", s: "weapon", dlc: 1 },
+    { n: "Drawstring Eternal Sleep Grease", e: "Quickly coats armament, inflicting eternal sleep", s: "weapon", dlc: 1 },
+    { n: "Dragon Communion Grease", e: "Coats armament, granting potent anti-dragon effect", s: "weapon", dlc: 1 },
+    { n: "Drawstring Royal Magic Grease", e: "Quickly coats armament, inflicting heavy magic damage", s: "weapon", dlc: 1 }
+  ];
+
   /* --------------------------------------------------------- data corrections */
   // A handful of entries came out of the source scrape wrong. Fixing them here
   // keeps the big generated data file byte-stable, so published updates stay small.
@@ -1683,6 +1704,40 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       });
     });
 
+    // The buff panel keeps its own copy of some spell names and entries.
+    D.buffSpells.forEach(function (b) {
+      if (ITEM_ALIAS[b.n]) b.n = ITEM_ALIAS[b.n];
+    });
+    ["Scholar's Armament", "Unseen Blade"].forEach(function (name) {
+      var known = D.buffSpells.some(function (b) { return b.n === name; });
+      if (known) return;
+      var spell = D.spells.filter(function (s) { return s.n === name; })[0];
+      if (spell) D.buffSpells.push({ n: spell.n, t: spell.t, e: spell.e, s: "weapon", dlc: spell.dlc });
+    });
+    // Heals over time are their own stacking slot in the game, so they do not
+    // fight with body buffs. Dragonbolt spells also trade away lightning defence.
+    var BUFF_TWEAKS = {
+      "Bestial Vitality": { s: "regen" },
+      "Blessing's Boon": { s: "regen" },
+      "Blessing of the Erdtree": { s: "regen" },
+      "Dragonbolt Blessing": {
+        s: "body",
+        e: "Raises all resistances and makes attacks easier to deflect, but lowers lightning damage negation",
+        fx: { neg: { ligt: -35 } }
+      },
+      "Vyke's Dragonbolt": {
+        e: "Enchants right-hand armament with lightning and raises maximum equip load, but lowers lightning damage negation",
+        fx: { load: 15, neg: { ligt: -35 } }
+      }
+    };
+    D.buffSpells.forEach(function (b) {
+      var fix = BUFF_TWEAKS[b.n];
+      if (fix) Object.assign(b, fix);
+    });
+    EXTRA_CONSUMABLES.forEach(function (item) {
+      var exists = D.consumables.some(function (x) { return x.n === item.n; });
+      if (!exists) D.consumables.push(item);
+    });
     D.weapons.forEach(function (w) {
       // The axe's weight is missing in the scrape; the game lists 8.5.
       if (w.n === "Gargoyle's Great Axe") w.w = 8.5;
@@ -2088,12 +2143,14 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   }
 
   /* ------------------------------------------------------------------ active buffs
-     Buffs live in stacking slots: one aura, one body and one weapon buff can run
-     at once, plus two physick tears. Effects multiply, as they do in game. */
+     Buffs live in stacking slots: one aura, one body, one regen and one weapon
+     buff can run at once, plus two physick tears. Effects multiply, as they do
+     in game. */
 
   var BUFF_SLOTS = [
     { key: "aura", label: "Aura", limit: 1, note: "one at a time" },
     { key: "body", label: "Body", limit: 1, note: "one at a time" },
+    { key: "regen", label: "Regen", limit: 1, note: "one at a time" },
     { key: "weapon", label: "Weapon", limit: 1, note: "one at a time" },
     { key: "physick", label: "Physick", limit: 2, note: "up to two tears" },
     { key: "unique", label: "Other", limit: 0, note: "stacks freely" }
@@ -4289,7 +4346,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     } else {
       html += '<div class="tally">None selected — pick some in the Buffs panel.</div>';
     }
-    html += '<div class="foot">One aura, one body and one weapon buff can run together, plus two physick tears.</div>';
+    html += '<div class="foot">One aura, one body, one regen and one weapon buff can run together, plus two physick tears.</div>';
     html += "</div>";
 
     summary.innerHTML = html;
