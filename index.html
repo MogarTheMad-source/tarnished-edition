@@ -1614,7 +1614,9 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     .guide-group > summary, .about > summary, .combo > summary, .buff-group > summary { padding-top: 14px; padding-bottom: 14px; }
     .guide-jump { padding: 10px 0; }
     .step span { min-width: 30px; font-size: 12px; }
-    .arm-controls select { min-height: 44px; font-size: 13px; max-width: 46%; }
+    /* 16px is the size below which mobile Safari zooms the whole page when a
+       control is focused, so the two weapon selects use it too. */
+    .arm-controls select { min-height: 44px; font-size: 16px; max-width: 46%; }
     .arm-controls select.ash-select { max-width: 62%; }
     /* Room from padding, not min-height: a grid container with a fixed height
        squeezes its own rows, which cut the stat line in half. */
