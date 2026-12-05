@@ -346,11 +346,52 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
   .level-meta { display: grid; gap: 2px; font-size: 11px; color: var(--muted); }
   .level-meta b { color: var(--text); font-weight: 600; font-size: 13px; }
 
-  .rune-line {
-    font-size: 11.5px;
-    color: var(--gold);
-    padding: 8px 0 4px;
+  .rune-box {
+    margin: 9px 0 3px;
+    padding: 9px 11px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(201, 169, 95, 0.09), rgba(201, 169, 95, 0.02));
+    display: grid;
+    gap: 5px;
     font-variant-numeric: tabular-nums;
+  }
+
+  .rune-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11.5px;
+  }
+
+  .rune-key { color: var(--muted); }
+
+  .rune-val {
+    color: var(--text);
+    font-weight: 600;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .rune-val.gold { color: var(--gold-bright); }
+
+  .rune-unit {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+  }
+
+  .rune-val.gold .rune-unit { color: rgba(201, 169, 95, 0.85); }
+
+  .rune-foot {
+    font-size: 10px;
+    line-height: 1.45;
+    color: var(--dim);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 6px;
+    margin-top: 1px;
   }
 
   .stat-table { margin-top: 4px; }
@@ -1201,7 +1242,17 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
               <span id="levelPoints">0 points spent</span>
             </div>
           </div>
-          <div class="rune-line" id="runeLine"></div>
+          <div class="rune-box" id="runeLine">
+            <div class="rune-row">
+              <span class="rune-key" id="runeNextKey">Next level</span>
+              <b class="rune-val" id="runeNext"><span id="runeNextNum"></span><span class="rune-unit" id="runeNextUnit"> runes</span></b>
+            </div>
+            <div class="rune-row">
+              <span class="rune-key">Total from level 1</span>
+              <b class="rune-val gold" id="runeTotal"><span id="runeTotalNum"></span><span class="rune-unit"> runes</span></b>
+            </div>
+            <div class="rune-foot">Runes for the next level, and for the whole climb up from level 1.</div>
+          </div>
           <details class="about">
             <summary>About the classes and the two packs</summary>
             <div class="dlc-note">
@@ -1935,6 +1986,13 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return Math.floor(((level - 6) * square + 50) / 50);
   }
 
+  /* Every rune spent on the climb from level 1 up to this level. */
+  function runesToLevel(level) {
+    var total = 0;
+    for (var l = 1; l < level; l++) total += runeCost(l);
+    return total;
+  }
+
   /* Maximum equip load by Endurance (Fextralife / wiki.gg formulas), keeping the
      first decimal the way the published table does: 11 -> 49.8, 45 -> 97.9. */
   function maxLoad(endurance) {
@@ -2603,7 +2661,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   var classRow = document.getElementById("classRow");
   var statTable = document.getElementById("statTable");
 
-  // Level, class and the rune cost of the next level.
+  // Level, class, the cost of the next level and the whole rune climb so far.
   function renderLevelLine() {
     var level = levelOf(state.stats);
     document.getElementById("levelNum").textContent = level;
@@ -2612,8 +2670,20 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var spent = level - start;
     document.getElementById("levelPoints").textContent =
       spent <= 0 ? "starting stats" : spent + (spent === 1 ? " level" : " levels") + " gained";
-    document.getElementById("runeLine").textContent =
-      level >= 713 ? "Maximum level" : formatRunes(runeCost(level)) + " runes to level " + (level + 1);
+
+    var nextKey = document.getElementById("runeNextKey");
+    var nextNum = document.getElementById("runeNextNum");
+    var nextUnit = document.getElementById("runeNextUnit");
+    if (level >= 713) {
+      nextKey.textContent = "Next level";
+      nextNum.textContent = "maximum";
+      nextUnit.textContent = " level";
+    } else {
+      nextKey.textContent = "Next level (" + (level + 1) + ")";
+      nextNum.textContent = formatRunes(runeCost(level));
+      nextUnit.textContent = " runes";
+    }
+    document.getElementById("runeTotalNum").textContent = formatRunes(runesToLevel(level));
   }
 
   // A stat typed into its field redraws only what depends on stats, so the
@@ -3292,6 +3362,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
     html += '<div class="sum-block">';
     html += '<div class="sum-row"><span>Level</span><b>' + level + " · " + esc(state.cls) + "</b></div>";
+    html += '<div class="sum-row"><span>Total runes</span><b>' + formatRunes(runesToLevel(level)) + "</b></div>";
     html += '<div class="sum-row"><span>Equip load</span><b>' + t.weight.toFixed(1) + " / " + max.toFixed(1) + "</b></div>";
     if (load.bonus) {
       html += '<div class="foot">Max load ' + load.base.toFixed(1) +
