@@ -446,6 +446,11 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
   .dlc-toggle:hover { color: var(--gold-bright); border-color: var(--line); }
   .dlc-toggle input { accent-color: var(--gold); margin: 0; cursor: pointer; }
 
+  /* The mute switch reads as a button, so nobody has to hunt for it. */
+  .btn.sound-btn { display: flex; align-items: center; gap: 6px; }
+  .btn.sound-btn .sound-icon { font-size: 14px; line-height: 1; }
+  .btn.sound-btn[aria-pressed="false"] { opacity: 0.7; }
+
   .top-group {
     display: flex;
     align-items: center;
@@ -2113,23 +2118,39 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
     try { sound(c.currentTime + 0.001); } catch (err) { /* never break the page over a sound */ }
   }
 
+  function paintToggle() {
+    var toggle = document.getElementById("soundToggle");
+    if (!toggle) return;
+    toggle.setAttribute("aria-pressed", on ? "true" : "false");
+    toggle.title = on ? "Sound on — click to mute" : "Sound muted — click to unmute";
+    var icon = toggle.querySelector(".sound-icon");
+    if (icon) icon.textContent = on ? "🔊" : "🔇";
+    var label = toggle.querySelector(".sound-label");
+    if (label) label.textContent = on ? "Sound" : "Muted";
+  }
+
   function setEnabled(value) {
     on = !!value;
     try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (err) { /* ignore */ }
-    var box = document.getElementById("soundToggle");
-    if (box) box.checked = on;
+    paintToggle();
   }
 
-  // The script loads before the header exists, so the switch is wired as soon
-  // as the document has one.
+  // The script loads before the header exists, so the mute button is wired as
+  // soon as the document has one.
   function wireToggle() {
     var toggle = document.getElementById("soundToggle");
     if (!toggle || toggle.dataset.soundWired) return;
     toggle.dataset.soundWired = "1";
-    toggle.checked = on;
-    toggle.addEventListener("change", function () {
-      setEnabled(toggle.checked);
-      if (toggle.checked) play("pick");
+    paintToggle();
+    toggle.addEventListener("click", function () {
+      if (on) {
+        // Let the click itself be heard, then go quiet.
+        play("tap");
+        setEnabled(false);
+      } else {
+        setEnabled(true);
+        play("pick");
+      }
     });
   }
 
@@ -2189,9 +2210,9 @@ window.ER_ARMOR_GEAR_FIX={"All-knowing Armor":{"w":10.7},"Azur's Glintstone Robe
       <label class="dlc-toggle" title="Include Tarnished Pack items (Heavy Knight, Idus Knight and their gear)">
         <input type="checkbox" id="tpToggle" checked /> Tarnished
       </label>
-      <label class="dlc-toggle" title="Sound effects for taps, equips, blessings and levels">
-        <input type="checkbox" id="soundToggle" checked /> Sound
-      </label>
+      <button class="btn sound-btn" id="soundToggle" type="button" aria-pressed="true" title="Sound on — click to mute">
+        <span class="sound-icon" aria-hidden="true">🔊</span><span class="sound-label">Sound</span>
+      </button>
     </div>
   </div>
   <nav class="tabs top-group">
