@@ -872,6 +872,48 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
 
   .foot { font-size: 10px; line-height: 1.5; color: var(--dim); margin-top: 5px; }
 
+  /* ---------------- donation ---------------- */
+  .page-foot {
+    max-width: 1180px;
+    margin: 30px auto 40px;
+    padding: 0 18px;
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    text-align: center;
+  }
+
+  .page-foot p { margin: 0; font-size: 11.5px; color: var(--dim); }
+
+  .donate-btn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 9px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 214, 79, 0.5);
+    background: linear-gradient(180deg, rgba(0, 214, 79, 0.15), rgba(0, 214, 79, 0.05));
+    color: #dff9e7;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .donate-btn:hover,
+  .donate-btn:focus-visible {
+    border-color: #00d64f;
+    background: linear-gradient(180deg, rgba(0, 214, 79, 0.26), rgba(0, 214, 79, 0.1));
+    color: #ffffff;
+  }
+
+  .donate-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(0, 214, 79, 0.9);
+    font-variant-numeric: tabular-nums;
+  }
+
   /* ---------------- database ---------------- */
   .db-head { margin-bottom: 14px; }
 
@@ -1351,6 +1393,14 @@ window.ER_MV = {"weapons":{"Dagger":{"cls":"Dagger","mv":{"1h":{"r1":[100],"r2":
     <div class="modal-list" id="modalList"></div>
   </div>
 </div>
+
+<footer class="page-foot">
+  <p>Made for the Tarnished, by one of them. No ads, no accounts — just a builder.</p>
+  <a class="donate-btn" id="donateBtn" href="https://cash.app/$austinshamblin" target="_blank" rel="noopener noreferrer">
+    Donate via Cash App
+    <span class="donate-tag">$austinshamblin</span>
+  </a>
+</footer>
 
 <div class="toast" id="toast"></div>
 
