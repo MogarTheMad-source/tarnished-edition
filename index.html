@@ -456,6 +456,7 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
 
   /* Status build-up rows name the weapon that carries the effect. */
   .sum-row .status-src { color: var(--dim); font-size: 10.5px; letter-spacing: 0.02em; }
+  .status-add { color: var(--dim); font-size: 10px; line-height: 1.4; margin: -2px 0 5px; }
 
   .top-group {
     display: flex;
@@ -7538,10 +7539,50 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return html;
   }
 
-  // Per-hit status build-up for one armament: the weapon's own passive, or the
-  // one its affinity grants, scaled across the upgrades in between. The table
-  // comes from assets/status-data.js; anything missing simply shows nothing.
-  function statusFor(key) {
+  // Flat build-up a weapon buff or grease adds to every hit, from the wiki's
+  // item numbers. Greases last 60 s (drawstring 15 s), armament spells 60 s.
+  var BUFF_STATUS = {
+    "Blood Grease": ["Blood loss", 30],
+    "Drawstring Blood Grease": ["Blood loss", 38],
+    "Poison Grease": ["Poison", 63],
+    "Drawstring Poison Grease": ["Poison", 80],
+    "Rot Grease": ["Scarlet rot", 63],
+    "Drawstring Rot Grease": ["Scarlet rot", 80],
+    "Freezing Grease": ["Frostbite", 63],
+    "Soporific Grease": ["Sleep", 33],
+    "Drawstring Soporific Grease": ["Sleep", 42],
+    "Eternal Sleep Grease": ["Eternal sleep", 28],
+    "Drawstring Eternal Sleep Grease": ["Eternal sleep", 37],
+    "Bloodflame Blade": ["Blood loss", 40],
+    "Poison Armament": ["Poison", 70],
+    "Frozen Armament": ["Frostbite", 63]
+  };
+
+  // An armament buff will not take on a weapon that is already infused: the
+  // elemental or status affinity has replaced the weapon's own effect.
+  var INFUSED_AFFINITY = ["Magic", "Fire", "Flame Art", "Lightning", "Sacred", "Blood", "Cold", "Poison"];
+
+  function weaponStatusBuff() {
+    var found = null;
+    state.buffs.forEach(function (id) {
+      var item = buffById(id);
+      var entry = item && BUFF_STATUS[item.n];
+      if (entry) found = { name: item.n, status: entry[0], value: entry[1] };
+    });
+    return found;
+  }
+
+  // A grease coats the armament in your hand, so the first equipped armament
+  // is the one that gains the extra build-up.
+  function buffedArmament() {
+    var key = null;
+    ARMAMENTS.forEach(function (slot) {
+      if (!key && resolve(state.slots[slot.key])) key = slot.key;
+    });
+    return key;
+  }
+
+  function statusFromWeapon(key) {
     var item = resolve(state.slots[key]);
     if (!item) return null;
     var record = (window.ER_STATUS || {})[item.n];
@@ -7554,6 +7595,39 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var value = Math.round(entry[1] + (entry[2] - entry[1]) * (top ? level / top : 0));
     if (value <= 0) return null;
     return { name: entry[0], value: value, weapon: item.n };
+  }
+
+  // Per-hit status build-up for one armament: the weapon's own passive, or the
+  // one its affinity grants, scaled across the upgrades in between, plus the
+  // flat build-up of any grease or armament spell. The weapon table comes from
+  // assets/status-data.js; anything missing simply shows nothing.
+  function statusRowsFor(key) {
+    var base = statusFromWeapon(key);
+    var rows = base ? [{ name: base.name, value: base.value, weapon: base.weapon, from: base.value, buff: null }] : [];
+    var buff = weaponStatusBuff();
+    if (!buff || key !== buffedArmament()) return rows;
+    var item = resolve(state.slots[key]);
+    if (!item) return rows;
+    var affinity = state.aff[key] || "Standard";
+    if (INFUSED_AFFINITY.indexOf(affinity) !== -1) return rows;
+    var row = rows.length && rows[0].name === buff.status ? rows[0] : null;
+    if (row) {
+      row.value += buff.value;
+      row.buff = buff;
+    } else {
+      rows.push({ name: buff.status, value: buff.value, weapon: item.n, from: 0, buff: buff });
+    }
+    return rows;
+  }
+
+  // Why a selected grease is not in the numbers, when the weapon cannot take it.
+  function buffNote() {
+    var buff = weaponStatusBuff();
+    var key = buffedArmament();
+    if (!buff || !key) return "";
+    var affinity = state.aff[key] || "Standard";
+    if (INFUSED_AFFINITY.indexOf(affinity) === -1) return "";
+    return esc(buff.name) + " is left out: an armament buff will not take on a " + esc(affinity) + " weapon.";
   }
 
   function renderSummary() {
@@ -7678,25 +7752,33 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     html += '<div class="foot">Rating uses stats, affinity and upgrades, plus buffs and the Scadutree bonus. Damage uses the motion value and target defence above; talismans are not included.</div>';
     html += "</div>";
 
-    var statusRows = ARMAMENTS.map(function (slot) {
-      return statusFor(slot.key);
-    }).filter(Boolean);
+    var statusRows = [];
+    ARMAMENTS.forEach(function (slot) {
+      statusRowsFor(slot.key).forEach(function (row) { statusRows.push(row); });
+    });
+    var statusNote = buffNote();
     html += '<div class="sum-block">';
     html += '<div class="sum-title">Status build-up <span class="hint">per hit</span></div>';
     if (statusRows.length) {
       statusRows.forEach(function (row) {
         html += '<div class="sum-row"><span>' + esc(row.name) +
           ' <span class="status-src">' + esc(row.weapon) + "</span></span><b>" + row.value + "</b></div>";
+        if (row.buff) {
+          html += '<div class="status-add">' + (row.from > 0 ? row.from + " weapon + " : "") +
+            row.buff.value + " " + esc(row.buff.name) + "</div>";
+        }
       });
       var strongest = statusRows.reduce(function (best, row) {
         return row.value > best.value ? row : best;
       });
-      html += '<div class="foot">With every hit. A ' + esc(strongest.name) +
+      html += '<div class="foot">With every hit, before the foe\'s resistance slows it down. A ' + esc(strongest.name) +
         " bar of 100 fills in about " + Math.max(1, Math.ceil(100 / strongest.value)) +
-        " hits on a foe with no resistance; buffs and greases are not added.</div>";
+        " hits. Greases and armament spells last a minute and only take on ordinary weapons, not unique ones.</div>";
+      if (statusNote) html += '<div class="foot">' + statusNote + "</div>";
     } else {
       html += '<div class="tally">No equipped weapon builds up a status.</div>';
-      html += '<div class="foot">Pick a Blood, Cold or Poison affinity, or coat a weapon with grease, to add one.</div>';
+      html += statusNote ? '<div class="foot">' + statusNote + "</div>" :
+        '<div class="foot">Pick a Blood, Cold or Poison affinity, or coat a weapon with grease, to add one.</div>';
     }
     html += "</div>";
 
