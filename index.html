@@ -4754,73 +4754,99 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   /* --------------------------------------------------------------- palette */
 
+  /* Colours are read off the armour sets themselves: the plate, the shade in
+     its crevices, the lit edge, the metal ornament, the cloth worn under and
+     over it, and the leather straps. A set that is not named here is coloured
+     by what it is made of (robe, mail, leather, plate) instead of by an
+     arbitrary hue, which is what used to make half the wardrobe look wrong.
+
+     Row: [name fragment, plate, shade, light, ornament, cloth, leather, style] */
   var SETS = [
-    ["verdigris", "#3b8a76", "#1f5c4e", "#72bda4", "#c9a15c"],
-    ["bull-goat", "#c8b58c", "#8a7754", "#e6d7b2", "#6b4a2a"],
-    ["raging wolf", "#596069", "#30353b", "#8d97a3", "#a93b32"],
-    ["blackflame monk", "#3a2b2b", "#211818", "#604444", "#e07a3a"],
-    ["fire monk", "#7a2a24", "#4c1714", "#b0503a", "#2b2622"],
-    ["fire prelate", "#8b2f26", "#5a1c16", "#c25a3f", "#2b2622"],
-    ["maliketh", "#2b2730", "#171419", "#4a4450", "#c9a95f"],
-    ["black knife", "#2b2b33", "#16161b", "#4b4b58", "#c9d4e0"],
-    ["night's cavalry", "#2c2a3a", "#181722", "#4a4760", "#9b9fc9"],
-    ["night cavalry", "#2c2a3a", "#181722", "#4a4760", "#9b9fc9"],
-    ["crucible", "#7c6b35", "#4d411f", "#b09a58", "#8a7a3a"],
-    ["hoslow", "#b7bec8", "#7d848f", "#dde3ea", "#a93a3a"],
-    ["twinned", "#a9b3bf", "#727c88", "#d7dee6", "#6f8fc0"],
-    ["cleanrot", "#d3c9a6", "#948a6d", "#f0e8cb", "#c9a95f"],
-    ["radahn", "#8f302c", "#5e1d1b", "#c05a44", "#c9a95f"],
-    ["blaidd", "#5b6069", "#383c44", "#89909b", "#b9a77c"],
-    ["carian", "#3f5f9e", "#263d6b", "#7696cf", "#cfd9ea"],
-    ["lusat", "#3a5a8c", "#223a5e", "#6a8cc0", "#d4b45a"],
-    ["azur", "#3a5a8c", "#223a5e", "#6a8cc0", "#d4b45a"],
-    ["goldmask", "#c9a95f", "#8a7135", "#efd99b", "#6b5a2a"],
-    ["duelist", "#8a6a45", "#5a432a", "#b08f66", "#c9a95f"],
-    ["beast champion", "#7b5c3a", "#4f3a24", "#a98459", "#c9a95f"],
-    ["scaled", "#5f6b5a", "#3b4438", "#8a9981", "#8b7b5a"],
-    ["briar", "#5a2330", "#35141c", "#8b3a45", "#c9a95f"],
-    ["white mask", "#e3ddd2", "#a9a294", "#f7f2e8", "#a3333a"],
-    ["varre", "#e3ddd2", "#a9a294", "#f7f2e8", "#a3333a"],
-    ["snow witch", "#bfc9d6", "#8796ad", "#e6edf5", "#7c9ac0"],
-    ["fingerprint", "#5e5348", "#3a3229", "#8a7c6a", "#c9a95f"],
-    ["banished knight", "#6c7480", "#454b55", "#98a2af", "#9a8a6a"],
-    ["raya lucarian", "#4f6096", "#2f3b62", "#7d90c4", "#c9a95f"],
-    ["royal knight", "#5a6472", "#363d47", "#8b96a5", "#c9a95f"],
-    ["godrick", "#7a5a35", "#4e3820", "#a87c4a", "#c9a95f"],
-    ["exile", "#5d5044", "#3a3029", "#8a7a68", "#9a7a4a"],
-    ["nomad", "#6b5a45", "#43372a", "#9a866c", "#9a7a4a"],
-    ["raptor", "#4a4238", "#2b251e", "#6f6456", "#8a6a45"],
-    ["alberich", "#3f3a5a", "#26233a", "#645e8a", "#c9a95f"],
-    ["seluvis", "#4a4a6b", "#2c2c42", "#7474a0", "#c9a95f"],
-    ["sanguine noble", "#4a2330", "#2c121a", "#7a3a4a", "#c9a95f"],
-    ["drake knight", "#6e5b48", "#443629", "#98826a", "#8a6a45"],
-    ["death knight", "#3a3a44", "#202028", "#5e5e6c", "#8a8a9a"],
-    ["gravebird", "#4a4a52", "#2a2a30", "#6f6f7a", "#9a9aa8"],
-    ["messmer", "#5a2a26", "#331413", "#8b443c", "#c9a95f"],
-    ["veteran", "#717882", "#474d56", "#9aa2ad", "#9a8a6a"],
-    ["heavy knight", "#8d949e", "#5e646d", "#bcc3cc", "#9a8a6a"],
-    ["steel", "#8d949e", "#5e646d", "#bcc3cc", "#9a8a6a"],
-    ["silver grooved", "#b8bfc7", "#838a93", "#e0e6ec", "#c9a95f"],
-    ["land of reeds", "#4a3f38", "#2c2520", "#6e5f52", "#a33a32"],
-    ["lands of reeds", "#4a3f38", "#2c2520", "#6e5f52", "#a33a32"],
-    ["champion", "#7a5a3a", "#4d3824", "#a87c52", "#9a7a4a"],
-    ["confessor", "#5d5a55", "#3a3834", "#8a867e", "#c9a95f"],
-    ["astrologer", "#3f4a7a", "#293252", "#6d7bb0", "#c9a95f"],
-    ["prisoner", "#5a5f6b", "#383c45", "#8a909c", "#9a8a6a"],
-    ["blue cloth", "#3a5a8a", "#243b5e", "#6a8bbd", "#c9a95f"],
-    ["vagabond", "#6c727c", "#454a52", "#98a0ab", "#9a8a6a"],
-    ["prophet", "#6a5a4a", "#453a2e", "#93816c", "#9a7a4a"],
-    ["bandit", "#4a4438", "#2c2820", "#6f6858", "#8a6a45"],
-    ["wretch", "#7a6a52", "#4e4334", "#9e8b6c", "#8a6a45"],
-    ["heater shield", "#5a6470", "#343b46", "#8b96a5", "#c9a95f"],
-    ["buckler", "#8a6a45", "#5a432a", "#b08f66", "#c9a95f"],
-    ["wooden shield", "#7a5a38", "#4c3722", "#a58052", "#8a6a45"],
-    ["blue crest", "#3f5f9e", "#263d6b", "#7696cf", "#c9a95f"],
-    ["red thorn", "#8a2f2f", "#571b1b", "#bd5a52", "#c9a95f"],
-    ["large leather", "#7a5a38", "#4c3722", "#a58052", "#8a6a45"],
-    ["rickety", "#6a5a4a", "#44382e", "#91806c", "#8a6a45"],
-    ["scripture wooden", "#7a5a38", "#4c3722", "#a58052", "#8a6a45"],
-    ["silver", "#b8bfc7", "#838a93", "#e0e6ec", "#c9a95f"]
+    ["verdigris", "#4f8478", "#2a4b45", "#88b5a6", "#b8914e", "#3b3226", "#241d16", "plate"],
+    ["bull-goat", "#b29b74", "#73603e", "#d8c6a0", "#8c6f3c", "#6c5237", "#3f2d1d", "plate"],
+    ["raging wolf", "#4d545d", "#272b32", "#828c99", "#b9a05e", "#7d2224", "#2a2320", "plate"],
+    ["blackflame", "#3a2f2c", "#1e1715", "#64544f", "#d2703a", "#8a8378", "#221c19", "plate"],
+    ["fire prelate", "#8e3527", "#57180f", "#c4634a", "#2b2622", "#3a2b24", "#241a14", "plate"],
+    ["fire monk", "#7d2c22", "#4a1712", "#b85340", "#d9a05a", "#3a2a22", "#241a14", "plate"],
+    ["maliketh", "#2d2833", "#161318", "#4e4756", "#c9a95e", "#1e1b22", "#141216", "plate"],
+    ["black knife", "#2b2b33", "#14141a", "#51515f", "#c4d0de", "#17171d", "#121216", "scale"],
+    ["night's cavalry", "#292739", "#141320", "#4c4966", "#b4a8c8", "#1b1a26", "#121118", "plate"],
+    ["night cavalry", "#292739", "#141320", "#4c4966", "#b4a8c8", "#1b1a26", "#121118", "plate"],
+    ["crucible tree", "#7b7a3c", "#484722", "#adaa63", "#6f5f2c", "#4c4526", "#2c2717", "plate"],
+    ["crucible axe", "#8a7136", "#4e401c", "#b9a05c", "#6b5a2a", "#57482a", "#302615", "plate"],
+    ["crucible", "#8a7136", "#4e401c", "#b9a05c", "#6b5a2a", "#57482a", "#302615", "plate"],
+    ["hoslow", "#b7bec8", "#757d88", "#e0e6ee", "#a93a3a", "#8f2b31", "#3a2a26", "plate"],
+    ["twinned", "#a9b3bf", "#6d7783", "#d9e0e8", "#8aa8d4", "#3f5f9e", "#2c2a2a", "plate"],
+    ["cleanrot", "#ded4b6", "#a59777", "#f4edd6", "#c9a95f", "#b9c2a0", "#6a5a40", "plate"],
+    ["radahn", "#9c3d31", "#61201a", "#c96a4e", "#d4af5e", "#7c2a22", "#3a2a22", "plate"],
+    ["blaidd", "#5b6069", "#343841", "#8b929d", "#b9a77c", "#2f3339", "#26231f", "plate"],
+    ["carian knight", "#6f7a89", "#404955", "#9fabb9", "#c9a95f", "#2f4a7e", "#2a2622", "plate"],
+    ["carian", "#5d6a8a", "#333d5a", "#8a99be", "#c9d4e6", "#2f4a7e", "#2a2622", "plate"],
+    ["lusat", "#3d5a8c", "#22395e", "#6f8cc0", "#d4b45a", "#2d4266", "#20242c", "robe"],
+    ["azur", "#3d5a8c", "#22395e", "#6f8cc0", "#d4b45a", "#2d4266", "#20242c", "robe"],
+    ["goldmask", "#c9a95f", "#8a7135", "#efd99b", "#6b5a2a", "#8a7135", "#3a3222", "robe"],
+    ["duelist", "#8a6a45", "#56402a", "#b08f66", "#c9a95f", "#6a523a", "#3a2c1e", "leather"],
+    ["beast champion", "#7b5c3a", "#4b3722", "#a98459", "#c9a95f", "#5a442e", "#332619", "plate"],
+    ["scaled", "#5f6b5a", "#39423a", "#8a9981", "#8b7b5a", "#4a4638", "#2a2a22", "scale"],
+    ["briar", "#5a2330", "#33121a", "#8b3a45", "#c9a95f", "#4a1c26", "#2a161a", "plate"],
+    ["white mask", "#e3ddd2", "#a49c8e", "#f7f2e8", "#a3333a", "#c9c2b4", "#3a322a", "leather"],
+    ["varre", "#e3ddd2", "#a49c8e", "#f7f2e8", "#a3333a", "#c9c2b4", "#3a322a", "leather"],
+    ["snow witch", "#c3ccd8", "#8796ad", "#e9f0f7", "#7c9ac0", "#aebbd0", "#4a4a58", "robe"],
+    ["fingerprint", "#5e5348", "#372f28", "#8a7c6a", "#c9a95f", "#4a4038", "#2a231c", "plate"],
+    ["banished knight", "#6e747c", "#41464d", "#a3aab4", "#8a8f96", "#33404c", "#2a2a2c", "plate"],
+    ["raya lucarian", "#55658c", "#313a5a", "#8595c2", "#c9a95f", "#3a5488", "#2a2a30", "plate"],
+    ["cuckoo", "#5d6a80", "#363f4e", "#8b97ab", "#c9a95f", "#37507e", "#2a2a30", "plate"],
+    ["royal knight", "#5a6472", "#333a44", "#8b96a5", "#c9a95f", "#2f415c", "#2a2a30", "plate"],
+    ["leyndell", "#9a7f3c", "#61501f", "#c9ad63", "#d8c88a", "#3a4a72", "#2c2a24", "plate"],
+    ["godrick", "#7a5a35", "#4a3720", "#a87c4a", "#c9a95f", "#3f5a3c", "#2c2418", "plate"],
+    ["exile", "#5d5044", "#382f27", "#8a7a68", "#9a7a4a", "#4a3f33", "#2a231b", "leather"],
+    ["nomad", "#6b5a45", "#413629", "#9a866c", "#9a7a4a", "#5a4a36", "#2c251c", "leather"],
+    ["raptor", "#4a4238", "#2a251f", "#6f6456", "#8a6a45", "#38322a", "#201c17", "leather"],
+    ["alberich", "#3f3a5a", "#26233a", "#645e8a", "#c9a95f", "#302c4a", "#1e1b2a", "robe"],
+    ["seluvis", "#4a4a6b", "#2c2c42", "#7474a0", "#c9a95f", "#3a3a56", "#23232f", "robe"],
+    ["sanguine noble", "#4a2330", "#2c121a", "#7a3a4a", "#c9a95f", "#3a1a26", "#24121a", "robe"],
+    ["drake knight", "#6e5b48", "#423529", "#98826a", "#8a6a45", "#5a2a24", "#2c2118", "plate"],
+    ["death knight", "#3a3a44", "#1f1f26", "#5e5e6c", "#8a8a9a", "#282830", "#1a1a20", "plate"],
+    ["gravebird", "#4a4a52", "#2a2a30", "#6f6f7a", "#9a9aa8", "#34343c", "#1e1e24", "feather"],
+    ["messmer", "#5a2a26", "#331413", "#8b443c", "#c9a95f", "#4a201c", "#2a1614", "plate"],
+    ["veteran", "#717882", "#454b54", "#9aa2ad", "#9a8a6a", "#35424f", "#2a2a2c", "plate"],
+    ["heavy knight", "#8d949e", "#5a6068", "#bcc3cc", "#9a8a6a", "#3a4148", "#2a2a2a", "plate"],
+    ["steel", "#8d949e", "#5a6068", "#bcc3cc", "#9a8a6a", "#3a4148", "#2a2a2a", "plate"],
+    ["silver grooved", "#b8bfc7", "#7f868f", "#e0e6ec", "#c9a95f", "#8a8f96", "#3a3a3c", "plate"],
+    ["land of reeds", "#4a3f38", "#2b241e", "#6e5f52", "#a33a32", "#3a3029", "#241d18", "leather"],
+    ["lands of reeds", "#4a3f38", "#2b241e", "#6e5f52", "#a33a32", "#3a3029", "#241d18", "leather"],
+    ["champion", "#7a5a3a", "#4b3824", "#a87c52", "#9a7a4a", "#6a3a2c", "#2c2118", "leather"],
+    ["confessor", "#5d5a55", "#36342f", "#8a867e", "#c9a95f", "#3a3833", "#241f1b", "leather"],
+    ["astrologer", "#3f4a7a", "#282f52", "#6d7bb0", "#c9a95f", "#333c63", "#232838", "robe"],
+    ["prisoner", "#5a5f6b", "#343841", "#8a909c", "#9a8a6a", "#3e434d", "#24272d", "robe"],
+    ["blue cloth", "#3a5a8a", "#22395e", "#6a8bbd", "#c9a95f", "#2f4a72", "#232a36", "leather"],
+    ["vagabond", "#6c727c", "#444a52", "#98a0ab", "#9a8a6a", "#3f4650", "#2a2a2c", "plate"],
+    ["prophet", "#6a5a4a", "#42382c", "#93816c", "#9a7a4a", "#574a3c", "#2c251d", "robe"],
+    ["bandit", "#4a4438", "#2a261f", "#6f6858", "#8a6a45", "#38332a", "#211e18", "leather"],
+    ["wretch", "#7a6a52", "#4b4034", "#9e8b6c", "#8a6a45", "#5e5242", "#332b21", "leather"],
+    ["godskin", "#ded2ba", "#a3957a", "#f6edd8", "#c9a95f", "#c9b89a", "#4a3f30", "robe"],
+    ["mausoleum", "#4b5057", "#2b2f34", "#767c85", "#9a9a90", "#2f3a3a", "#24262a", "plate"],
+    ["gelmir", "#6a6a5c", "#3d3d34", "#90907f", "#a8874f", "#4a4234", "#2a261e", "plate"],
+    ["zamor", "#4d5a52", "#2b332e", "#7a8a7e", "#9aa8a0", "#3a4440", "#242a26", "plate"],
+    ["omen", "#4a463e", "#292621", "#6f6a5e", "#8a7a4a", "#3a362f", "#201d19", "plate"],
+    ["sage", "#4a5566", "#2b3240", "#737f92", "#b9934f", "#3a4353", "#232630", "robe"],
+    ["consort", "#d6c9b2", "#a2937a", "#f2e8d4", "#c9a95f", "#c9b89a", "#4a3f30", "robe"],
+    ["deathbed", "#d8d0c6", "#a49b90", "#f4efe8", "#b9934f", "#d0c8bc", "#4a423a", "robe"],
+    ["traveler", "#5a5348", "#332e27", "#7f7666", "#a8874f", "#4a443a", "#26221b", "leather"],
+    ["ragged", "#6a5f4c", "#3d362b", "#8f836c", "#8a6a45", "#5a5040", "#2c261e", "robe"],
+    ["chain", "#6b6c69", "#3f403d", "#94958f", "#9a8355", "#4a4a45", "#2a2823", "mail"],
+    ["mail", "#6b6c69", "#3f403d", "#94958f", "#9a8355", "#4a4a45", "#2a2823", "mail"],
+    ["scale", "#5f6b5a", "#39423a", "#8a9981", "#8b7b5a", "#4a4638", "#2a2a22", "scale"],
+    ["leather", "#5a4632", "#33281d", "#7d6547", "#a8874f", "#4a3c2c", "#241b13", "leather"],
+    ["heater shield", "#5a6470", "#343b46", "#8b96a5", "#c9a95f", "#3a4450", "#2a2a30", "shield"],
+    ["buckler", "#8a6a45", "#5a432a", "#b08f66", "#c9a95f", "#6a5238", "#3a2c1e", "shield"],
+    ["wooden shield", "#7a5a38", "#4c3722", "#a58052", "#8a6a45", "#5a4028", "#2c2118", "shield"],
+    ["blue crest", "#3f5f9e", "#263d6b", "#7696cf", "#c9a95f", "#2f4a7a", "#2a2a30", "shield"],
+    ["red thorn", "#8a2f2f", "#571b1b", "#bd5a52", "#c9a95f", "#6a2222", "#2a1a1a", "shield"],
+    ["large leather", "#7a5a38", "#4c3722", "#a58052", "#8a6a45", "#5a4028", "#2c2118", "shield"],
+    ["rickety", "#6a5a4a", "#44382e", "#91806c", "#8a6a45", "#4e4234", "#2a231b", "shield"],
+    ["scripture wooden", "#7a5a38", "#4c3722", "#a58052", "#8a6a45", "#5a4028", "#2c2118", "shield"],
+    ["silver", "#b8bfc7", "#7f868f", "#e0e6ec", "#c9a95f", "#8a8f96", "#3a3a3c", "plate"]
   ];
 
   function hash(text) {
@@ -4847,16 +4873,45 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     }).join("");
   }
 
+  function makePal(main, dark, light, trim, cloth, leather, style) {
+    return {
+      main: main, dark: dark, light: light, trim: trim,
+      cloth: cloth, clothDark: mixHex(cloth, dark, 0.45),
+      leather: leather, style: style || "plate"
+    };
+  }
+
   function palette(name) {
     var lower = String(name || "").toLowerCase();
     for (var i = 0; i < SETS.length; i++) {
       if (lower.indexOf(SETS[i][0]) !== -1) {
-        var set = SETS[i];
-        return { main: set[1], dark: set[2], light: set[3], trim: set[4] };
+        var s = SETS[i];
+        return makePal(s[1], s[2], s[3], s[4], s[5], s[6], s[7]);
       }
     }
+    return fallbackPalette(lower);
+  }
+
+  /* Anything not on the list is coloured by its material, not at random: most
+     of the missing pieces are plain steel, and a robe stays a robe. */
+  function fallbackPalette(lower) {
     var hue = hash(lower || "tarnished") % 360;
-    return { main: hsl(hue, 26, 50), dark: hsl(hue, 26, 32), light: hsl(hue, 28, 68), trim: "#c9a95f" };
+    if (/(robe|garb|dress|raiment|vestment)/.test(lower)) {
+      return makePal(hsl(hue, 22, 34), hsl(hue, 24, 22), hsl(hue, 20, 48),
+        "#b9934f", hsl(hue, 24, 30), "#2a2119", "robe");
+    }
+    if (/(mail|chain)/.test(lower)) {
+      return makePal("#6b6c69", "#3f403d", "#94958f", "#9a8355", "#4a4a45", "#2a2823", "mail");
+    }
+    if (/(leather|coat|boot|trouser|glove)/.test(lower)) {
+      return makePal("#5a4632", "#33281d", "#7d6547", "#a8874f", "#4a3c2c", "#241b13", "leather");
+    }
+    if (/scale/.test(lower)) {
+      return makePal(hsl(hue, 12, 34), hsl(hue, 14, 21), hsl(hue, 12, 50),
+        "#9a8355", hsl(hue, 14, 27), "#241f1a", "scale");
+    }
+    return makePal(hsl(hue, 8, 46), hsl(hue, 10, 28), hsl(hue, 8, 64),
+      "#b9934f", hsl(hue, 12, 30), "#241f1a", "plate");
   }
 
   var EDGE = {
@@ -4949,8 +5004,23 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   /* A surface material: base colour, how metallic it reads, and whether it
      glows instead of taking light. */
-  function M(hex, metal, glow) {
-    return { c: hexRgb(hex), metal: metal == null ? 0.35 : metal, glow: !!glow };
+  /* Every material also carries the surface it is made of, so the renderer can
+     lay grain over it: steel, cast gold, woven cloth or pebbled leather. */
+  function texFor(rgb, metal, glow) {
+    if (glow) return "";
+    if (metal > 0.7 && rgb[0] - rgb[2] > 55) return "gold";
+    if (metal > 0.42) return "steel";
+    if (metal > 0.12) return "leather";
+    return "cloth";
+  }
+
+  function M(hex, metal, glow, tex) {
+    var m = metal == null ? 0.35 : metal;
+    var c = hexRgb(hex);
+    return {
+      c: c, metal: m, glow: !!glow,
+      tex: tex == null ? texFor(c, m, glow) : tex
+    };
   }
 
   /* -------------------------------------------------------------- transforms */
@@ -5193,178 +5263,758 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     mesh.add([r0[3], r0[4], r0[5], r0[0]], m);
   }
 
+  /* ------------------------------------------------------------ small detail */
+
+  /* A ring of studs, rivets or bolts around an ellipse, with an optional
+     offset so the same helper can dress a knee, a wrist or a shield. */
+  function studRing(mesh, count, rx, rz, y, m, o) {
+    o = o || {};
+    var w = o.w == null ? 0.015 : o.w;
+    var a0 = o.a0 == null ? 0 : o.a0;
+    var a1 = o.a1 == null ? Math.PI * 2 : o.a1;
+    var span = o.a1 == null ? count : Math.max(1, count - 1);
+    var ox = o.ox || 0, oz = o.oz || 0;
+    for (var i = 0; i < count; i++) {
+      var a = a0 + (a1 - a0) * (i / span);
+      box(mesh, w, o.h == null ? w : o.h, w, m, xfFor({
+        x: ox + Math.cos(a) * rx, y: y, z: oz + Math.sin(a) * rz, ry: Math.PI / 2 - a
+      }));
+    }
+  }
+
+  /* Rows of tiny plates, staggered like chainmail or scales. */
+  function mailBand(mesh, count, rows, rx, rz, y0, dy, m, o) {
+    o = o || {};
+    var w = o.w == null ? 0.03 : o.w;
+    var h = o.h == null ? 0.022 : o.h;
+    var d = o.d == null ? 0.016 : o.d;
+    var a0 = o.a0 == null ? 0 : o.a0;
+    var a1 = o.a1 == null ? Math.PI * 2 : o.a1;
+    var ox = o.ox || 0, oz = o.oz || 0;
+    for (var r = 0; r < rows; r++) {
+      var off = (r % 2) * 0.5;
+      for (var i = 0; i < count; i++) {
+        var a = a0 + (a1 - a0) * ((i + off) / count);
+        box(mesh, w, h, d, m, xfFor({
+          x: ox + Math.cos(a) * rx, y: y0 + r * dy, z: oz + Math.sin(a) * rz,
+          ry: Math.PI / 2 - a
+        }));
+      }
+    }
+  }
+
+  /* Overlapping lames: plate bands stacked up a torso or a skirt, each one
+     with a lit lower lip so the layers read at a distance. */
+  function lames(mesh, y0, y1, r0, r1, m, mLight, o) {
+    o = o || {};
+    var n = o.n == null ? 4 : o.n;
+    var segs = o.segs || 14;
+    var deep = o.deep == null ? 0.72 : o.deep;
+    for (var i = 0; i < n; i++) {
+      var tA = i / n, tB = (i + 1) / n;
+      var yA = y0 + (y1 - y0) * tA, yB = y0 + (y1 - y0) * tB;
+      var rA = r0 + (r1 - r0) * tA, rB = r0 + (r1 - r0) * tB;
+      tube(mesh, [V(0, yA, 0), V(0, yB, 0)], [rA, rB], segs, m, { deep: deep });
+      if (mLight) {
+        tube(mesh, [V(0, yB - 0.008, 0), V(0, yB + 0.002, 0)],
+          [rB * 1.008, rB * 1.002], segs, mLight, { deep: deep });
+      }
+      if (o.trim && i === n - 1) {
+        tube(mesh, [V(0, yB - 0.006, 0), V(0, yB + 0.006, 0)],
+          [rB * 1.014, rB * 1.01], segs, o.trim, { deep: deep });
+      }
+    }
+  }
+
   /* ------------------------------------------------------------- the model */
 
   function model(build) {
     var b = build || {};
     var mesh = new Mesh();
 
-    var chestP = b.chest ? palette(b.chest.n)
-      : { main: "#5b4a38", dark: "#3a2e22", light: "#7d6850", trim: "#8a6a45" };
+    var plain = makePal("#6b5a44", "#3f3428", "#8b7a60", "#8a6a45", "#5a4a38", "#332a20", "leather");
+    var chestP = b.chest ? palette(b.chest.n) : plain;
     var armsP = b.arms ? palette(b.arms.n) : chestP;
-    var legsP = b.legs ? palette(b.legs.n)
-      : { main: "#4a4236", dark: "#2e2920", light: "#6b6150", trim: "#8a6a45" };
+    var legsP = b.legs ? palette(b.legs.n) : plain;
     var helmP = b.head ? palette(b.head.n) : null;
+    var robe = chestP.style === "robe";
+    var soft = robe || chestP.style === "leather" || chestP.style === "mail" ||
+      chestP.style === "feather" || chestP.style === "scale";
 
-    var SKIN = "#c69570";
-    var leather = "#3a2c20";
+    var SKIN = "#b98d6b";
+    var mSkin = M(SKIN, 0.02, 0, "");
+    var mSkinDark = M("#8b6247", 0.02, 0, "");
+    var mHair = M("#2c211b", 0.04, 0, "");
 
-    var mChest = M(chestP.main, 0.8);
-    var mChestDark = M(chestP.dark, 0.55);
-    var mChestLight = M(chestP.light, 0.86);
-    var mTrim = M(chestP.trim, 0.92);
-    var mCloth = M(mixHex(chestP.dark, chestP.main, 0.35), 0.12);
-    var mArms = M(armsP.main, 0.65);
-    var mArmsDark = M(armsP.dark, 0.5);
-    var mLegs = M(legsP.main, 0.55);
-    var mLegsDark = M(legsP.dark, 0.42);
-    var mBoot = M(legsP.dark, 0.32);
-    var mSkin = M(SKIN, 0.04);
-    var mLeather = M(leather, 0.16);
-    var mGold = M("#c9a95f", 0.95);
-    var mSteel = M("#b6bfcb", 0.96);
-    var mSteelDark = M("#79828f", 0.9);
-    var mWood = M("#6b4a2f", 0.08);
-    var mDark = M("#141110", 0.18);
+    var mChest = M(chestP.main, robe ? 0.14 : 0.84, 0, robe ? "cloth" : null);
+    var mChestDark = M(chestP.dark, robe ? 0.1 : 0.62, 0, robe ? "cloth" : null);
+    var mChestLight = M(chestP.light, robe ? 0.16 : 0.9, 0, robe ? "cloth" : null);
+    var mTrim = M(chestP.trim, 0.95);
+    var mTrimDark = M(mixHex(chestP.trim, "#2a1d0c", 0.45), 0.82);
+    var mStud = M(mixHex(chestP.trim, "#c9a95f", 0.35), 0.9);
+    var mCloth = M(chestP.cloth, 0.07);
+    var mClothDark = M(chestP.clothDark, 0.06);
+    var mClothLight = M(mixHex(chestP.cloth, chestP.light, 0.24), 0.07);
+    var mLeather = M(chestP.leather, 0.16);
+    var mLeatherDark = M(mixHex(chestP.leather, "#0e0a07", 0.35), 0.12);
+    var mArms = M(armsP.main, robe ? 0.1 : 0.66, 0, robe ? "cloth" : null);
+    var mArmsDark = M(armsP.dark, robe ? 0.08 : 0.52, 0, robe ? "cloth" : null);
+    var mArmsLight = M(armsP.light, robe ? 0.12 : 0.74, 0, robe ? "cloth" : null);
+    var mArmsCloth = M(armsP.cloth, 0.07);
+    var mLegs = M(legsP.main, soft ? 0.3 : 0.62);
+    var mLegsDark = M(legsP.dark, soft ? 0.24 : 0.48);
+    var mLegsLight = M(legsP.light, soft ? 0.3 : 0.72);
+    var mBoots = M(mixHex(legsP.leather, "#000000", 0.12), 0.2);
+    var mGold = M("#c9a45c", 0.96);
+    var mGoldDark = M("#8f7134", 0.86);
+    var mSteel = M("#b9c2cd", 0.97);
+    var mSteelDark = M("#77808c", 0.9);
+    var mWood = M("#5b3f28", 0.08);
+    var mDark = M("#12100e", 0.12);
+    var mMail = M(mixHex(chestP.dark, "#9aa0a4", 0.42), 0.82);
 
     /* Bulky chests get heavier pauldrons and a wider stance. */
-    var bulk = b.chest && b.chest.w ? Math.max(0.9, Math.min(1.16, 0.86 + b.chest.w / 70)) : 0.98;
+    var bulk = b.chest && b.chest.w
+      ? Math.max(0.9, Math.min(1.18, 0.86 + b.chest.w / 68))
+      : (robe ? 0.95 : 0.98);
 
-    /* A stone plinth, so the model stands on something. */
-    var stone = M("#242220", 0.06);
-    var stoneRim = M("#332f29", 0.15);
-    disc(mesh, 0.56, stone, { segs: 30, thick: 0.05, xf: xfFor({ rx: -Math.PI / 2, y: 0.012 }) });
-    torus(mesh, 0.56, 0.012, stoneRim, { segs: 30, sides: 4, xf: xfFor({ y: 0.014 }) });
-    torus(mesh, 0.28, 0.007, stoneRim, { segs: 24, sides: 4, xf: xfFor({ y: 0.014 }) });
+    /* A stone plinth with a carved rim, so the model stands on something. */
+    var stone = M("#242220", 0.05);
+    var stoneLight = M("#37322c", 0.1);
+    disc(mesh, 0.585, stone, { segs: 34, thick: 0.06, xf: xfFor({ rx: -Math.PI / 2, y: 0.012 }) });
+    torus(mesh, 0.585, 0.014, stoneLight, { segs: 34, sides: 4, xf: xfFor({ y: 0.015 }) });
+    torus(mesh, 0.305, 0.008, stoneLight, { segs: 26, sides: 4, xf: xfFor({ y: 0.015 }) });
+    torus(mesh, 0.40, 0.005, M("#5a4c33", 0.5), { segs: 30, sides: 3, xf: xfFor({ y: 0.016 }) });
 
-    /* Legs: thigh, shin, boot on each side. */
+
+    /* Legs: thigh, knee cop, greave, boot, with plate bands when the set is
+       armour rather than cloth. */
     var side;
     for (var s2 = 0; s2 < 2; s2++) {
       side = s2 === 0 ? -1 : 1;
       var hx = side * 0.12 * bulk;
-      tube(mesh, [V(hx, 0.96, 0.01), V(hx * 1.04, 0.75, 0.014), V(hx * 1.06, 0.56, 0.008)],
-        [0.135 * bulk, 0.118, 0.10], 10, mLegs, { wide: 1, deep: 0.9 });
-      sphere(mesh, 0.092, mLegsDark, { segs: 9, rings: 4, sx: 1, sy: 0.9, sz: 0.95,
-        xf: xfFor({ x: hx * 1.06, y: 0.555, z: 0.022 }) });
-      tube(mesh, [V(hx * 1.06, 0.56, 0.008), V(hx * 1.07, 0.34, 0.0), V(hx * 1.08, 0.15, 0.012)],
-        [0.098, 0.084, 0.072], 10, mLegs, { deep: 0.92 });
-      box(mesh, 0.048, 0.30, 0.03, mLegsDark, xfFor({ x: hx * 1.07, y: 0.35, z: -0.082 }));
-      box(mesh, 0.17, 0.17, 0.32, mBoot, xfFor({ x: hx * 1.12, y: 0.085, z: -0.06 }));
-      box(mesh, 0.175, 0.035, 0.33, mLegsDark, xfFor({ x: hx * 1.12, y: 0.02, z: -0.06 }));
-      box(mesh, 0.16, 0.05, 0.12, mLeather, xfFor({ x: hx * 1.12, y: 0.17, z: 0.06 }));
-    }
-
-    /* Hips, faulds and belt. */
-    box(mesh, 0.37 * bulk, 0.17, 0.26, mChestDark, xfFor({ y: 0.985 }));
-    tube(mesh, [V(0, 1.055, 0), V(0, 0.98, 0.004), V(0, 0.88, 0.006), V(0, 0.80, 0.004)],
-      [0.186 * bulk, 0.205 * bulk, 0.226 * bulk, 0.232 * bulk], 12, mChestDark,
-      { deep: 0.84 });
-    tube(mesh, [V(0, 1.03, 0), V(0, 1.06, 0)], [0.186 * bulk, 0.19 * bulk], 14, mLeather, { deep: 0.9 });
-    box(mesh, 0.075, 0.06, 0.035, mGold, xfFor({ y: 1.045, z: -0.168 * bulk }));
-    box(mesh, 0.05, 0.028, 0.02, mChestDark, xfFor({ y: 0.78, z: -0.20 }));
-
-    /* Tassets: the hanging side plates. */
-    for (var t1 = 0; t1 < 2; t1++) {
-      var sx1 = t1 === 0 ? -1 : 1;
-      box(mesh, 0.10, 0.19, 0.20, mChestDark, xfFor({
-        x: sx1 * 0.175 * bulk, y: 0.845, z: -0.01, rz: sx1 * 0.18
-      }));
-    }
-
-    /* Cuirass: tapered, elliptical, with a raised chest plate and trim. */
-    tube(mesh, [V(0, 1.05, 0), V(0, 1.15, 0.004), V(0, 1.28, 0.008), V(0, 1.39, 0.004)],
-      [0.163 * bulk, 0.19 * bulk, 0.216 * bulk, 0.208 * bulk], 11, mChest, { deep: 0.68 });
-    // plackart over the belly, a raised spine down the middle and plate edging
-    tube(mesh, [V(0, 1.10, 0), V(0, 1.20, 0.002)], [0.186 * bulk, 0.2 * bulk], 11, mChestLight,
-      { deep: 0.72 });
-    tube(mesh, [V(0, 1.195, 0), V(0, 1.215, 0.002)], [0.201 * bulk, 0.196 * bulk], 11, mChestDark,
-      { deep: 0.73 });
-    box(mesh, 0.026, 0.17, 0.055, mChestLight, xfFor({ y: 1.285, z: -0.15 }));
-    box(mesh, 0.02, 0.03, 0.05, mTrim, xfFor({ y: 1.15, z: -0.155 }));
-    box(mesh, 0.30, 0.026, 0.05, mTrim, xfFor({ y: 1.374, z: -0.111, rx: -0.12 }));
-    tube(mesh, [V(0, 1.142, 0), V(0, 1.17, 0)], [0.178 * bulk, 0.178 * bulk], 12, mChestDark,
-      { deep: 0.7 });
-
-    /* Cape, hanging behind. */
-    var cols = 7, rowsC = 8, grid = [], gi, gj;
-    for (gi = 0; gi <= cols; gi++) {
-      var u = gi / cols;
-      var col = [];
-      for (gj = 0; gj <= rowsC; gj++) {
-        var t = gj / rowsC;
-        var wdt = 0.255 + 0.16 * t;
-        col.push(V((u - 0.5) * 2 * wdt + 0.03 * t * t,
-          1.43 - t * 1.12,
-          0.135 + t * 0.10 + 0.022 * Math.sin(u * 5.2 + t * 2.4)));
+      tube(mesh, [V(hx, 0.98, 0.01), V(hx * 1.04, 0.76, 0.014), V(hx * 1.06, 0.57, 0.008)],
+        [0.146 * bulk, 0.124, 0.105], 12, mLegs, { deep: 0.92 });
+      if (!soft) {
+        tube(mesh, [V(hx, 0.955, 0.006), V(hx * 1.03, 0.865, 0.01)],
+          [0.142 * bulk, 0.134], 12, mLegsLight, { deep: 0.93 });
+        tube(mesh, [V(hx * 1.03, 0.85, 0.01), V(hx * 1.045, 0.81, 0.012)],
+          [0.134, 0.126], 12, mLegsDark, { deep: 0.93 });
+      } else {
+        tube(mesh, [V(hx, 0.95, 0.008), V(hx * 1.04, 0.78, 0.012)],
+          [0.142 * bulk, 0.124], 12, mClothDark, { deep: 0.93 });
       }
-      grid.push(col);
-    }
-    for (gi = 0; gi < cols; gi++) {
-      for (gj = 0; gj < rowsC; gj++) {
-        mesh.add([grid[gi][gj], grid[gi + 1][gj], grid[gi + 1][gj + 1], grid[gi][gj + 1]], mCloth);
+      sphere(mesh, 0.094, mLegsDark, {
+        segs: 10, rings: 4, sx: 1, sy: 0.9, sz: 0.95,
+        xf: xfFor({ x: hx * 1.06, y: 0.565, z: 0.022 })
+      });
+      if (!soft) {
+        sphere(mesh, 0.074, mLegsLight, {
+          segs: 9, rings: 3, sx: 1.12, sy: 0.6, sz: 1.02,
+          xf: xfFor({ x: hx * 1.06, y: 0.608, z: -0.014 })
+        });
+        box(mesh, 0.016, 0.016, 0.016, mStud, xfFor({ x: hx * 1.06, y: 0.615, z: -0.082 }));
+      }
+      tube(mesh, [V(hx * 1.06, 0.57, 0.008), V(hx * 1.07, 0.36, 0.0), V(hx * 1.08, 0.17, 0.012)],
+        [0.106, 0.09, 0.077], 12, mLegs, { deep: 0.92 });
+      box(mesh, 0.036, 0.30, 0.028, mLegsLight, xfFor({ x: hx * 1.07, y: 0.37, z: -0.082, rx: 0.03 }));
+      if (!soft) {
+        for (var gb = 0; gb < 3; gb++) {
+          box(mesh, 0.146, 0.022, 0.042, mLegsDark, xfFor({ x: hx * 1.07, y: 0.46 - gb * 0.09, z: -0.052 }));
+        }
+      }
+      // boot: foot, toe cap, sole, ankle band, straps
+      box(mesh, 0.172, 0.155, 0.30, mBoots, xfFor({ x: hx * 1.12, y: 0.092, z: -0.055 }));
+      box(mesh, 0.182, 0.04, 0.315, mLeatherDark, xfFor({ x: hx * 1.12, y: 0.018, z: -0.055 }));
+      box(mesh, 0.166, 0.07, 0.115, mBoots, xfFor({ x: hx * 1.12, y: 0.088, z: -0.20 }));
+      box(mesh, 0.152, 0.032, 0.10, mLeather, xfFor({ x: hx * 1.12, y: 0.152, z: -0.19 }));
+      box(mesh, 0.158, 0.05, 0.15, mLeather, xfFor({ x: hx * 1.12, y: 0.172, z: 0.068 }));
+      box(mesh, 0.03, 0.028, 0.028, mStud, xfFor({ x: hx * 1.12, y: 0.172, z: -0.10 }));
+      for (var bs = 0; bs < 2; bs++) {
+        box(mesh, 0.178, 0.018, 0.026, mLeatherDark, xfFor({ x: hx * 1.12, y: 0.108 + bs * 0.04, z: 0.012 }));
       }
     }
-    // gold hem along the bottom edge
-    for (gi = 0; gi < cols; gi++) {
-      var e0 = grid[gi][rowsC], e1 = grid[gi + 1][rowsC];
-      mesh.add([V(e0.x, e0.y + 0.028, e0.z), V(e1.x, e1.y + 0.028, e1.z), e1, e0], mTrim);
+
+    /* Hips, skirt and belt. */
+    box(mesh, 0.38 * bulk, 0.18, 0.26, mChestDark, xfFor({ y: 0.99 }));
+    if (robe) {
+      var skirt = [];
+      for (var sk = 0; sk < 5; sk++) skirt.push(V(0, 1.06 - sk * 0.21, 0.004 * sk));
+      tube(mesh, skirt, [0.19 * bulk, 0.216 * bulk, 0.25, 0.284, 0.30], 16, mCloth,
+        { deep: 0.9, capStart: true });
+      tube(mesh, [V(0, 0.225, 0), V(0, 0.20, 0)], [0.303, 0.30], 16, mTrimDark, { deep: 0.9 });
+      for (var fd = 0; fd < 8; fd++) {
+        var fa = (fd / 8) * Math.PI * 2 + 0.2;
+        tube(mesh, [V(Math.cos(fa) * 0.262, 0.90, Math.sin(fa) * 0.235),
+          V(Math.cos(fa) * 0.295, 0.40, Math.sin(fa) * 0.268),
+          V(Math.cos(fa) * 0.302, 0.23, Math.sin(fa) * 0.274)],
+        [0.018, 0.016, 0.014], 5, mClothDark, {});
+      }
+    } else {
+      tube(mesh, [V(0, 1.06, 0), V(0, 0.98, 0.004), V(0, 0.89, 0.006), V(0, 0.82, 0.004)],
+        [0.19 * bulk, 0.212 * bulk, 0.238 * bulk, 0.25 * bulk], 16, mChestDark, { deep: 0.84 });
+      lames(mesh, 0.965, 0.805, 0.216 * bulk, 0.252 * bulk, mChest, mChestLight,
+        { n: 3, segs: 14, deep: 0.86, trim: mTrimDark });
+      for (var t1 = 0; t1 < 2; t1++) {
+        var sx1 = t1 === 0 ? -1 : 1;
+        box(mesh, 0.115, 0.20, 0.215, mChestDark, xfFor({
+          x: sx1 * 0.178 * bulk, y: 0.855, z: -0.005, rz: sx1 * 0.16
+        }));
+        box(mesh, 0.105, 0.025, 0.205, mChestLight, xfFor({
+          x: sx1 * 0.185 * bulk, y: 0.757, z: -0.005, rz: sx1 * 0.16
+        }));
+        box(mesh, 0.026, 0.026, 0.026, mStud, xfFor({
+          x: sx1 * 0.168 * bulk, y: 0.90, z: -0.10, rz: sx1 * 0.16
+        }));
+      }
+      mailBand(mesh, 9, 2, 0.20 * bulk, 0.168 * bulk, 0.735, 0.05, mMail,
+        { w: 0.032, h: 0.022, a0: 0.6, a1: Math.PI * 2 - 0.6 });
     }
 
-    /* Tabard hanging down the front of the skirt. */
-    var tab = [[-0.088, 1.02, -0.196], [-0.104, 0.87, -0.226], [-0.11, 0.72, -0.218],
-      [-0.096, 0.60, -0.196]];
-    for (var ti = 0; ti < tab.length - 1; ti++) {
-      var t0 = tab[ti], t1 = tab[ti + 1];
-      mesh.add([V(t0[0], t0[1], t0[2]), V(-t0[0], t0[1], t0[2]),
-        V(-t1[0], t1[1], t1[2]), V(t1[0], t1[1], t1[2])], mCloth);
-    }
-    for (var te = 0; te < tab.length - 1; te++) {
-      var b0 = tab[te], b1 = tab[te + 1];
-      mesh.add([V(b0[0], b0[1], b0[2] - 0.002), V(b0[0] - 0.018, b0[1], b0[2] - 0.002),
-        V(b1[0] - 0.018, b1[1], b1[2] - 0.002), V(b1[0], b1[1], b1[2] - 0.002)], mTrim);
-      mesh.add([V(-b0[0], b0[1], b0[2] - 0.002), V(-b0[0] + 0.018, b0[1], b0[2] - 0.002),
-        V(-b1[0] + 0.018, b1[1], b1[2] - 0.002), V(-b1[0], b1[1], b1[2] - 0.002)], mTrim);
+    if (robe) {
+      tube(mesh, [V(0, 1.03, 0), V(0, 1.10, 0)], [0.198 * bulk, 0.19 * bulk], 14, mClothDark, { deep: 0.86 });
+      box(mesh, 0.10, 0.09, 0.05, mCloth, xfFor({ y: 1.05, z: -0.166 * bulk, rz: 0.2 }));
+      box(mesh, 0.05, 0.05, 0.03, mGold, xfFor({ y: 1.05, z: -0.19 * bulk }));
+      box(mesh, 0.036, 0.20, 0.02, mTrim, xfFor({ x: 0.075, y: 0.96, z: -0.19 * bulk, rz: 0.08 }));
+    } else {
+      tube(mesh, [V(0, 1.022, 0), V(0, 1.076, 0)], [0.196 * bulk, 0.198 * bulk], 16, mLeather, { deep: 0.88 });
+      box(mesh, 0.085, 0.07, 0.04, mGold, xfFor({ y: 1.05, z: -0.174 * bulk }));
+      box(mesh, 0.05, 0.038, 0.02, mGoldDark, xfFor({ y: 1.05, z: -0.19 * bulk }));
+      studRing(mesh, 10, 0.199 * bulk, 0.172 * bulk, 1.05, mStud, { w: 0.014 });
+      box(mesh, 0.05, 0.13, 0.014, mLeather, xfFor({ x: 0.075, y: 0.99, z: -0.19 * bulk, rx: 0.1 }));
+      box(mesh, 0.085, 0.11, 0.04, mLeather, xfFor({ x: -0.205 * bulk, y: 0.965, z: -0.055, ry: 1.1 }));
+      box(mesh, 0.075, 0.02, 0.045, mGoldDark, xfFor({ x: -0.205 * bulk, y: 1.012, z: -0.055, ry: 1.1 }));
     }
 
-    /* Pauldrons. */
+    /* Cuirass, or the robe that stands in for one. */
+    if (robe) {
+      tube(mesh, [V(0, 1.04, 0), V(0, 1.16, 0.004), V(0, 1.30, 0.006), V(0, 1.40, 0.002)],
+        [0.166 * bulk, 0.196 * bulk, 0.216 * bulk, 0.208 * bulk], 16, mCloth, { deep: 0.7 });
+      tube(mesh, [V(0, 1.02, 0), V(0, 1.12, 0)], [0.17 * bulk, 0.20 * bulk], 16, mClothDark, { deep: 0.72 });
+      box(mesh, 0.024, 0.31, 0.02, mClothLight, xfFor({ y: 1.22, z: -0.145 }));
+      tube(mesh, [V(0, 1.14, 0), V(0, 1.19, 0)], [0.204 * bulk, 0.2 * bulk], 16, mClothDark, { deep: 0.73 });
+      box(mesh, 0.026, 0.045, 0.028, mGold, xfFor({ y: 1.165, z: -0.158 }));
+      box(mesh, 0.05, 0.02, 0.02, mTrimDark, xfFor({ y: 1.19, z: -0.156 }));
+      tube(mesh, [V(0, 1.38, 0), V(0, 1.45, 0)], [0.142 * bulk, 0.116 * bulk], 14, mClothDark, { deep: 0.76 });
+    } else {
+      tube(mesh, [V(0, 1.05, 0), V(0, 1.15, 0.004), V(0, 1.29, 0.008), V(0, 1.40, 0.004)],
+        [0.164 * bulk, 0.192 * bulk, 0.217 * bulk, 0.208 * bulk], 16, mChest, { deep: 0.68 });
+      lames(mesh, 1.095, 1.225, 0.196 * bulk, 0.208 * bulk, mChestLight, mChest,
+        { n: 3, segs: 14, deep: 0.72, trim: mTrimDark });
+      box(mesh, 0.028, 0.175, 0.06, mChestLight, xfFor({ y: 1.29, z: -0.152 }));
+      box(mesh, 0.024, 0.03, 0.05, mTrim, xfFor({ y: 1.15, z: -0.158 }));
+      box(mesh, 0.30, 0.028, 0.05, mTrim, xfFor({ y: 1.379, z: -0.112, rx: -0.12 }));
+      box(mesh, 0.13, 0.014, 0.028, mChestDark, xfFor({ x: -0.055, y: 1.335, z: -0.152, rz: 0.42 }));
+      box(mesh, 0.13, 0.014, 0.028, mChestDark, xfFor({ x: 0.055, y: 1.335, z: -0.152, rz: -0.42 }));
+      tube(mesh, [V(0, 1.072, 0), V(0, 1.10, 0)], [0.186 * bulk, 0.192 * bulk], 16, mTrimDark, { deep: 0.7 });
+      studRing(mesh, 10, 0.196 * bulk, 0.136 * bulk, 1.366, mStud,
+        { w: 0.016, a0: 0.35, a1: Math.PI * 2 - 0.35 });
+      studRing(mesh, 8, 0.19 * bulk, 0.132 * bulk, 1.10, mStud, { w: 0.014 });
+      mailBand(mesh, 4, 2, 0.202 * bulk, 0.15 * bulk, 1.24, 0.045, mMail,
+        { w: 0.028, h: 0.02, a0: 0.32, a1: 1.18 });
+      mailBand(mesh, 4, 2, 0.202 * bulk, 0.15 * bulk, 1.24, 0.045, mMail,
+        { w: 0.028, h: 0.02, a0: Math.PI + 0.32, a1: Math.PI + 1.18 });
+    }
+
+    /* Cape for armour, shoulder mantle for a robe. */
+    if (!robe) {
+      var cols = 16, rowsC = 20, grid = [], gi, gj;
+      var mClothA = mCloth, mClothB = mClothDark;
+      for (gi = 0; gi <= cols; gi++) {
+        var u = gi / cols;
+        var col = [];
+        for (gj = 0; gj <= rowsC; gj++) {
+          var t = gj / rowsC;
+          var wdt = 0.24 + 0.19 * t;
+          col.push(V((u - 0.5) * 2 * wdt + 0.04 * t * t, 1.45 - t * 1.17,
+            0.142 + t * 0.105 + 0.008 * Math.sin(u * 6.2 + t * 2.6) -
+            0.06 * Math.pow(Math.abs(u - 0.5) * 2, 2) + 0.007 * Math.sin(t * 3.2)));
+        }
+        grid.push(col);
+      }
+      for (gi = 0; gi < cols; gi++) {
+        for (gj = 0; gj < rowsC; gj++) {
+          mesh.add([grid[gi][gj], grid[gi + 1][gj], grid[gi + 1][gj + 1], grid[gi][gj + 1]], mClothA);
+        }
+      }
+      for (gi = 0; gi < cols; gi++) {
+        var e0 = grid[gi][rowsC], e1 = grid[gi + 1][rowsC];
+        mesh.add([V(e0.x, e0.y + 0.03, e0.z), V(e1.x, e1.y + 0.03, e1.z), e1, e0], mTrim);
+      }
+      // folds running down the cape, and two clasps at the shoulders
+      for (var cc = 0; cc < 2; cc++) {
+        var cxs = cc === 0 ? -1 : 1;
+        disc(mesh, 0.036, mGold, {
+          segs: 10, thick: 0.018,
+          xf: xfFor({ x: cxs * 0.145, y: 1.415, z: 0.115, rx: Math.PI, ry: cxs * 0.3 })
+        });
+      }
+    } else {
+      tube(mesh, [V(0, 1.40, 0.01), V(0, 1.28, 0.02), V(0, 1.18, 0.03)],
+        [0.21 * bulk, 0.245 * bulk, 0.255 * bulk], 16, mClothDark, { deep: 0.75, capStart: true });
+      for (var mf = 0; mf < 6; mf++) {
+        var ma = -1.2 + mf * 0.48;
+        box(mesh, 0.02, 0.22, 0.02, mClothDark, xfFor({
+          x: Math.sin(ma) * 0.23, y: 1.22, z: Math.cos(ma) * 0.18, ry: ma
+        }));
+      }
+      disc(mesh, 0.045, mGold, {
+        segs: 10, thick: 0.02, xf: xfFor({ y: 1.40, z: -0.15 })
+      });
+    }
+
+    /* Tabard down the front of an armoured skirt, with a small gold tree. */
+    if (!robe) {
+      var tab = [[-0.09, 1.015, -0.226], [-0.108, 0.87, -0.256], [-0.114, 0.72, -0.248],
+        [-0.098, 0.59, -0.226]];
+      for (var ti = 0; ti < tab.length - 1; ti++) {
+        var t0 = tab[ti], t1 = tab[ti + 1];
+        mesh.add([V(t0[0], t0[1], t0[2]), V(-t0[0], t0[1], t0[2]),
+          V(-t1[0], t1[1], t1[2]), V(t1[0], t1[1], t1[2])], mCloth);
+      }
+      for (var te = 0; te < tab.length - 1; te++) {
+        var b0 = tab[te], b1 = tab[te + 1];
+        mesh.add([V(b0[0], b0[1], b0[2] - 0.003), V(b0[0] - 0.018, b0[1], b0[2] - 0.003),
+          V(b1[0] - 0.018, b1[1], b1[2] - 0.003), V(b1[0], b1[1], b1[2] - 0.003)], mTrim);
+        mesh.add([V(-b0[0], b0[1], b0[2] - 0.003), V(-b0[0] + 0.018, b0[1], b0[2] - 0.003),
+          V(-b1[0] + 0.018, b1[1], b1[2] - 0.003), V(-b1[0], b1[1], b1[2] - 0.003)], mTrim);
+      }
+      torus(mesh, 0.034, 0.008, mTrim, {
+        segs: 16, sides: 4, axis: "z", xf: xfFor({ y: 0.872, z: -0.262 })
+      });
+      box(mesh, 0.01, 0.085, 0.008, mTrim, xfFor({ y: 0.872, z: -0.263 }));
+      box(mesh, 0.055, 0.01, 0.008, mTrim, xfFor({ y: 0.872, z: -0.263, rz: 0.55 }));
+      box(mesh, 0.055, 0.01, 0.008, mTrim, xfFor({ y: 0.872, z: -0.263, rz: -0.55 }));
+      box(mesh, 0.022, 0.022, 0.008, mTrim, xfFor({ y: 0.918, z: -0.263, rz: Math.PI / 4 }));
+    }
+
+    /* Pauldrons: three overlapping lames on armour, cloth caps on a robe. */
     for (var p2 = 0; p2 < 2; p2++) {
       var ps = p2 === 0 ? -1 : 1;
+      if (robe) {
+        sphere(mesh, 0.15 * bulk, mCloth, {
+          segs: 12, rings: 4, sx: 1, sy: 0.66, sz: 1.05, lat0: 0, lat1: 0.62,
+          xf: xfFor({ x: ps * 0.215 * bulk, y: 1.375, z: 0 })
+        });
+        continue;
+      }
       sphere(mesh, 0.138 * bulk, mChest, {
-        segs: 11, rings: 4, sx: 1.0, sy: 0.78, sz: 1.1, lat0: 0, lat1: 0.68,
-        xf: xfFor({ x: ps * 0.222 * bulk, y: 1.364, z: 0 })
+        segs: 13, rings: 5, sx: 1.04, sy: 0.66, sz: 1.12, lat0: 0, lat1: 0.62,
+        xf: xfFor({ x: ps * 0.212 * bulk, y: 1.362, z: 0 })
       });
-      sphere(mesh, 0.122 * bulk, mChestDark, {
-        segs: 10, rings: 3, sx: 1.02, sy: 0.52, sz: 1.02, lat0: 0.34, lat1: 0.8,
-        xf: xfFor({ x: ps * 0.228 * bulk, y: 1.322, z: 0 })
+      sphere(mesh, 0.133 * bulk, mChestLight, {
+        segs: 12, rings: 4, sx: 1.06, sy: 0.40, sz: 1.10, lat0: 0.3, lat1: 0.66,
+        xf: xfFor({ x: ps * 0.218 * bulk, y: 1.326, z: 0 })
       });
+      sphere(mesh, 0.127 * bulk, mChestDark, {
+        segs: 12, rings: 3, sx: 1.08, sy: 0.32, sz: 1.08, lat0: 0.52, lat1: 0.82,
+        xf: xfFor({ x: ps * 0.224 * bulk, y: 1.295, z: 0 })
+      });
+      box(mesh, 0.022, 0.05, 0.10, mGold, xfFor({ x: ps * 0.30 * bulk, y: 1.36, z: -0.03, rz: ps * 0.4 }));
+      box(mesh, 0.016, 0.016, 0.016, mStud, xfFor({ x: ps * 0.185, y: 1.408, z: -0.06 }));
+      box(mesh, 0.016, 0.016, 0.016, mStud, xfFor({ x: ps * 0.245, y: 1.398, z: -0.04 }));
+
     }
 
-    /* Arms. */
-    var wrist = { r: V(-0.318, 0.915, -0.075), l: V(0.318, 0.915, -0.075) };
+    /* Arms: plate over mail, or a wide sleeve. */
+    var wrist = { r: V(-0.322, 0.905, -0.07), l: V(0.322, 0.905, -0.07) };
     for (var a2 = 0; a2 < 2; a2++) {
       var as = a2 === 0 ? -1 : 1;
       var sh = V(as * 0.228 * bulk, 1.35, 0);
-      var el = V(as * 0.295 * bulk, 1.115, -0.012);
-      var wr = V(as * 0.318, 0.935, -0.075);
-      tube(mesh, [sh, V((sh.x + el.x) / 2, (sh.y + el.y) / 2, 0.002), el],
-        [0.096, 0.085, 0.073], 10, mArms, { wide: 1, deep: 0.92 });
-      sphere(mesh, 0.079, mArmsDark, { segs: 9, rings: 4, xf: xfFor({ x: el.x, y: el.y, z: el.z }) });
-      tube(mesh, [el, V((el.x + wr.x) / 2, (el.y + wr.y) / 2, -0.018), wr],
-        [0.076, 0.069, 0.059], 10, mArms, { deep: 0.92 });
-      // vambrace
-      tube(mesh, [V(el.x, el.y - 0.025, el.z), V(wr.x, wr.y + 0.035, wr.z)],
-        [0.086, 0.073], 10, mChest, { deep: 0.95 });
-      sphere(mesh, 0.064, mLeather, { segs: 9, rings: 4, sx: 1, sy: 1.12,
-        xf: xfFor({ x: wr.x, y: wr.y - 0.01, z: wr.z }) });
+      var el = V(as * 0.30 * bulk, 1.115, -0.012);
+      var wr = V(as * 0.322, 0.925, -0.07);
+      if (robe) {
+        tube(mesh, [sh, V((sh.x + el.x) / 2, (sh.y + el.y) / 2, 0.004), el],
+          [0.108, 0.098, 0.088], 12, mArmsCloth, { deep: 0.92 });
+        tube(mesh, [el, V((el.x + wr.x) / 2, (el.y + wr.y) / 2, -0.02), wr],
+          [0.098, 0.09, 0.077], 12, mArmsCloth, { deep: 0.92 });
+        tube(mesh, [V(el.x, el.y - 0.04, el.z), V(wr.x, wr.y + 0.05, wr.z)],
+          [0.09, 0.072], 10, mClothDark, { deep: 0.95 });
+      } else {
+        tube(mesh, [sh, V((sh.x + el.x) / 2, (sh.y + el.y) / 2, 0.002), el],
+          [0.098, 0.086, 0.074], 12, mArms, { deep: 0.92 });
+        tube(mesh, [V(sh.x, sh.y - 0.05, 0.002), V(el.x, el.y + 0.03, 0.0)],
+          [0.084, 0.078], 10, mMail, { deep: 0.94 });
+        tube(mesh, [V(sh.x, sh.y - 0.075, 0.002), V(as * 0.258 * bulk, 1.275, 0.002)],
+          [0.101, 0.094], 12, mArmsDark, { deep: 0.92 });
+        sphere(mesh, 0.081, mArmsDark, {
+          segs: 10, rings: 4, xf: xfFor({ x: el.x, y: el.y, z: el.z })
+        });
+        sphere(mesh, 0.062, mArmsLight, {
+          segs: 8, rings: 3, sy: 0.7, xf: xfFor({ x: el.x, y: el.y - 0.012, z: el.z - 0.05 })
+        });
+        tube(mesh, [el, V((el.x + wr.x) / 2, (el.y + wr.y) / 2, -0.016), wr],
+          [0.078, 0.07, 0.06], 12, mArms, { deep: 0.92 });
+        tube(mesh, [V(el.x, el.y - 0.03, el.z), V(wr.x, wr.y + 0.04, wr.z)],
+          [0.09, 0.074], 12, mChest, { deep: 0.96 });
+        tube(mesh, [V((el.x + wr.x) / 2, (el.y + wr.y) / 2 + 0.008, -0.02), V(wr.x, wr.y + 0.062, wr.z)],
+          [0.084, 0.071], 12, mChestLight, { deep: 0.96 });
+      }
+      sphere(mesh, 0.062, mLeatherDark, {
+        segs: 10, rings: 4, sx: 1, sy: 1.15, xf: xfFor({ x: wr.x, y: wr.y - 0.02, z: wr.z })
+      });
+      if (!robe) {
+        box(mesh, 0.076, 0.05, 0.06, mChestDark, xfFor({ x: wr.x, y: wr.y - 0.078, z: wr.z - 0.012 }));
+        for (var kp = 0; kp < 3; kp++) {
+          box(mesh, 0.016, 0.016, 0.016, mStud,
+            xfFor({ x: wr.x + (kp - 1) * 0.021, y: wr.y - 0.10, z: wr.z - 0.032 }));
+        }
+      }
+      for (var fg = 0; fg < 3; fg++) {
+        box(mesh, 0.017, 0.024, 0.036, mLeatherDark,
+          xfFor({ x: wr.x + (fg - 1) * 0.019, y: wr.y - 0.098, z: wr.z - 0.048 }));
+      }
     }
 
-    /* ---------------------------------------------------------- the weapon */
-    function weaponGroup(kind, edge, isOff) {
+    /* --------------------------------------------------- weapons and shields */
+
+    /* The figure carries the arms the build actually picked. The tables give
+       the famous ones their own silhouette, metal and glow; everything else is
+       shaped by its weapon class, so a katana is never drawn as a longsword and
+       a greatshield is never drawn as a buckler. */
+
+    var WEAPON_TABLE = [
+      ["moonveil", { form: "katana", blade: "#c4d4e8", hilt: "#1b2331", gold: "#c9a45c", curve: 0.1, glow: "#8cc4ff", glowA: 0.3 }],
+      ["rivers of blood", { form: "katana", blade: "#a2453c", hilt: "#241a1a", gold: "#8a5a44", glow: "#ff4a33", glowA: 0.28 }],
+      ["hand of malenia", { form: "katana", blade: "#a8352f", hilt: "#2a211d", gold: "#c9a45c", len: 1.16, glow: "#ff5a3c", glowA: 0.2 }],
+      ["nagakiba", { form: "katana", len: 1.16 }],
+      ["meteoric ore blade", { form: "katana", blade: "#5a5248", metal: 0.55, edge: "#b28ad6" }],
+      ["dragonscale blade", { form: "katana", blade: "#b9cbd4", glow: "#9fe8f5", glowA: 0.24 }],
+      ["serpentbone blade", { form: "katana", blade: "#cfc4a4", metal: 0.4 }],
+      ["star-lined sword", { form: "katana", blade: "#c9d3e0", glow: "#9fc4ff", glowA: 0.26 }],
+      ["sword of night", { form: "katana", blade: "#3b3550", metal: 0.7, glow: "#a077ff", glowA: 0.24 }],
+      ["great katana", { form: "katana", len: 1.16, wide: 1.2 }],
+      ["dragon-hunter's great katana", { form: "katana", len: 1.18, wide: 1.2 }],
+      ["dark moon greatsword", { form: "greatsword", blade: "#bcd8ee", hilt: "#2b3a4a", gold: "#b9c9dc", glow: "#8fd8ff", glowA: 0.34 }],
+      ["blasphemous blade", { form: "greatsword", blade: "#3d2b28", metal: 0.8, gold: "#8a6a3a", glow: "#ff4a20", glowA: 0.26 }],
+      ["golden order greatsword", { form: "greatsword", blade: "#d8ba6c", metal: 0.9, glow: "#ffe08a", glowA: 0.24 }],
+      ["sacred relic sword", { form: "greatsword", blade: "#e0c070", metal: 0.9, glow: "#ffd873", glowA: 0.3 }],
+      ["sword of night and flame", { form: "sword", blade: "#dfe6f2", glow: "#9fc4ff", glowA: 0.26 }],
+      ["grafted blade greatsword", { form: "colossal", blade: "#6d5f50", metal: 0.7 }],
+      ["starscourge greatsword", { form: "colossal", blade: "#4a4438", metal: 0.75, gold: "#c9a45c", glow: "#b28ad6", glowA: 0.2 }],
+      ["ruins greatsword", { form: "colossal", blade: "#6d665a", metal: 0.3 }],
+      ["greatsword of radahn", { form: "colossal", blade: "#5a4a40", glow: "#ff7a2e", glowA: 0.2 }],
+      ["godslayer's greatsword", { form: "colossal", blade: "#2c2825", metal: 0.85, gold: "#c9a45c" }],
+      ["maliketh's black blade", { form: "colossal", blade: "#252220", metal: 0.85, gold: "#d8b45c", glow: "#8a5bff", glowA: 0.2 }],
+      ["watchdog's greatsword", { form: "colossal", blade: "#7b6a56", metal: 0.6 }],
+      ["=greatsword", { form: "colossal", blade: "#8d949c" }],
+      ["zweihander", { form: "colossal", blade: "#9aa4ae" }],
+      ["troll's golden sword", { form: "colossal", blade: "#b0a069", metal: 0.85 }],
+      ["moonrithyll's knight sword", { form: "greatsword", blade: "#a9c6e4", glow: "#8cc4ff", glowA: 0.24 }],
+      ["bloodhound's fang", { form: "curvedgs", blade: "#8c929b", hilt: "#3a2a24", glow: "#ff4433", glowA: 0.16 }],
+      ["magma wyrm's scalesword", { form: "curvedgs", blade: "#5c3a2a", glow: "#ff7a2e", glowA: 0.26 }],
+      ["morgott's cursed sword", { form: "curvedgs", blade: "#6a5a4a", gold: "#c9a45c", glow: "#ffb066", glowA: 0.18 }],
+      ["onyx lord's greatsword", { form: "curvedgs", blade: "#3f3a45", metal: 0.7 }],
+      ["zamor curved sword", { form: "curvedgs", blade: "#c3ccd6" }],
+      ["wing of astel", { form: "curved", blade: "#b9c6e2", glow: "#9fb0ff", glowA: 0.26 }],
+      ["magma blade", { form: "curved", blade: "#6a3a28", glow: "#ff7a2e", glowA: 0.26 }],
+      ["eclipse shotel", { form: "curved", blade: "#4a4438", gold: "#c9a45c" }],
+      ["falx", { form: "curved", blade: "#b9c2cd" }],
+      ["scimitar", { form: "curved" }],
+      ["crescent moon axe", { form: "greataxe", blade: "#c3ccd6" }],
+      ["axe of godrick", { form: "greataxe", blade: "#8a8478", metal: 0.7 }],
+      ["rusted anchor", { form: "greataxe", blade: "#6a5a48", metal: 0.6 }],
+      ["giant-crusher", { form: "greathammer", blade: "#7f7a70", metal: 0.35, wood: "#4a4238", len: 1.15 }],
+      ["prelate's inferno crozier", { form: "greathammer", blade: "#5a4a3a", glow: "#ff7a2e", glowA: 0.28 }],
+      ["marika's hammer", { form: "greathammer", blade: "#c9b070", metal: 0.9, gold: "#e0c070" }],
+      ["staff of the avatar", { form: "greathammer", blade: "#7a6a55", metal: 0.4 }],
+      ["troll's hammer", { form: "greathammer", blade: "#8a8478", metal: 0.5 }],
+      ["envoy's greathorn", { form: "greathammer", blade: "#c9b98a", metal: 0.6 }],
+      ["duelist greataxe", { form: "greataxe", blade: "#8c929b" }],
+      ["great club", { form: "club", len: 1.3 }],
+      ["large club", { form: "club" }],
+      ["curved great club", { form: "club", len: 1.15 }],
+      ["ringed finger", { form: "hammer", blade: "#b09a86", metal: 0.2 }],
+      ["varré's bouquet", { form: "hammer", blade: "#c98fa8", metal: 0.1 }],
+      ["bastard's stars", { form: "flail", blade: "#9aa4b4", glow: "#9fb0ff", glowA: 0.16 }],
+      ["family heads", { form: "flail", blade: "#a08a6a", metal: 0.4 }],
+      ["golden order flail", { form: "flail", blade: "#c9b070", metal: 0.9 }],
+      ["bolt of gransax", { form: "greatspear", blade: "#cdbf8a", metal: 0.9, glow: "#ffe066", glowA: 0.3 }],
+      ["mohgwyn's sacred spear", { form: "greatspear", blade: "#7a3a3a", glow: "#ff3a3a", glowA: 0.28 }],
+      ["serpent-hunter", { form: "greatspear", blade: "#9aa4ae" }],
+      ["siluria's tree", { form: "greatspear", blade: "#b9a166", metal: 0.8, gold: "#c9a45c" }],
+      ["vyke's war spear", { form: "greatspear", blade: "#b0a06a", glow: "#ffb04a", glowA: 0.2 }],
+      ["halo scythe", { form: "reaper", blade: "#c9b070", metal: 0.9, gold: "#e0c070", glow: "#ffe08a", glowA: 0.2 }],
+      ["winged scythe", { form: "reaper", blade: "#c9b98a", metal: 0.8 }],
+      ["obsidian lamina", { form: "reaper", blade: "#3a3538", metal: 0.7 }],
+      ["grave scythe", { form: "reaper", blade: "#7a6a5a", metal: 0.6 }],
+      ["giant's red braid", { form: "whip", blade: "#a8503a", glow: "#ff6a2e", glowA: 0.26 }],
+      ["hoslow's petal whip", { form: "whip", blade: "#8a3a3a", metal: 0.5 }],
+      ["thorned whip", { form: "whip", blade: "#6a5a4a", metal: 0.5 }],
+      ["urumi", { form: "whip", blade: "#c3ccd6" }],
+      ["eleonora's poleblade", { form: "twin", blade: "#a8443a", glow: "#ff4a33", glowA: 0.26 }],
+      ["gargoyle's twinblade", { form: "twin", blade: "#8a8478", metal: 0.7 }],
+      ["godskin peeler", { form: "twin", blade: "#3a3538", metal: 0.75 }],
+      ["twinned knight swords", { form: "twin", blade: "#b9c2cd" }],
+      ["euporia", { form: "twin", blade: "#d8c494", metal: 0.85, glow: "#ffe08a", glowA: 0.26 }],
+      ["raptor talons", { form: "claw", blade: "#c3ccd6" }],
+      ["bloodhound claws", { form: "claw", blade: "#8a8478", metal: 0.7 }],
+      ["claws of night", { form: "claw", blade: "#3b3550", metal: 0.7, glow: "#a077ff", glowA: 0.2 }],
+      ["cipher pata", { form: "fist", blade: "#e0c070", metal: 0.95, gold: "#e0c070", glow: "#ffe08a", glowA: 0.18 }],
+      ["grafted dragon", { form: "fist", blade: "#7a3a2a", metal: 0.5, glow: "#ff6a2e", glowA: 0.24 }],
+      ["star fist", { form: "fist", blade: "#8a8478", metal: 0.7 }],
+      ["carian regal scepter", { form: "staff", blade: "#2c3444", gold: "#c9a45c", glow: "#8fb8ff", glowA: 0.3 }],
+      ["lusat's glintstone staff", { form: "staff", blade: "#27303f", glow: "#7b6bff", glowA: 0.32 }],
+      ["azur's glintstone staff", { form: "staff", blade: "#2a3548", glow: "#6fb0ff", glowA: 0.32 }],
+      ["meteorite staff", { form: "staff", blade: "#4a4048", glow: "#b28ad6", glowA: 0.28 }],
+      ["crystal staff", { form: "staff", blade: "#8aa6bf", glow: "#9fd8ff", glowA: 0.28 }],
+      ["rotten crystal staff", { form: "staff", blade: "#8a7a5a", glow: "#e0543c", glowA: 0.26 }],
+      ["staff of loss", { form: "staff", blade: "#33302c", glow: "#8f7bff", glowA: 0.26 }],
+      ["primordial glintstone", { form: "staff", blade: "#3a4048", glow: "#9fc4ff", glowA: 0.26 }],
+      ["digger's staff", { form: "staff", blade: "#5a4a3a", wood: "#4a3b2c" }],
+      ["erdtree seal", { form: "seal", gold: "#e0c070", glow: "#ffe08a", glowA: 0.22 }],
+      ["finger seal", { form: "seal" }],
+      ["dragon communion seal", { form: "seal", gold: "#b04a3a", glow: "#ff5a3c", glowA: 0.2 }],
+      ["frenzied flame seal", { form: "seal", gold: "#c98a3a", glow: "#ffb04a", glowA: 0.26 }],
+      ["godslayer's seal", { form: "seal", gold: "#3a3538", glow: "#8a5bff", glowA: 0.2 }],
+      ["ghostflame torch", { form: "torch", glow: "#7fd8c8", glowA: 0.42 }],
+      ["st. trina's torch", { form: "torch", glow: "#c8a6ff", glowA: 0.4 }],
+      ["firespark perfume", { form: "bottle", glow: "#ff8a3a", glowA: 0.26 }],
+      ["chilling perfume", { form: "bottle", glow: "#9fe8f5", glowA: 0.26 }],
+      ["lightning perfume", { form: "bottle", glow: "#ffe066", glowA: 0.26 }],
+      ["deadly poison perfume", { form: "bottle", glow: "#9edb7a", glowA: 0.24 }]
+    ];
+
+    var SHIELD_TABLE = [
+      ["fingerprint stone", { shape: "round", radius: 0.31, plate: "#8a8478", rim: "#6d6659", motif: "swirl" }],
+      ["haligtree crest", { shape: "great", radius: 0.31, plate: "#c2aa6a", rim: "#8a7440", motif: "tree", motifColor: "#e8d08a" }],
+      ["erdtree greatshield", { shape: "great", radius: 0.31, plate: "#b0a06a", rim: "#7d6a3a", motif: "sun", motifColor: "#e8d08a" }],
+      ["golden greatshield", { shape: "great", radius: 0.31, plate: "#c9b070", rim: "#8f7440" }],
+      ["gilded greatshield", { shape: "great", radius: 0.31, plate: "#c2ab72", rim: "#8a7440" }],
+      ["distinguished greatshield", { shape: "great", radius: 0.31, plate: "#8a8478", rim: "#5f5a50" }],
+      ["dragon towershield", { shape: "great", radius: 0.32, plate: "#6a6058", rim: "#8a7a5a" }],
+      ["dragonclaw shield", { shape: "great", radius: 0.31, plate: "#7a6a52", rim: "#b9a166" }],
+      ["crucible hornshield", { shape: "great", radius: 0.31, plate: "#8a7452", rim: "#c9a45c", motif: "horns" }],
+      ["visage shield", { shape: "great", radius: 0.31, plate: "#8a8478", rim: "#6d6659", motif: "face" }],
+      ["one-eyed shield", { shape: "great", radius: 0.31, plate: "#7a6a58", rim: "#a08a5a", motif: "eye" }],
+      ["icon shield", { shape: "great", radius: 0.31, plate: "#b0a06a", rim: "#8a7440", motif: "cross" }],
+      ["jellyfish shield", { shape: "round", radius: 0.30, plate: "#9fb4c8", rim: "#7f97ad", motif: "jelly" }],
+      ["spiked palisade", { shape: "round", radius: 0.29, plate: "#6a5a44", rim: "#4a3f30", spikes: true }],
+      ["wooden greatshield", { shape: "great", radius: 0.31, plate: "#6b5136", rim: "#4a3a26", metal: 0.15 }],
+      ["briar greatshield", { shape: "great", radius: 0.31, plate: "#6a4a44", rim: "#3f2a26", spikes: true }],
+      ["redmane greatshield", { shape: "great", radius: 0.31, plate: "#8a4a3a", rim: "#b9a166" }],
+      ["eclipse crest greatshield", { shape: "great", radius: 0.31, plate: "#4a4438", rim: "#c9a45c", motif: "sun" }],
+      ["cuckoo greatshield", { shape: "great", radius: 0.31, plate: "#5a6474", rim: "#c9a45c" }],
+      ["verdigris greatshield", { shape: "great", radius: 0.31, plate: "#5f8a76", rim: "#3f6a56" }],
+      ["black steel greatshield", { shape: "great", radius: 0.31, plate: "#3a3a3f", rim: "#7a7a80" }],
+      ["manor towershield", { shape: "great", radius: 0.31, plate: "#5f5a52", rim: "#8a7a5a" }],
+      ["crossed-tree towershield", { shape: "great", radius: 0.31, plate: "#5f5a52", rim: "#8a7a5a", motif: "tree" }],
+      ["ant's skull plate", { shape: "great", radius: 0.30, plate: "#7a6a52", rim: "#5f4f3c" }],
+      ["inverted hawk towershield", { shape: "great", radius: 0.31, plate: "#4a5464", rim: "#8a8f9a" }],
+      ["brass shield", { shape: "heater", radius: 0.24, plate: "#b09050", rim: "#8a6a34", metal: 0.85 }],
+      ["kite shield", { shape: "kite", radius: 0.25, plate: "#3f5a7a", rim: "#c9a45c" }],
+      ["blue-gold kite shield", { shape: "kite", radius: 0.25, plate: "#3f5a8a", rim: "#d8b45c", metal: 0.5 }],
+      ["twinbird kite shield", { shape: "kite", radius: 0.25, plate: "#5a6a7a", rim: "#c9a45c" }],
+      ["scorpion kite shield", { shape: "kite", radius: 0.25, plate: "#6a5a3a", rim: "#a08a5a" }],
+      ["carian knight's shield", { shape: "heater", radius: 0.24, plate: "#3f4a6a", rim: "#9aa8c0", motif: "swirl" }],
+      ["silver mirrorshield", { shape: "heater", radius: 0.24, plate: "#b9c2cd", rim: "#8a929d", metal: 0.95 }],
+      ["beast crest heater", { shape: "heater", radius: 0.24, plate: "#4a4a44", rim: "#8a7440", motif: "face" }],
+      ["red crest heater", { shape: "heater", radius: 0.24, plate: "#7a3a34", rim: "#c9a45c" }],
+      ["eclipse crest heater", { shape: "heater", radius: 0.24, plate: "#4a4438", rim: "#c9a45c", motif: "sun" }],
+      ["blue crest heater", { shape: "heater", radius: 0.24, plate: "#3f4a6a", rim: "#c9a45c" }],
+      ["inverted hawk heater", { shape: "heater", radius: 0.24, plate: "#4a5464", rim: "#8a8f9a" }],
+      ["heater shield", { shape: "heater", radius: 0.24, plate: "#4a5464", rim: "#8a8f9a" }],
+      ["banished knight's shield", { shape: "heater", radius: 0.25, plate: "#5a5a60", rim: "#a08a5a" }],
+      ["blue-white wooden", { shape: "kite", radius: 0.24, plate: "#c3ccd6", rim: "#8a929d", metal: 0.2 }],
+      ["great turtle shell", { shape: "round", radius: 0.26, plate: "#6a6a52", rim: "#4a4a38", metal: 0.2 }],
+      ["scripture wooden", { shape: "heater", radius: 0.23, plate: "#6b5136", rim: "#4a3a26", metal: 0.15 }],
+      ["large leather shield", { shape: "round", radius: 0.25, plate: "#5a4632", rim: "#3a2c1e", metal: 0.1 }],
+      ["marred leather shield", { shape: "round", radius: 0.25, plate: "#4a3826", rim: "#2e2318", metal: 0.1 }],
+      ["buckler", { shape: "round", radius: 0.18, plate: "#9aa4ae", rim: "#6a727c", metal: 0.9 }],
+      ["red thorn roundshield", { shape: "round", radius: 0.21, plate: "#6a3a30", rim: "#3f2a24", metal: 0.3 }],
+      ["iron roundshield", { shape: "round", radius: 0.22, plate: "#7a7f86", rim: "#565b62", metal: 0.9 }],
+      ["gilded iron shield", { shape: "round", radius: 0.22, plate: "#b0a06a", rim: "#8a7440", metal: 0.85 }],
+      ["coil shield", { shape: "round", radius: 0.22, plate: "#7a8a5a", rim: "#5a6a3a", motif: "swirl" }],
+      ["shield of night", { shape: "round", radius: 0.23, plate: "#3b3550", rim: "#a077ff", metal: 0.6 }]
+    ];
+
+    var FORM_DEFAULTS = {
+      sword: { len: 1, wide: 1 },
+      greatsword: { len: 1.16, wide: 1.3 },
+      colossal: { len: 0.78, wide: 1.55 },
+      katana: { len: 1.02, curve: 0.1, guard: "disc", hilt: "#2b2530" },
+      curved: { len: 0.95, curve: 0.12, guard: "swept" },
+      curvedgs: { len: 1.2, wide: 1.35, curve: 0.1 },
+      thrust: { len: 1.04, wide: 0.6, guard: "cup" },
+      dagger: { len: 0.52, wide: 0.85 },
+      twin: {}, axe: { len: 0.95 }, greataxe: { len: 1.15, wide: 1.3 },
+      hammer: {}, greathammer: { len: 1.1, wide: 1.4 }, club: {},
+      flail: {}, spear: { len: 0.94 }, greatspear: { len: 0.98 },
+      halberd: { len: 0.98 }, reaper: { len: 0.94 },
+      whip: {}, claw: {}, fist: {}, bow: {}, greatbow: {}, crossbow: {},
+      staff: {}, seal: {}, torch: {}, bottle: {}
+    };
+
+    function mergeLook(base, extra) {
+      for (var k in extra) if (extra.hasOwnProperty(k)) base[k] = extra[k];
+      return base;
+    }
+
+    function formFor(cat, kind) {
+      var c = String(cat || "").toLowerCase();
+      if (c.indexOf("shield") !== -1) return "shield";
+      if (c.indexOf("staff") !== -1) return "staff";
+      if (c.indexOf("seal") !== -1) return "seal";
+      if (c.indexOf("torch") !== -1) return "torch";
+      if (c.indexOf("perfume") !== -1) return "bottle";
+      if (c.indexOf("ballista") !== -1 || c.indexOf("crossbow") !== -1) return "crossbow";
+      if (c.indexOf("greatbow") !== -1) return "greatbow";
+      if (c.indexOf("bow") !== -1) return "bow";
+      if (c.indexOf("colossal sword") !== -1) return "colossal";
+      if (c.indexOf("colossal weapon") !== -1) return "greataxe";
+      if (c.indexOf("great katana") !== -1) return "katana";
+      if (c.indexOf("curved greatsword") !== -1) return "curvedgs";
+      if (c.indexOf("katana") !== -1) return "katana";
+      if (c.indexOf("greatsword") !== -1) return "greatsword";
+      if (c.indexOf("curved sword") !== -1) return "curved";
+      if (c.indexOf("thrusting sword") !== -1) return "thrust";
+      if (c.indexOf("twinblade") !== -1) return "twin";
+      if (c.indexOf("greataxe") !== -1) return "greataxe";
+      if (c.indexOf("axe") !== -1) return "axe";
+      if (c.indexOf("great hammer") !== -1) return "greathammer";
+      if (c.indexOf("hammer") !== -1 || c.indexOf("club") !== -1) return "hammer";
+      if (c.indexOf("flail") !== -1) return "flail";
+      if (c.indexOf("great spear") !== -1) return "greatspear";
+      if (c.indexOf("spear") !== -1) return "spear";
+      if (c.indexOf("halberd") !== -1) return "halberd";
+      if (c.indexOf("reaper") !== -1) return "reaper";
+      if (c.indexOf("whip") !== -1) return "whip";
+      if (c.indexOf("claw") !== -1) return "claw";
+      if (c.indexOf("fist") !== -1 || c.indexOf("hand-to-hand") !== -1) return "fist";
+      if (c.indexOf("dagger") !== -1 || c.indexOf("throwing blade") !== -1) return "dagger";
+      if (c.indexOf("backhand") !== -1) return "curved";
+      return kind || "sword";
+    }
+
+    function weaponLook(name, kind, cat) {
+      var n = String(name || "").toLowerCase();
+      // the curated entry may change the form, so find it before filling in
+      // that form's defaults
+      var entry = null, i;
+      for (i = 0; i < WEAPON_TABLE.length; i++) {
+        var frag = WEAPON_TABLE[i][0];
+        var exact = frag.charAt(0) === "=";
+        if (exact) {
+          if (n === frag.slice(1)) entry = WEAPON_TABLE[i][1];
+        } else if (n.indexOf(frag) !== -1) {
+          entry = WEAPON_TABLE[i][1];
+        }
+      }
+      var form = (entry && entry.form) || formFor(cat, kind);
+      var look = {
+        form: form, blade: "#b9c2cd", hilt: "#3a2f26",
+        gold: "#c9a45c", wood: "#5b3f28", edge: null, glow: null,
+        glowA: 0.22, glowR: 0.24, len: 1, wide: 1, curve: 0, guard: "cross",
+        metal: 0.95
+      };
+      mergeLook(look, FORM_DEFAULTS[form] || {});
+
+      // names that carry an element light the blade in that element's colour
+      if (/moonveil|dark moon|moonlight/.test(n)) {
+        look.blade = "#c4d4e8"; look.glow = "#8cc4ff"; look.glowA = 0.3;
+      } else if (/magma|flame|fire|inferno|blasphem|burning|flamemace|candlestick|torchpole/.test(n)) {
+        look.glow = "#ff7a2e"; look.glowA = 0.24; if (!look.edge) look.edge = "#ff8a45";
+      } else if (/blood|bleed|sanguine/.test(n)) {
+        look.glow = "#ff4433"; look.glowA = 0.2;
+      } else if (/glintstone|glint|carian|lazuli|azur|lusat|sorcery|stel/.test(n)) {
+        look.blade = "#a9c6e4"; look.glow = "#7fb2ff"; look.glowA = 0.24;
+      } else if (/rot|scarlet/.test(n)) {
+        look.glow = "#e0543c"; look.glowA = 0.2;
+      } else if (/holy|sacred|erdtree|golden|haligtree|order|miquella|marika/.test(n)) {
+        look.blade = "#d9bd7c"; look.metal = 0.9; look.gold = "#e0c070";
+        look.glow = "#ffe6a6"; look.glowA = 0.2;
+      } else if (/ghostflame|destined|death rite/.test(n)) {
+        look.blade = "#2f2c2b"; look.metal = 0.8; look.glow = "#7fd8c8"; look.glowA = 0.24;
+      } else if (/black|maliketh|godslayer/.test(n)) {
+        look.blade = "#2b2724"; look.metal = 0.85;
+      } else if (/frost|cold|ice|frozen|chilling/.test(n)) {
+        look.blade = "#cfe7f2"; look.glow = "#9fe8f5"; look.glowA = 0.22;
+      } else if (/lightning|gransax|bolt|dragon king/.test(n)) {
+        look.blade = "#cdbf8a"; look.glow = "#ffe066"; look.glowA = 0.24;
+      } else if (/poison|venom|serpent|toxic/.test(n)) {
+        look.glow = "#9edb7a"; look.glowA = 0.18;
+      }
+
+      if (entry) mergeLook(look, entry);
+      return look;
+    }
+
+    function shieldLook(name, kind, cat) {
+      var n = String(name || "").toLowerCase();
+      var look = {
+        shape: "heater", radius: 0.24, plate: "#4a5464", rim: "#8a8f9a",
+        inner: null, metal: 0.6, motif: "none", motifColor: null,
+        spikes: false, boss: "dome"
+      };
+      if (/greatshield|towershield/.test(n) || /greatshield/i.test(cat || "")) {
+        look.shape = "great"; look.radius = 0.31;
+      } else if (/buckler|small/.test(n) || /small shield/i.test(cat || "")) {
+        look.shape = "round"; look.radius = 0.19;
+      } else if (/roundshield|round shield|turtle|jelly|fingerprint/.test(n)) {
+        look.shape = "round"; look.radius = 0.24;
+      } else if (/kite/.test(n)) {
+        look.shape = "kite"; look.radius = 0.25;
+      }
+      if (/wooden|leather|scripture|palisade|briar/.test(n)) look.metal = 0.15;
+      for (var i = 0; i < SHIELD_TABLE.length; i++) {
+        if (n.indexOf(SHIELD_TABLE[i][0]) !== -1) mergeLook(look, SHIELD_TABLE[i][1]);
+      }
+      return look;
+    }
+
+    /* A flat plate cut from a 2D outline: shield faces, axe heads, slabs. */
+    function plate(mesh, outline, thick, m, xf) {
+      var front = [], back = [], i;
+      for (i = 0; i < outline.length; i++) {
+        var p = outline[i];
+        front.push(xf ? xf(V(p.x, p.y, -thick / 2)) : V(p.x, p.y, -thick / 2));
+        back.push(xf ? xf(V(p.x, p.y, thick / 2)) : V(p.x, p.y, thick / 2));
+      }
+      mesh.parts++;
+      mesh.add(front, m);
+      mesh.add(back.slice().reverse(), m);
+      for (i = 0; i < outline.length; i++) {
+        var k = (i + 1) % outline.length;
+        mesh.add([front[i], back[i], back[k], front[k]], m);
+      }
+    }
+
+    function shieldOutline(shape, r) {
+      var right, i;
+      if (shape === "kite") {
+        right = [[0, 1.02], [0.44, 0.84], [0.74, 0.5], [0.86, 0.06],
+          [0.68, -0.44], [0.36, -0.8], [0, -0.98]];
+      } else if (shape === "heater") {
+        right = [[0, 0.86], [0.5, 0.82], [0.78, 0.5], [0.84, 0.02],
+          [0.66, -0.48], [0.36, -0.8], [0, -0.94]];
+      } else {
+        right = [[0, 1.06], [0.5, 1.0], [0.8, 0.66], [0.9, 0.1],
+          [0.78, -0.5], [0.44, -0.9], [0, -1.02]];
+      }
+      var left = [];
+      for (i = right.length - 2; i > 0; i--) left.push([-right[i][0], right[i][1]]);
+      var all = right.concat(left), out = [];
+      for (i = 0; i < all.length; i++) out.push({ x: all[i][0] * r, y: all[i][1] * r });
+      return out;
+    }
+
+    function weaponGroup(kind, edge, isOff, look) {
+      look = look || weaponLook("", kind, null);
       var mirror = isOff ? 1 : -1;
       var hand = isOff ? wrist.l : wrist.r;
       var groupX = hand.x, groupY = hand.y - 0.01, groupZ = hand.z - 0.02;
       var tiltZ = isOff ? -0.26 : 0.30;
       var tiltX = isOff ? -0.12 : -0.20;
+      // long arms lean further out, so a spear or a colossal sword still fits
+      // in frame instead of running off the top of the picture
+      if (look.form === "colossal") {
+        tiltZ = isOff ? -0.42 : 0.44;
+        tiltX = isOff ? -0.14 : -0.24;
+      } else if (look.form === "spear" || look.form === "greatspear" ||
+        look.form === "halberd" || look.form === "reaper" ||
+        look.form === "staff") {
+        tiltZ = isOff ? -0.36 : 0.38;
+      }
       // Parts are given in the weapon's own space, so a point up the haft has
       // to travel along the tilted axis rather than straight up.
       function g(extra) {
@@ -5379,141 +6029,477 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
         var y2 = y1 * cx - oz * sx;
         var z2 = y1 * sx + oz * cx;
         return xfFor({
-          x: groupX + x1,
-          y: groupY + y2,
-          z: groupZ + z2,
-          rz: rz,
-          rx: rx,
-          ry: extra.ry || 0
+          x: groupX + x1, y: groupY + y2, z: groupZ + z2,
+          rz: rz, rx: rx, ry: extra.ry || 0
         });
       }
-      var E = edge || EDGE.Standard;
+
+      var mBlade = M(look.blade, look.metal);
+      var mBladeDark = M(mixHex(look.blade, "#12161c", 0.44), Math.max(0.45, look.metal - 0.15));
+      var mHilt = M(look.hilt, 0.28);
+      var mHiltDark = M(mixHex(look.hilt, "#0b0906", 0.42), 0.16);
+      var mGoldW = M(look.gold, 0.95);
+      var mGoldDarkW = M(mixHex(look.gold, "#2a1d0c", 0.45), 0.86);
+      var mWoodW = M(look.wood, 0.1);
+      var E = look.edge || edge || EDGE.Standard;
       var mEdge = M(E, 0.45, true);
+      var form = look.form || kind || "sword";
+      var L = look.len == null ? 1 : look.len;
+      var W = look.wide == null ? 1 : look.wide;
+      var CV = look.curve || 0;
       var tipY = 0;
-      if (kind === "greatsword") {
-        tube(mesh, [V(0, -0.20, 0), V(0, 0.10, 0)], [0.024, 0.024], 6, mLeather, { xf: g() });
-        sphere(mesh, 0.042, mGold, { segs: 8, rings: 4, xf: g({ y: -0.22 }) });
-        box(mesh, 0.30, 0.045, 0.06, mGold, g({ y: 0.11 }));
-        blade(mesh, 1.16, 0.072, 0.024, mSteel, mEdge, { xf: g({ y: 0.13 }), taper: 0.62, tip: 0.16 });
-        tipY = 1.29;
-      } else if (kind === "katana") {
-        tube(mesh, [V(0, -0.17, 0), V(0, 0.09, 0)], [0.022, 0.022], 6, M("#2f2a35", 0.1), { xf: g() });
-        box(mesh, 0.075, 0.012, 0.075, mGold, g({ y: 0.095 }));
-        blade(mesh, 1.02, 0.038, 0.013, mSteel, mEdge, {
-          xf: g({ y: 0.10 }), taper: 0.72, tip: 0.1, curve: 0.07
+
+      function aura(y, r) {
+        if (!look.glow) return;
+        var p = g({ y: y })(V(0, 0, 0));
+        mesh.glow(p.x, p.y, p.z, (r || look.glowR || 0.24) * 0.7, look.glow,
+          (look.glowA == null ? 0.22 : look.glowA) * 0.7);
+      }
+      function guard(type, wide) {
+        var w = wide == null ? 1 : wide;
+        if (type === "disc") {
+          box(mesh, 0.086 * w, 0.016, 0.086 * w, mGoldW, g({ y: 0.096 }));
+          box(mesh, 0.03 * w, 0.024, 0.03 * w, mGoldDarkW, g({ y: 0.116 }));
+        } else if (type === "cup") {
+          sphere(mesh, 0.072 * w, mGoldW, { segs: 10, rings: 4, sy: 0.3, xf: g({ y: 0.1 }) });
+          torus(mesh, 0.072 * w, 0.008, mGoldDarkW, { segs: 12, sides: 3, xf: g({ y: 0.1 }) });
+        } else if (type === "swept") {
+          box(mesh, 0.2 * w, 0.022, 0.03, mGoldW, g({ y: 0.1 }));
+          box(mesh, 0.05, 0.03, 0.03, mGoldDarkW, g({ x: 0.1 * w, y: 0.13 }));
+          box(mesh, 0.05, 0.03, 0.03, mGoldDarkW, g({ x: -0.1 * w, y: 0.13 }));
+        } else if (type === "none") {
+          box(mesh, 0.05 * w, 0.02, 0.05 * w, mGoldDarkW, g({ y: 0.1 }));
+        } else {
+          box(mesh, 0.23 * w, 0.034, 0.052, mGoldW, g({ y: 0.098 }));
+          box(mesh, 0.075 * w, 0.026, 0.062, mGoldDarkW, g({ y: 0.098 }));
+          box(mesh, 0.032, 0.05, 0.036, mGoldW, g({ x: 0.112 * w, y: 0.108 }));
+          box(mesh, 0.032, 0.05, 0.036, mGoldW, g({ x: -0.112 * w, y: 0.108 }));
+        }
+      }
+      function gripWrap(len, count) {
+        tube(mesh, [V(0, -len, 0), V(0, 0.1, 0)], [0.024, 0.023], 8, mHilt, { xf: g() });
+        for (var i = 0; i < count; i++) {
+          box(mesh, 0.048, 0.011, 0.048, mHiltDark,
+            g({ y: -len + 0.03 + (i / count) * (len + 0.04), ry: 0.4 }));
+        }
+        sphere(mesh, 0.036, mGoldW, { segs: 8, rings: 4, xf: g({ y: -len - 0.02 }) });
+        box(mesh, 0.022, 0.03, 0.022, mGoldDarkW, g({ y: -len - 0.045 }));
+      }
+
+      if (form === "greatsword" || form === "colossal") {
+        var big = form === "colossal";
+        gripWrap(big ? 0.24 : 0.19, 5);
+        guard("cross", big ? 1.35 : 1.05);
+        var bl = (big ? 1.42 : 1.12) * L;
+        blade(mesh, bl, (big ? 0.1 : 0.072) * W, big ? 0.032 : 0.024, mBlade, mEdge, {
+          xf: g({ y: 0.13 }), taper: big ? 0.72 : 0.66, tip: big ? 0.2 : 0.17
         });
-        tipY = 1.12;
-      } else if (kind === "short") {
-        tube(mesh, [V(0, -0.10, 0), V(0, 0.05, 0)], [0.02, 0.02], 6, mLeather, { xf: g() });
-        box(mesh, 0.10, 0.018, 0.03, mGold, g({ y: 0.055 }));
-        blade(mesh, 0.34, 0.032, 0.011, mSteel, mEdge, { xf: g({ y: 0.065 }), taper: 0.5, tip: 0.08 });
-        tipY = 0.40;
-      } else if (kind === "axe") {
-        tube(mesh, [V(0, -0.16, 0), V(0, 0.78, 0)], [0.026, 0.024], 6, mWood, { xf: g() });
-        box(mesh, 0.05, 0.20, 0.06, mSteelDark, g({ y: 0.66, x: mirror * 0.02 }));
-        box(mesh, 0.20, 0.24, 0.035, mSteel, g({ y: 0.68, x: mirror * 0.10, ry: 0.05 }));
-        box(mesh, 0.20, 0.03, 0.045, mGold, g({ y: 0.80, x: mirror * 0.10 }));
-        tipY = 0.9;
-      } else if (kind === "hammer") {
-        tube(mesh, [V(0, -0.16, 0), V(0, 0.54, 0)], [0.028, 0.026], 6, mWood, { xf: g() });
-        box(mesh, 0.26, 0.20, 0.20, mSteel, g({ y: 0.60 }));
-        box(mesh, 0.28, 0.03, 0.22, mSteelDark, g({ y: 0.52 }));
-        box(mesh, 0.28, 0.03, 0.22, mGold, g({ y: 0.69 }));
-        tipY = 0.85;
-      } else if (kind === "club") {
-        tube(mesh, [V(0, -0.14, 0), V(0, 0.42, 0), V(0, 0.72, 0)],
-          [0.028, 0.055, 0.075], 7, mWood, { xf: g() });
-        for (var kn = 0; kn < 3; kn++) {
-          sphere(mesh, 0.045, mWood, {
-            segs: 7, rings: 3,
-            xf: g({ y: 0.45 + kn * 0.11, x: (kn % 2 ? 0.05 : -0.05), z: (kn % 2 ? -0.02 : 0.04) })
+        if (!big) {
+          box(mesh, 0.014, bl * 0.48, 0.004, mBladeDark, g({ y: 0.13 + bl * 0.24, z: -0.02 }));
+          box(mesh, 0.014, bl * 0.48, 0.004, mBladeDark, g({ y: 0.13 + bl * 0.24, z: 0.02 }));
+        } else {
+          box(mesh, 0.022, bl * 0.5, 0.006, mBladeDark, g({ y: 0.13 + bl * 0.25, z: -0.03 }));
+        }
+        tipY = bl + 0.2;
+        aura(tipY - 0.28, big ? 0.32 : 0.26);
+      } else if (form === "katana") {
+        gripWrap(0.19, 5);
+        // the tsuba sits clear of the gauntlet, so the katana reads as one
+        box(mesh, 0.128, 0.016, 0.128, mGoldW, g({ y: 0.195 }));
+        box(mesh, 0.04, 0.022, 0.04, mGoldDarkW, g({ y: 0.183 }));
+        var kbl = 1.0 * L, kw = 0.034 * W;
+        blade(mesh, kbl, kw, 0.012, mBlade, mEdge, {
+          xf: g({ y: 0.205 }), taper: 0.8, tip: 0.1, curve: 0.16 + CV
+        });
+        tipY = kbl + 0.22;
+        aura(tipY - 0.26, 0.24);
+      } else if (form === "curved" || form === "curvedgs") {
+        var heavy = form === "curvedgs";
+        gripWrap(heavy ? 0.2 : 0.16, 5);
+        guard(heavy ? "cross" : "swept", heavy ? 1 : 0.8);
+        var cbl = (heavy ? 1.16 : 0.96) * L, cw = (heavy ? 0.072 : 0.046) * W;
+        blade(mesh, cbl, cw, heavy ? 0.022 : 0.016, mBlade, mEdge, {
+          xf: g({ y: 0.1 }), taper: 0.62, tip: 0.14, curve: 0.1 + CV
+        });
+        tipY = cbl + 0.16;
+        aura(tipY - 0.24, heavy ? 0.26 : 0.22);
+      } else if (form === "thrust") {
+        gripWrap(0.15, 4);
+        guard("cup", 1);
+        var tbl = 1.0 * L;
+        blade(mesh, tbl, 0.026 * W, 0.011, mBlade, mEdge, {
+          xf: g({ y: 0.1 }), taper: 0.72, tip: 0.09
+        });
+        tipY = tbl + 0.14;
+      } else if (form === "dagger") {
+        gripWrap(0.1, 3);
+        guard("cross", 0.55);
+        var dbl = 0.34 * L;
+        blade(mesh, dbl, 0.031 * W, 0.011, mBlade, mEdge, {
+          xf: g({ y: 0.075 }), taper: 0.6, tip: 0.08
+        });
+        tipY = dbl + 0.1;
+        aura(tipY - 0.12, 0.18);
+      } else if (form === "twin") {
+        tube(mesh, [V(0, -0.26, 0), V(0, 0.26, 0)], [0.026, 0.026], 8, mHilt, { xf: g() });
+        for (var tw = 0; tw < 5; tw++) {
+          box(mesh, 0.05, 0.011, 0.05, mHiltDark, g({ y: -0.12 + tw * 0.055, ry: 0.4 }));
+        }
+        box(mesh, 0.05, 0.05, 0.05, mGoldW, g({ y: 0.27 }));
+        box(mesh, 0.05, 0.05, 0.05, mGoldW, g({ y: -0.27 }));
+        blade(mesh, 0.72 * L, 0.036 * W, 0.014, mBlade, mEdge, {
+          xf: g({ y: 0.29 }), taper: 0.7, tip: 0.09, curve: 0.03
+        });
+        var down = g();
+        blade(mesh, 0.72 * L, 0.036 * W, 0.014, mBlade, mEdge, {
+          xf: function (v) { return down(V(v.x, -v.y, -v.z)); },
+          taper: 0.7, tip: 0.09, curve: -0.03
+        });
+        tipY = 1.02;
+        aura(0.98, 0.24);
+      } else if (form === "axe" || form === "greataxe") {
+        var bigA = form === "greataxe";
+        var haftA = (bigA ? 0.92 : 0.76) * L;
+        tube(mesh, [V(0, -0.16, 0), V(0, haftA, 0)], [0.026, 0.023], 7, mWoodW, { xf: g() });
+        for (var aw = 0; aw < 4; aw++) {
+          box(mesh, 0.056, 0.014, 0.056, mHiltDark, g({ y: 0.02 + aw * 0.06 }));
+        }
+        var hh = bigA ? 0.46 : 0.34;
+        var head = [
+          { x: 0, y: hh * 0.5 },
+          { x: hh * 0.52, y: hh * 0.42 },
+          { x: hh * 0.66, y: hh * 0.06 },
+          { x: hh * 0.5, y: -hh * 0.34 },
+          { x: 0, y: -hh * 0.46 }
+        ];
+        plate(mesh, head, 0.05, mBlade, g({ x: mirror * 0.02, y: haftA - hh * 0.45 }));
+        plate(mesh, head.map(function (p) {
+          return { x: p.x * 1.06, y: p.y * 1.06 };
+        }), 0.03, mBladeDark, g({ x: mirror * 0.02, y: haftA - hh * 0.45, z: 0.035 }));
+        box(mesh, 0.07, hh * 0.9, 0.07, mGoldDarkW, g({ x: mirror * 0.02, y: haftA - hh * 0.45 }));
+        tipY = haftA + 0.02;
+        aura(tipY - 0.06, 0.26);
+      } else if (form === "hammer" || form === "greathammer" || form === "club") {
+        var bigH = form === "greathammer";
+        var haftH = (bigH ? 0.62 : 0.52) * L;
+        if (form === "club") {
+          tube(mesh, [V(0, -0.14, 0), V(0, haftH * 0.6, 0), V(0, haftH * 1.25, 0)],
+            [0.028, 0.05, 0.072], 7, mWoodW, { xf: g() });
+          for (var kn = 0; kn < 3; kn++) {
+            sphere(mesh, 0.042, mWoodW, {
+              segs: 7, rings: 3,
+              xf: g({ y: haftH * 0.7 + kn * 0.1, x: (kn % 2 ? 0.05 : -0.05), z: (kn % 2 ? -0.02 : 0.04) })
+            });
+          }
+          tipY = haftH * 1.25 + 0.1;
+        } else {
+          tube(mesh, [V(0, -0.16, 0), V(0, haftH, 0)], [0.028, 0.025], 7, mWoodW, { xf: g() });
+          var hw = bigH ? 0.2 : 0.14;
+          box(mesh, hw * 1.9, hw * 1.5, hw * 1.5, mBlade, g({ y: haftH + hw * 0.3 }));
+          box(mesh, hw * 2.02, hw * 0.2, hw * 1.62, mBladeDark, g({ y: haftH - hw * 0.4 }));
+          box(mesh, hw * 2.02, hw * 0.2, hw * 1.62, mBladeDark, g({ y: haftH + hw * 1.0 }));
+          box(mesh, hw * 0.4, hw * 1.6, hw * 0.4, mBladeDark, g({ y: haftH + hw * 0.3 }));
+          tipY = haftH + hw * 1.2;
+        }
+        aura(tipY - 0.1, 0.26);
+      } else if (form === "flail") {
+        tube(mesh, [V(0, -0.16, 0), V(0, 0.46, 0)], [0.026, 0.024], 7, mWoodW, { xf: g() });
+        box(mesh, 0.05, 0.05, 0.05, mGoldDarkW, g({ y: 0.5 }));
+        for (var fl = 0; fl < 3; fl++) {
+          torus(mesh, 0.026, 0.007, mBladeDark, { segs: 8, sides: 3, xf: g({ y: 0.55 + fl * 0.05, x: 0.01 * fl }) });
+        }
+        sphere(mesh, 0.075, mBlade, { segs: 8, rings: 4, xf: g({ y: 0.74 }) });
+        for (var sp = 0; sp < 6; sp++) {
+          var ang = (sp / 6) * Math.PI * 2;
+          box(mesh, 0.03, 0.03, 0.03, mBladeDark,
+            g({ x: Math.cos(ang) * 0.07, y: 0.74 + Math.sin(ang) * 0.07 }));
+        }
+        tipY = 0.84;
+        aura(tipY - 0.06, 0.24);
+      } else if (form === "spear" || form === "greatspear" || form === "halberd") {
+        var long = (form === "greatspear" ? 1.36 : form === "halberd" ? 1.38 : 1.3) * L;
+        tube(mesh, [V(0, -0.16, 0), V(0, long, 0)], [0.026, 0.019], 7, mWoodW, { xf: g() });
+        for (var sw = 0; sw < 3; sw++) {
+          box(mesh, 0.054, 0.014, 0.054, mGoldDarkW, g({ y: 0.05 + sw * 0.08 }));
+        }
+        if (form === "halberd") {
+          blade(mesh, 0.34, 0.03, 0.012, mBlade, mEdge, {
+            xf: g({ y: long - 0.02 }), taper: 0.35, tip: 0.14
+          });
+          plate(mesh, [
+            { x: 0, y: 0.14 }, { x: 0.16, y: 0.1 }, { x: 0.2, y: -0.02 },
+            { x: 0.12, y: -0.11 }, { x: 0, y: -0.13 }
+          ], 0.03, mBlade, g({ x: mirror * 0.03, y: long - 0.2 }));
+          box(mesh, 0.19, 0.02, 0.03, mGoldW, g({ y: long - 0.3 }));
+        } else {
+          var sl = form === "greatspear" ? 0.42 : 0.3;
+          blade(mesh, sl, (form === "greatspear" ? 0.05 : 0.036) * W, 0.013, mBlade, mEdge, {
+            xf: g({ y: long - 0.03 }), taper: 0.3, tip: 0.16
+          });
+          box(mesh, 0.055, 0.06, 0.055, mGoldW, g({ y: long - 0.05 }));
+          box(mesh, 0.11, 0.04, 0.03, mGoldDarkW, g({ y: long - 0.1 }));
+        }
+        tipY = long + 0.22;
+        aura(tipY - 0.24, 0.26);
+      } else if (form === "reaper") {
+        var rlong = 1.34 * L;
+        tube(mesh, [V(0, -0.16, 0), V(0, rlong, 0)], [0.026, 0.02], 7, mWoodW, { xf: g() });
+        box(mesh, 0.06, 0.16, 0.03, mGoldDarkW, g({ y: rlong - 0.06 }));
+        // the crescent hangs off the top of the haft, curving back down
+        var topG = g({ y: rlong - 0.02, x: mirror * 0.01 });
+        var sweep = -1.15 * mirror;
+        var cs = Math.cos(sweep), sn = Math.sin(sweep);
+        blade(mesh, 0.52, 0.046, 0.011, mBlade, mEdge, {
+          xf: function (v) { return topG(V(v.x * cs - v.y * sn, v.x * sn + v.y * cs, v.z)); },
+          taper: 0.5, tip: 0.16, curve: 0.18 * mirror
+        });
+        torus(mesh, 0.05, 0.009, mGoldW, {
+          segs: 12, sides: 3, axis: "z", xf: g({ y: rlong - 0.1 })
+        });
+        tipY = rlong + 0.1;
+        aura(tipY, 0.26);
+      } else if (form === "whip") {
+        tube(mesh, [V(0, -0.16, 0), V(0, 0.08, 0)], [0.026, 0.023], 7, mHilt, { xf: g() });
+        box(mesh, 0.05, 0.05, 0.05, mGoldDarkW, g({ y: 0.1 }));
+        // the lash falls from the hand in a slack coil rather than standing up
+        var lash = [], lr = [], li;
+        for (li = 0; li <= 9; li++) {
+          var lt = li / 9;
+          lash.push(V(
+            Math.sin(lt * 4.2) * 0.13 * mirror,
+            0.12 - lt * 0.86,
+            Math.cos(lt * 3.1) * 0.08 - 0.02
+          ));
+          lr.push(0.018 - lt * 0.012);
+        }
+        tube(mesh, lash, lr, 5, mBlade, { xf: g() });
+        for (li = 1; li < 9; li += 2) {
+          box(mesh, 0.026, 0.02, 0.026, mGoldDarkW,
+            g({ x: lash[li].x, y: lash[li].y, z: lash[li].z }));
+        }
+        tipY = 0.3;
+        aura(tipY - 0.12, 0.24);
+      } else if (form === "claw") {
+        box(mesh, 0.09, 0.07, 0.06, mHiltDark, g({ y: 0.05 }));
+        for (var ci = 0; ci < 3; ci++) {
+          var cOff = (ci - 1) * 0.05;
+          blade(mesh, 0.34, 0.022, 0.008, mBlade, mEdge, {
+            xf: function (v) {
+              return g({ x: cOff, y: 0.11 }) (V(v.x, v.y, v.z));
+            },
+            taper: 0.4, tip: 0.07, curve: cOff * 0.9
           });
         }
-        tipY = 0.8;
-      } else if (kind === "polearm" || kind === "halberd") {
-        var long = kind === "halberd" ? 1.40 : 1.32;
-        tube(mesh, [V(0, -0.16, 0), V(0, long, 0)], [0.026, 0.02], 6, mWood, { xf: g() });
-        blade(mesh, kind === "halberd" ? 0.34 : 0.26, 0.032, 0.012, mSteel, mEdge, {
-          xf: g({ y: long - 0.02 }), taper: 0.35, tip: 0.14
-        });
-        if (kind === "halberd") {
-          box(mesh, 0.18, 0.20, 0.025, mSteel, g({ y: long - 0.18, x: mirror * 0.10 }));
-          box(mesh, 0.19, 0.02, 0.03, mGold, g({ y: long - 0.09, x: mirror * 0.10 }));
+        tipY = 0.48;
+        aura(tipY - 0.1, 0.2);
+      } else if (form === "fist") {
+        box(mesh, 0.105, 0.09, 0.09, mBlade, g({ y: 0.09 }));
+        for (var fi = 0; fi < 4; fi++) {
+          box(mesh, 0.024, 0.03, 0.03, mGoldDarkW, g({ x: (fi - 1.5) * 0.026, y: 0.145 }));
+        }
+        if (look.gold && look.metal > 0.9) {
+          for (var pi = 0; pi < 3; pi++) {
+            blade(mesh, 0.2, 0.014, 0.006, mBlade, mEdge, {
+              xf: g({ x: (pi - 1) * 0.03, y: 0.16, rz: tiltZ + (pi - 1) * 0.12 }),
+              taper: 0.4, tip: 0.04
+            });
+          }
+        }
+        tipY = 0.36;
+        aura(tipY - 0.06, 0.18);
+      } else if (form === "bow" || form === "greatbow" || form === "crossbow") {
+        var bigB = form === "greatbow";
+        if (form === "crossbow") {
+          box(mesh, 0.05, 0.5, 0.06, mWoodW, g({ y: 0.12 }));
+          tube(mesh, [V(0, 0.3, -0.16), V(0, 0.34, 0), V(0, 0.3, 0.16)],
+            [0.012, 0.014, 0.012], 5, mBlade, { xf: g() });
+          box(mesh, 0.05, 0.05, 0.05, mGoldDarkW, g({ y: 0.2 }));
+          tipY = 0.5;
         } else {
-          box(mesh, 0.05, 0.14, 0.03, mTrim, g({ y: long - 0.22 }));
+          var arch = [];
+          for (var bi = 0; bi <= 6; bi++) {
+            var bt = bi / 6;
+            arch.push(V(Math.sin(bt * Math.PI) * (bigB ? 0.14 : 0.1), bt * (bigB ? 1.3 : 1.16), 0));
+          }
+          tube(mesh, arch, arch.map(function () { return bigB ? 0.024 : 0.018; }), 5, mWoodW, { xf: g() });
+          box(mesh, 0.006, bigB ? 1.3 : 1.16, 0.006, M("#d8d2b8", 0.1), g({ y: bigB ? 0.65 : 0.58, x: 0.005 }));
+          box(mesh, 0.06, 0.06, 0.06, mGoldDarkW, g({ y: 0.02 }));
+          tipY = bigB ? 1.32 : 1.18;
         }
-        tipY = long;
-      } else if (kind === "staff") {
-        tube(mesh, [V(0, -0.16, 0), V(0, 1.12, 0)], [0.024, 0.019], 6, mWood, { xf: g() });
-        torus(mesh, 0.075, 0.014, mGold, { segs: 14, sides: 4, axis: "z", xf: g({ y: 1.18 }) });
-        sphere(mesh, 0.078, M("#b9a6f2", 0, true), { segs: 9, rings: 5, xf: g({ y: 1.18 }) });
-        torus(mesh, 0.05, 0.012, mGold, { segs: 12, sides: 4, xf: g({ y: 1.115 }) });
+      } else if (form === "staff") {
+        tube(mesh, [V(0, -0.16, 0), V(0, 1.12, 0)], [0.024, 0.019], 6, mWoodW, { xf: g() });
+        torus(mesh, 0.075, 0.014, mGoldW, { segs: 14, sides: 4, axis: "z", xf: g({ y: 1.18 }) });
+        sphere(mesh, 0.078, M(look.glow || "#b9a6f2", 0, true), {
+          segs: 9, rings: 5, xf: g({ y: 1.18 })
+        });
+        torus(mesh, 0.05, 0.012, mGoldDarkW, { segs: 12, sides: 4, xf: g({ y: 1.115 }) });
+        box(mesh, 0.045, 0.06, 0.045, mGoldW, g({ y: 1.08 }));
         var orb = g({ y: 1.18 })(V(0, 0, 0));
-        mesh.glow(orb.x, orb.y, orb.z, 0.14, "#b9a6f2", 0.34);
+        mesh.glow(orb.x, orb.y, orb.z, 0.14, look.glow || "#b9a6f2", look.glowA == null ? 0.34 : look.glowA);
         tipY = 1.28;
-      } else if (kind === "seal") {
-        box(mesh, 0.09, 0.13, 0.03, mGold, g({ y: 0.10 }));
-        torus(mesh, 0.05, 0.014, mGold, { segs: 12, sides: 4, axis: "z", xf: g({ y: 0.20 }) });
-        tipY = 0.26;
-      } else if (kind === "bow") {
-        var arch = [];
-        for (var bi = 0; bi <= 6; bi++) {
-          var bt = bi / 6;
-          arch.push(V(Math.sin(bt * Math.PI) * 0.10, bt * 1.18, 0));
+      } else if (form === "seal") {
+        box(mesh, 0.02, 0.16, 0.02, mHilt, g({ y: 0.04 }));
+        disc(mesh, 0.075, mGoldW, { segs: 12, thick: 0.02, bulge: 0.012, xf: g({ y: 0.18 }) });
+        torus(mesh, 0.075, 0.012, mGoldDarkW, { segs: 12, sides: 3, axis: "z", xf: g({ y: 0.18 }) });
+        if (look.glow) {
+          var sj = g({ y: 0.18 })(V(0, 0, -0.02));
+          mesh.glow(sj.x, sj.y, sj.z, 0.1, look.glow, look.glowA * 0.7);
         }
-        tube(mesh, arch, arch.map(function () { return 0.018; }), 5, mWood, { xf: g() });
-        box(mesh, 0.006, 1.18, 0.006, M("#d8d2b8", 0.1), g({ y: 0.59, x: 0.005 }));
-        tipY = 1.2;
-      } else if (kind === "torch") {
-        tube(mesh, [V(0, -0.14, 0), V(0, 0.52, 0)], [0.024, 0.026], 6, mWood, { xf: g() });
-        sphere(mesh, 0.075, M("#e0703a", 0, true), {
-          segs: 8, rings: 4, sy: 1.5, xf: g({ y: 0.60 })
+        tipY = 0.26;
+      } else if (form === "torch") {
+        tube(mesh, [V(0, -0.14, 0), V(0, 0.52, 0)], [0.024, 0.026], 6, mWoodW, { xf: g() });
+        sphere(mesh, 0.075, M(look.glow || "#e0703a", 0, true), {
+          segs: 8, rings: 4, sy: 1.5, xf: g({ y: 0.6 })
         });
         var fl = g({ y: 0.62 })(V(0, 0, 0));
-        mesh.glow(fl.x, fl.y, fl.z, 0.30, "#ffb054", 0.5);
+        mesh.glow(fl.x, fl.y, fl.z, 0.3, look.glow || "#ffb054", look.glowA == null ? 0.5 : look.glowA);
         tipY = 0.68;
-      } else if (kind === "shield") {
-        shieldGroup(palette(b.main && b.main.name), isOff, 0.24);
-        tipY = 0.3;
+      } else if (form === "bottle") {
+        tube(mesh, [V(0, 0.0, 0), V(0, 0.22, 0), V(0, 0.3, 0)], [0.05, 0.045, 0.02], 8,
+          M(look.blade, 0.2), { xf: g() });
+        box(mesh, 0.04, 0.04, 0.04, mGoldW, g({ y: 0.33 }));
+        if (look.glow) {
+          var bp = g({ y: 0.16 })(V(0, 0, 0));
+          mesh.glow(bp.x, bp.y, bp.z, 0.13, look.glow, look.glowA);
+        }
+        tipY = 0.4;
       } else {
-        tube(mesh, [V(0, -0.155, 0), V(0, 0.09, 0)], [0.023, 0.023], 6, mLeather, { xf: g() });
-        sphere(mesh, 0.036, mGold, { segs: 8, rings: 4, xf: g({ y: -0.175 }) });
-        box(mesh, 0.23, 0.034, 0.05, mGold, g({ y: 0.098 }));
-        blade(mesh, 0.92, 0.052, 0.017, mSteel, mEdge, { xf: g({ y: 0.12 }), taper: 0.6, tip: 0.13 });
-        tipY = 1.04;
+        // straight sword: the common case, and what unknown arms fall back to
+        gripWrap(0.16, 4);
+        guard(look.guard, 1);
+        var sbl = 0.92 * L;
+        blade(mesh, sbl, 0.052 * W, 0.018, mBlade, mEdge, {
+          xf: g({ y: 0.12 }), taper: 0.6, tip: 0.13, curve: CV
+        });
+        box(mesh, 0.012, sbl * 0.5, 0.004, mBladeDark, g({ y: 0.12 + sbl * 0.25, z: -0.016 }));
+        box(mesh, 0.012, sbl * 0.5, 0.004, mBladeDark, g({ y: 0.12 + sbl * 0.25, z: 0.016 }));
+        tipY = sbl + 0.16;
+        aura(tipY - 0.2, 0.24);
       }
       return tipY;
     }
 
-    function shieldGroup(pal, isOff, radius) {
+    function shieldGroup(look, isOff) {
+      look = look || shieldLook("", null, null);
       var hand = isOff ? wrist.l : wrist.r;
-      var xf = xfFor({
-        x: hand.x + (isOff ? 0.02 : -0.02), y: hand.y + 0.10, z: hand.z - 0.10,
-        ry: isOff ? -0.62 : 0.62, rx: -0.08, rz: isOff ? -0.1 : 0.1
-      });
-      disc(mesh, radius, M(pal.main, 0.7), { segs: 18, thick: 0.045, bulge: 0.022, xf: xf });
-      torus(mesh, radius, 0.018, M(pal.trim, 0.9), { segs: 20, sides: 4, axis: "z", xf: xf });
-      sphere(mesh, radius * 0.3, M(pal.light, 0.9), {
-        segs: 9, rings: 4, sz: 0.5, xf: xfFor({
-          x: hand.x + (isOff ? 0.02 : -0.02), y: hand.y + 0.10, z: hand.z - 0.155,
-          ry: isOff ? -0.62 : 0.62
-        })
-      });
+      var cx = hand.x + (isOff ? 0.02 : -0.02);
+      var cy = hand.y + 0.1;
+      var cz = hand.z - 0.1;
+      var ry = isOff ? -0.62 : 0.62;
+      var rz = isOff ? -0.1 : 0.1;
+      var r = look.radius || 0.24;
+      var mPlate = M(look.plate, look.metal == null ? 0.6 : look.metal);
+      var mRim = M(look.rim, 0.85);
+      var mInner = M(look.inner || mixHex(look.plate, "#0b0b0b", 0.22), 0.55);
+      var xf = xfFor({ x: cx, y: cy, z: cz, ry: ry, rx: -0.08, rz: rz });
+      var xfBack = xfFor({ x: cx, y: cy, z: cz + 0.045, ry: ry, rx: -0.08, rz: rz });
+      var xfFront = xfFor({ x: cx, y: cy, z: cz - 0.044, ry: ry, rx: -0.08, rz: rz });
+      // emblems sit proud of the recessed field, or they would be covered by it
+      var xfMotif = xfFor({ x: cx, y: cy, z: cz - 0.082, ry: ry, rx: -0.08, rz: rz });
+
+      if (look.shape === "round") {
+        disc(mesh, r, mPlate, { segs: 20, thick: 0.045, bulge: 0.024, xf: xf });
+        torus(mesh, r, 0.018, mRim, { segs: 22, sides: 4, axis: "z", xf: xf });
+        torus(mesh, r * 0.8, 0.007, mInner, { segs: 20, sides: 3, axis: "z", xf: xfFront });
+        torus(mesh, r * 0.5, 0.006, mRim, { segs: 16, sides: 3, axis: "z", xf: xfFront });
+      } else {
+        var out = shieldOutline(look.shape, r);
+        plate(mesh, out, 0.05, mPlate, xf);
+        plate(mesh, out.map(function (p) { return { x: p.x * 1.07, y: p.y * 1.07 }; }),
+          0.035, mRim, xfBack);
+        // a thin inner border in the rim colour, set just inside the face
+        plate(mesh, out.map(function (p) { return { x: p.x * 0.88, y: p.y * 0.88 }; }),
+          0.02, mRim, xfFront);
+        plate(mesh, out.map(function (p) { return { x: p.x * 0.84, y: p.y * 0.84 }; }),
+          0.03, mPlate, xfFront);
+      }
+      // boss
+      if (look.boss !== "none") {
+        sphere(mesh, r * 0.24, M(look.rim, 0.9), {
+          segs: 12, rings: 5, sz: 0.6,
+          xf: xfFor({ x: cx, y: cy, z: cz - 0.055, ry: ry, rx: -0.08, rz: rz })
+        });
+      }
+      // emblem painted on the face
+      var mo = look.motif;
+      if (mo && mo !== "none") {
+        var gm = M(look.motifColor || look.rim, 0.92);
+        var fx = function (x, y, w, h, rot) {
+          rot = rot || 0;
+          return function (v) {
+            var c2 = Math.cos(rot), s2 = Math.sin(rot);
+            return xfMotif(V(v.x * c2 - v.y * s2 + x, v.x * s2 + v.y * c2 + y, v.z));
+          };
+        };
+        if (mo === "tree") {
+          box(mesh, 0.018, 0.26, 0.01, gm, fx(0, -0.03, 0.018, 0.26));
+          box(mesh, 0.14, 0.016, 0.01, gm, fx(0.06, 0.04, 0.14, 0.016, 0.42));
+          box(mesh, 0.14, 0.016, 0.01, gm, fx(-0.06, 0.04, 0.14, 0.016, -0.42));
+          box(mesh, 0.12, 0.014, 0.01, gm, fx(0.055, -0.04, 0.12, 0.014, 0.6));
+          box(mesh, 0.12, 0.014, 0.01, gm, fx(-0.055, -0.04, 0.12, 0.014, -0.6));
+          box(mesh, 0.14, 0.014, 0.01, gm, fx(0, 0.11, 0.14, 0.014));
+          box(mesh, 0.1, 0.014, 0.01, gm, fx(0.05, -0.11, 0.1, 0.014, 0.8));
+          box(mesh, 0.1, 0.014, 0.01, gm, fx(-0.05, -0.11, 0.1, 0.014, -0.8));
+        } else if (mo === "sun") {
+          torus(mesh, 0.08, 0.011, gm, { segs: 14, sides: 3, axis: "z", xf: xfMotif });
+          for (var si = 0; si < 8; si++) {
+            var sa = (si / 8) * Math.PI * 2;
+            box(mesh, 0.07, 0.014, 0.01, gm,
+              fx(Math.cos(sa) * 0.14, Math.sin(sa) * 0.14, 0.07, 0.014, sa));
+          }
+        } else if (mo === "cross") {
+          box(mesh, 0.018, 0.22, 0.01, gm, fx(0, 0, 0.018, 0.22));
+          box(mesh, 0.14, 0.018, 0.01, gm, fx(0, 0.05, 0.14, 0.018));
+        } else if (mo === "eye") {
+          torus(mesh, 0.1, 0.014, gm, { segs: 14, sides: 3, axis: "z", xf: xfMotif });
+          sphere(mesh, 0.062, M("#1a1614", 0.2), { segs: 10, rings: 4, sz: 0.35, xf: xfMotif });
+        } else if (mo === "swirl") {
+          for (var wi2 = 0; wi2 < 3; wi2++) {
+            torus(mesh, 0.055 + wi2 * 0.042, 0.008, gm, {
+              segs: 18, sides: 3, axis: "z", arc: [0.08, 0.86], xf: xfMotif
+            });
+          }
+        } else if (mo === "horns") {
+          for (var hi = 0; hi < 2; hi++) {
+            var hs = hi ? -1 : 1;
+            box(mesh, 0.05, 0.14, 0.02, gm, fx(hs * 0.05, 0.06, 0.05, 0.14, hs * -0.4));
+            box(mesh, 0.04, 0.1, 0.02, gm, fx(hs * 0.1, 0.15, 0.04, 0.1, hs * -0.8));
+          }
+        } else if (mo === "face") {
+          sphere(mesh, 0.11, gm, { segs: 10, rings: 5, sz: 0.3, sy: 1.2, xf: xfMotif });
+          box(mesh, 0.03, 0.02, 0.012, M("#161212", 0.1), fx(-0.04, 0.02, 0.03, 0.02));
+          box(mesh, 0.03, 0.02, 0.012, M("#161212", 0.1), fx(0.04, 0.02, 0.03, 0.02));
+          box(mesh, 0.08, 0.016, 0.012, M("#161212", 0.1), fx(0, -0.05, 0.08, 0.016));
+        } else if (mo === "jelly") {
+          sphere(mesh, 0.11, gm, { segs: 10, rings: 4, lat0: 0, lat1: 0.62, sz: 0.4, xf: xfMotif });
+          for (var ji = 0; ji < 4; ji++) {
+            box(mesh, 0.014, 0.1, 0.01, gm, fx((ji - 1.5) * 0.03, -0.1, 0.014, 0.1));
+          }
+        }
+      }
+      if (look.spikes) {
+        for (var spi = 0; spi < 8; spi++) {
+          var spa = (spi / 8) * Math.PI * 2;
+          box(mesh, 0.03, 0.13, 0.03, M(look.rim, 0.85), (function (a) {
+            return function (v) {
+              var c3 = Math.cos(a), s3 = Math.sin(a);
+              return xfFront(V(v.x * c3 - v.y * s3 + Math.cos(a) * r * 0.9,
+                v.x * s3 + v.y * c3 + Math.sin(a) * r * 0.9, v.z));
+            };
+          })(spa));
+        }
+      }
     }
 
     if (b.main) {
-      if (b.main.kind === "shield") shieldGroup(palette(b.main.name), false, 0.24);
-      else weaponGroup(b.main.kind, b.main.edge, false);
+      var mainLook = weaponLook(b.main.name, b.main.kind, b.main.cat);
+      if (b.main.kind === "shield") shieldGroup(shieldLook(b.main.name, b.main.kind, b.main.cat), false);
+      else weaponGroup(b.main.kind, b.main.edge, false, mainLook);
     }
     if (b.off) {
-      if (b.off.kind === "shield") {
-        var sn = String(b.off.name || "").toLowerCase();
-        var shRadius = sn.indexOf("greatshield") !== -1 ? 0.30
-          : sn.indexOf("buckler") !== -1 || sn.indexOf("small") !== -1 ? 0.17 : 0.235;
-        shieldGroup(palette(b.off.name), true, shRadius);
-      } else {
-        weaponGroup(b.off.kind, b.off.edge, true);
-      }
+      var offLook = weaponLook(b.off.name, b.off.kind, b.off.cat);
+      if (b.off.kind === "shield") shieldGroup(shieldLook(b.off.name, b.off.kind, b.off.cat), true);
+      else weaponGroup(b.off.kind, b.off.edge, true, offLook);
     }
 
     /* Belt charms for the talismans. */
@@ -5524,93 +6510,163 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       box(mesh, 0.009, 0.026, 0.009, mGold, xfFor({ x: x, y: 1.012, z: -0.215 }));
     });
 
-    /* Neck and head. */
-    tube(mesh, [V(0, 1.40, 0), V(0, 1.525, -0.005)], [0.062, 0.058], 8, mSkin);
-    tube(mesh, [V(0, 1.415, 0), V(0, 1.487, -0.002)], [0.106, 0.09], 10, mChestDark,
-      { deep: 0.86 });
+    /* Neck, gorget and head. */
+    tube(mesh, [V(0, 1.40, 0), V(0, 1.525, -0.005)], [0.062, 0.058], 10, mSkin);
+    if (robe) {
+      tube(mesh, [V(0, 1.40, 0), V(0, 1.50, -0.002)], [0.115, 0.096], 14, mClothDark, { deep: 0.86 });
+      tube(mesh, [V(0, 1.402, 0), V(0, 1.432, 0)], [0.121, 0.112], 14, mTrimDark, { deep: 0.86 });
+    } else {
+      tube(mesh, [V(0, 1.405, 0), V(0, 1.50, -0.002)], [0.112, 0.094], 14, mChestDark, { deep: 0.86 });
+      tube(mesh, [V(0, 1.40, 0), V(0, 1.442, 0)], [0.119, 0.106], 14, mChestLight, { deep: 0.86 });
+      tube(mesh, [V(0, 1.437, 0), V(0, 1.463, 0)], [0.105, 0.099], 14, mTrim, { deep: 0.86 });
+      mailBand(mesh, 12, 2, 0.098, 0.09, 1.462, 0.03, mMail, { w: 0.024, h: 0.014 });
+    }
+
     var headY = 1.605;
     var style = headStyle(b.head && b.head.n);
-    var mHelm = helmP ? M(helmP.main, 0.85) : mSkin;
-    var mHelmLight = helmP ? M(helmP.light, 0.9) : mSkin;
-    var mHelmDark = helmP ? M(helmP.dark, 0.7) : mSkin;
+    var mHelm = helmP ? M(helmP.main, helmP.style === "robe" ? 0.2 : 0.86) : mSkin;
+    var mHelmLight = helmP ? M(helmP.light, helmP.style === "robe" ? 0.22 : 0.9) : mSkin;
+    var mHelmDark = helmP ? M(helmP.dark, helmP.style === "robe" ? 0.16 : 0.72) : mSkin;
+    var mHelmCloth = helmP ? M(helmP.cloth, 0.08) : mCloth;
 
     if (style === "helm" || style === "crown") {
-      sphere(mesh, 0.116, mHelm, {
-        segs: 12, rings: 6, sy: 1.1, sz: 1.04, xf: xfFor({ y: headY })
+      sphere(mesh, 0.117, mHelm, {
+        segs: 14, rings: 7, sy: 1.1, sz: 1.04, xf: xfFor({ y: headY })
       });
-      // brow band, visor, eye slit
-      torus(mesh, 0.117, 0.014, mHelmLight, {
-        segs: 16, sides: 4, xf: xfFor({ y: headY + 0.04 })
+      // skull ridge and brow band
+      tube(mesh, [V(0, headY + 0.072, 0.022), V(0, headY + 0.098, -0.018)],
+        [0.052, 0.034], 10, mHelmLight, { deep: 0.9 });
+      torus(mesh, 0.118, 0.014, mHelmLight, {
+        segs: 18, sides: 4, xf: xfFor({ y: headY + 0.042 })
       });
-      box(mesh, 0.20, 0.105, 0.07, mHelmDark, xfFor({ y: headY - 0.02, z: -0.078 }));
-      box(mesh, 0.165, 0.028, 0.03, mDark, xfFor({ y: headY - 0.008, z: -0.112 }));
-      box(mesh, 0.024, 0.105, 0.03, mHelmLight, xfFor({ y: headY - 0.03, z: -0.11 }));
-      box(mesh, 0.16, 0.055, 0.05, mHelm, xfFor({ y: headY - 0.088, z: -0.058 }));
+      // visor plate, eye slit, nasal bar
+      box(mesh, 0.202, 0.108, 0.075, mHelmDark, xfFor({ y: headY - 0.018, z: -0.078 }));
+      box(mesh, 0.168, 0.03, 0.032, mDark, xfFor({ y: headY - 0.005, z: -0.114 }));
+      box(mesh, 0.026, 0.11, 0.032, mHelmLight, xfFor({ y: headY - 0.03, z: -0.112 }));
+      // cheek plates and chin
+      box(mesh, 0.05, 0.11, 0.055, mHelm, xfFor({ x: -0.088, y: headY - 0.05, z: -0.055, ry: 0.25 }));
+      box(mesh, 0.05, 0.11, 0.055, mHelm, xfFor({ x: 0.088, y: headY - 0.05, z: -0.055, ry: -0.25 }));
+      box(mesh, 0.16, 0.055, 0.05, mHelm, xfFor({ y: headY - 0.09, z: -0.058 }));
+      // neck guard
+      box(mesh, 0.20, 0.06, 0.12, mHelmDark, xfFor({ y: headY - 0.10, z: 0.045, rx: 0.2 }));
+      for (var hv = 0; hv < 4; hv++) {
+        box(mesh, 0.012, 0.012, 0.012, mGold,
+          xfFor({ x: -0.09 + hv * 0.06, y: headY + 0.04, z: -0.098 }));
+      }
+      for (var bh = 0; bh < 3; bh++) {
+        box(mesh, 0.018, 0.008, 0.012, mDark,
+          xfFor({ y: headY - 0.075, z: -0.086 + bh * 0.022 }));
+      }
       if (style === "crown") {
-        torus(mesh, 0.109, 0.015, mGold, {
-          segs: 16, sides: 4, xf: xfFor({ y: headY + 0.09 })
+        torus(mesh, 0.11, 0.016, mGold, {
+          segs: 18, sides: 4, xf: xfFor({ y: headY + 0.095 })
         });
-        for (var ci = 0; ci < 3; ci++) {
-          box(mesh, 0.02, 0.06, 0.02, mGold, xfFor({
-            x: (ci - 1) * 0.055, y: headY + 0.13, z: -0.03
+        for (var ci = 0; ci < 5; ci++) {
+          box(mesh, 0.018, 0.055 + (ci % 2) * 0.03, 0.018, mGold, xfFor({
+            x: (ci - 2) * 0.045, y: headY + 0.14, z: -0.03 + Math.abs(ci - 2) * 0.012
           }));
         }
       } else {
-        // crest fin
-        box(mesh, 0.024, 0.055, 0.19, mGold, xfFor({ y: headY + 0.072, z: 0.055, rx: -0.34 }));
+        box(mesh, 0.026, 0.06, 0.20, mGold, xfFor({ y: headY + 0.078, z: 0.05, rx: -0.4 }));
+        box(mesh, 0.02, 0.11, 0.05, mHelmDark, xfFor({ y: headY + 0.06, z: 0.11, rx: -0.5 }));
+        box(mesh, 0.05, 0.05, 0.05, mGold, xfFor({ y: headY + 0.115, z: 0.02 }));
       }
     } else if (style === "hood") {
       // open shell, front omitted so the face shows through
-      sphere(mesh, 0.165, mHelm, {
-        segs: 10, rings: 7, sy: 1.12, sz: 1.06, lat0: 0.02, lat1: 0.86,
+      sphere(mesh, 0.168, mHelmCloth, {
+        segs: 12, rings: 8, sy: 1.12, sz: 1.06, lat0: 0.02, lat1: 0.86,
         arc: [-0.06, 0.56], xf: xfFor({ y: headY + 0.005, z: 0.012 })
       });
+      sphere(mesh, 0.124, mDark, {
+        segs: 10, rings: 5, lat0: 0.08, lat1: 0.74, arc: [0.02, 0.48],
+        xf: xfFor({ y: headY, z: 0.03 })
+      });
       sphere(mesh, 0.108, mSkin, {
-        segs: 11, rings: 6, sy: 1.08, xf: xfFor({ y: headY })
+        segs: 12, rings: 6, sy: 1.08, sz: 0.98, xf: xfFor({ y: headY, z: -0.008 })
       });
-      box(mesh, 0.03, 0.018, 0.012, mDark, xfFor({ x: -0.037, y: headY - 0.015, z: -0.101 }));
-      box(mesh, 0.03, 0.018, 0.012, mDark, xfFor({ x: 0.037, y: headY - 0.015, z: -0.101 }));
-      // peak falling down the back
-      sphere(mesh, 0.112, mHelmDark, {
-        segs: 8, rings: 5, sy: 1.15, sz: 0.95, xf: xfFor({ y: headY - 0.12, z: 0.085 })
+      box(mesh, 0.018, 0.034, 0.02, mSkin, xfFor({ y: headY - 0.028, z: -0.104 }));
+      box(mesh, 0.05, 0.012, 0.012, mSkinDark, xfFor({ y: headY - 0.064, z: -0.094 }));
+      box(mesh, 0.028, 0.014, 0.012, mDark, xfFor({ x: -0.036, y: headY - 0.012, z: -0.10 }));
+      box(mesh, 0.028, 0.014, 0.012, mDark, xfFor({ x: 0.036, y: headY - 0.012, z: -0.10 }));
+      box(mesh, 0.042, 0.01, 0.012, mSkinDark, xfFor({ y: headY + 0.026, z: -0.10 }));
+      // cloth roll round the face and the peak down the back
+      torus(mesh, 0.128, 0.016, mHelmCloth, {
+        segs: 16, sides: 4, xf: xfFor({ y: headY + 0.005, z: -0.012, rx: 0.25 })
       });
+      sphere(mesh, 0.118, mHelmDark, {
+        segs: 9, rings: 6, sy: 1.2, sz: 0.95, xf: xfFor({ y: headY - 0.10, z: 0.085 })
+      });
+      box(mesh, 0.018, 0.13, 0.014, mTrimDark, xfFor({ x: -0.065, y: headY + 0.04, z: -0.09, rz: 0.5 }));
+      box(mesh, 0.018, 0.13, 0.014, mTrimDark, xfFor({ x: 0.065, y: headY + 0.04, z: -0.09, rz: -0.5 }));
     } else if (style === "hat") {
-      sphere(mesh, 0.106, mSkin, { segs: 11, rings: 6, sy: 1.06, xf: xfFor({ y: headY }) });
-      disc(mesh, 0.30, mHelm, {
-        segs: 16, thick: 0.03, bulge: 0.02, xf: xfFor({ y: headY + 0.085, rx: -Math.PI / 2, rz: 0.06 })
+      sphere(mesh, 0.106, mSkin, { segs: 12, rings: 6, sy: 1.06, sz: 0.98, xf: xfFor({ y: headY }) });
+      sphere(mesh, 0.11, mHair, {
+        segs: 10, rings: 5, sy: 0.9, lat0: 0, lat1: 0.5, xf: xfFor({ y: headY + 0.02, z: 0.008 })
       });
-      tube(mesh, [V(0, headY + 0.075, 0), V(0, headY + 0.16, 0.01),
-        V(0, headY + 0.24, 0.03), V(0, headY + 0.30, 0.09)],
-      [0.135, 0.105, 0.07, 0.03], 9, mHelm, { deep: 0.95 });
-      torus(mesh, 0.15, 0.012, mTrim, {
-        segs: 16, sides: 4, xf: xfFor({ y: headY + 0.082 })
+      box(mesh, 0.018, 0.032, 0.02, mSkin, xfFor({ y: headY - 0.028, z: -0.10 }));
+      box(mesh, 0.038, 0.009, 0.012, mSkinDark, xfFor({ y: headY - 0.06, z: -0.095 }));
+      box(mesh, 0.024, 0.011, 0.012, mDark, xfFor({ x: -0.035, y: headY - 0.012, z: -0.097 }));
+      box(mesh, 0.024, 0.011, 0.012, mDark, xfFor({ x: 0.035, y: headY - 0.012, z: -0.097 }));
+      box(mesh, 0.04, 0.008, 0.01, mSkinDark, xfFor({ x: -0.035, y: headY + 0.006, z: -0.098, rz: 0.12 }));
+      box(mesh, 0.04, 0.008, 0.01, mSkinDark, xfFor({ x: 0.035, y: headY + 0.006, z: -0.098, rz: -0.12 }));
+      disc(mesh, 0.335, mHelm, {
+        segs: 20, thick: 0.03, bulge: 0.02,
+        xf: xfFor({ y: headY + 0.062, rx: -Math.PI / 2, rz: 0.06 })
       });
-      box(mesh, 0.03, 0.018, 0.012, mDark, xfFor({ x: -0.037, y: headY - 0.015, z: -0.098 }));
-      box(mesh, 0.03, 0.018, 0.012, mDark, xfFor({ x: 0.037, y: headY - 0.015, z: -0.098 }));
+      torus(mesh, 0.142, 0.012, mHelmDark, {
+        segs: 18, sides: 4, xf: xfFor({ y: headY + 0.064 })
+      });
+
+      tube(mesh, [V(0, headY + 0.072, 0), V(0, headY + 0.18, 0.014),
+        V(0, headY + 0.29, 0.04), V(0, headY + 0.385, 0.10)],
+      [0.14, 0.112, 0.072, 0.018], 12, mHelm, { deep: 0.95 });
+      torus(mesh, 0.152, 0.012, mTrim, {
+        segs: 18, sides: 4, xf: xfFor({ y: headY + 0.08 })
+      });
+      box(mesh, 0.03, 0.05, 0.02, mTrim, xfFor({ y: headY + 0.095, z: -0.145 }));
+
     } else if (style === "mask") {
-      sphere(mesh, 0.112, mHelm, { segs: 12, rings: 6, sy: 1.06, xf: xfFor({ y: headY }) });
-      box(mesh, 0.17, 0.05, 0.04, mHelmDark, xfFor({ y: headY - 0.01, z: -0.095 }));
-      box(mesh, 0.045, 0.026, 0.02, mDark, xfFor({ x: -0.045, y: headY + 0.012, z: -0.105 }));
-      box(mesh, 0.045, 0.026, 0.02, mDark, xfFor({ x: 0.045, y: headY + 0.012, z: -0.105 }));
-      box(mesh, 0.03, 0.02, 0.014, mHelmLight, xfFor({ y: headY - 0.06, z: -0.11 }));
+      sphere(mesh, 0.112, mSkin, { segs: 12, rings: 6, sy: 1.06, sz: 0.98, xf: xfFor({ y: headY }) });
+      sphere(mesh, 0.115, mHelm, {
+        segs: 12, rings: 5, sy: 0.8, sz: 1.01, lat0: 0.12, lat1: 0.62, xf: xfFor({ y: headY + 0.01 })
+      });
+      box(mesh, 0.175, 0.055, 0.045, mHelmDark, xfFor({ y: headY - 0.01, z: -0.095 }));
+      box(mesh, 0.05, 0.028, 0.022, mDark, xfFor({ x: -0.045, y: headY + 0.012, z: -0.105 }));
+      box(mesh, 0.05, 0.028, 0.022, mDark, xfFor({ x: 0.045, y: headY + 0.012, z: -0.105 }));
+      box(mesh, 0.032, 0.02, 0.016, mHelmLight, xfFor({ y: headY - 0.062, z: -0.108 }));
+      box(mesh, 0.018, 0.10, 0.03, mTrimDark, xfFor({ x: -0.108, y: headY, z: -0.02 }));
+      box(mesh, 0.018, 0.10, 0.03, mTrimDark, xfFor({ x: 0.108, y: headY, z: -0.02 }));
+      box(mesh, 0.03, 0.02, 0.02, mGold, xfFor({ y: headY + 0.062, z: -0.07 }));
     } else if (style === "blindfold") {
-      sphere(mesh, 0.108, mSkin, { segs: 11, rings: 6, sy: 1.06, xf: xfFor({ y: headY }) });
-      box(mesh, 0.20, 0.045, 0.19, mHelmDark, xfFor({ y: headY + 0.012 }));
-      box(mesh, 0.19, 0.012, 0.02, mTrim, xfFor({ y: headY + 0.038, z: -0.10 }));
-      sphere(mesh, 0.11, M("#3b2b22", 0.05), {
-        segs: 9, rings: 4, sy: 0.8, lat0: 0, lat1: 0.42, xf: xfFor({ y: headY + 0.03 })
+      sphere(mesh, 0.108, mSkin, { segs: 12, rings: 6, sy: 1.06, sz: 0.98, xf: xfFor({ y: headY }) });
+      box(mesh, 0.20, 0.048, 0.19, mHelmDark, xfFor({ y: headY + 0.012 }));
+      box(mesh, 0.19, 0.012, 0.02, mTrim, xfFor({ y: headY + 0.04, z: -0.10 }));
+      box(mesh, 0.018, 0.032, 0.02, mSkin, xfFor({ y: headY - 0.028, z: -0.10 }));
+      box(mesh, 0.046, 0.012, 0.012, mSkinDark, xfFor({ y: headY - 0.062, z: -0.092 }));
+      sphere(mesh, 0.112, mHair, {
+        segs: 10, rings: 5, sy: 0.82, sz: 1.02, lat0: 0, lat1: 0.42, xf: xfFor({ y: headY + 0.028 })
       });
     } else {
-      sphere(mesh, 0.108, mSkin, { segs: 11, rings: 6, sy: 1.08, xf: xfFor({ y: headY }) });
-      sphere(mesh, 0.112, M("#3b2b22", 0.06), {
-        segs: 10, rings: 5, sy: 0.95, lat0: 0, lat1: 0.46, xf: xfFor({ y: headY + 0.018 })
+      // bare head: hair, brow, nose, mouth, ears, stubble
+      sphere(mesh, 0.108, mSkin, { segs: 12, rings: 7, sy: 1.08, sz: 0.98, xf: xfFor({ y: headY }) });
+      sphere(mesh, 0.112, mHair, {
+        segs: 12, rings: 6, sy: 0.98, sz: 1.03, lat0: 0, lat1: 0.46,
+        xf: xfFor({ y: headY + 0.018, z: 0.006 })
       });
-      box(mesh, 0.03, 0.018, 0.012, mDark, xfFor({ x: -0.037, y: headY - 0.012, z: -0.099 }));
-      box(mesh, 0.03, 0.018, 0.012, mDark, xfFor({ x: 0.037, y: headY - 0.012, z: -0.099 }));
+      box(mesh, 0.11, 0.03, 0.03, mHair, xfFor({ y: headY + 0.032, z: -0.096 }));
+      box(mesh, 0.018, 0.035, 0.022, mSkin, xfFor({ y: headY - 0.026, z: -0.106 }));
+      box(mesh, 0.048, 0.012, 0.014, mSkinDark, xfFor({ y: headY - 0.06, z: -0.096 }));
+      box(mesh, 0.026, 0.014, 0.012, mDark, xfFor({ x: -0.035, y: headY - 0.012, z: -0.098 }));
+      box(mesh, 0.026, 0.014, 0.012, mDark, xfFor({ x: 0.035, y: headY - 0.012, z: -0.098 }));
+      box(mesh, 0.028, 0.05, 0.02, mSkin, xfFor({ x: -0.104, y: headY - 0.01, z: 0.005, rz: 0.2 }));
+      box(mesh, 0.028, 0.05, 0.02, mSkin, xfFor({ x: 0.104, y: headY - 0.01, z: 0.005, rz: -0.2 }));
+      box(mesh, 0.06, 0.03, 0.02, mSkinDark, xfFor({ y: headY - 0.088, z: -0.06 }));
       if (b.head) {
-        torus(mesh, 0.113, 0.012, mTrim, {
-          segs: 16, sides: 4, xf: xfFor({ y: headY + 0.045 })
+        sphere(mesh, 0.114, mHelmDark, {
+          segs: 12, rings: 4, sy: 0.28, sz: 1.02, lat0: 0.34, lat1: 0.5,
+          xf: xfFor({ y: headY + 0.005, z: 0.004 })
         });
+        box(mesh, 0.012, 0.04, 0.02, mTrim, xfFor({ x: 0.075, y: headY + 0.05, z: -0.082, rz: -0.3 }));
       }
     }
 
@@ -5636,6 +6692,92 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     mesh.glow(0, 0.02, 0, 0.5, "#c9a95f", 0.10);
     mesh.glow(0, 1.30, -0.15, 0.45, "#e8c88a", 0.07);
     return mesh;
+  }
+
+  /* -------------------------------------------------------- surface textures */
+
+  /* Tiny seamless tiles generated in code: brushed steel, cast gold, woven
+     cloth, pebbled leather and rows of mail rings. They are laid over each
+     face with "overlay", so the shading and the crisp plate edges survive and
+     the page still ships as one self-contained file with no image downloads. */
+
+  var TEX_TILE = 32;
+  var TEX_TILES = {};
+
+  function texHash(x, y, seed) {
+    var h = (Math.imul(x + 101, 374761393) + Math.imul(y + 71, 668265263) +
+      Math.imul(seed + 7, 1442695041)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177) | 0;
+    return ((h ^ (h >>> 16)) >>> 24) / 255;
+  }
+
+  /* value noise that wraps at the tile edge, so the pattern repeats cleanly */
+  function texBlob(x, y, seed, step) {
+    var fx = x / step, fy = y / step;
+    var x0 = Math.floor(fx), y0 = Math.floor(fy);
+    var tx = fx - x0, ty = fy - y0;
+    tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+    var m = Math.max(1, Math.round(TEX_TILE / step));
+    var xa = x0 % m, ya = y0 % m, xb = (xa + 1) % m, yb = (ya + 1) % m;
+    var a = texHash(xa, ya, seed), b = texHash(xb, ya, seed);
+    var c = texHash(xa, yb, seed), d = texHash(xb, yb, seed);
+    var top = a + (b - a) * tx, bot = c + (d - c) * tx;
+    return top + (bot - top) * ty;
+  }
+
+  function texValue(kind, x, y, seed) {
+    var v;
+    if (kind === "steel") {
+      // brushed streaks up the plate with a fine grain over them
+      var streak = texBlob(x, y, seed, 9) * 0.55 + texBlob(x, y, seed + 3, 2) * 0.45;
+      v = 0.5 + (streak - 0.5) * 0.30 + (texHash(x, y, seed + 11) - 0.5) * 0.07;
+    } else if (kind === "gold") {
+      // cast metal: soft mottling and the odd bright speck
+      v = 0.5 + (texBlob(x, y, seed, 5) - 0.5) * 0.24 +
+        (texHash(x * 3, y * 3, seed + 5) - 0.5) * 0.10;
+      if (texHash(x, y, seed + 19) > 0.985) v += 0.10;
+    } else if (kind === "cloth") {
+      // over-and-under weave
+      var wx = Math.sin((x + 0.5) * Math.PI / 1.5);
+      var wy = Math.sin((y + 0.5) * Math.PI / 1.5);
+      v = 0.5 + wx * wy * 0.06 + (texHash(x, y, seed) - 0.5) * 0.05;
+    } else if (kind === "leather") {
+      // pebbled grain with darker creases
+      v = 0.5 + (texBlob(x, y, seed, 4) - 0.5) * 0.26 +
+        (texHash(x * 2, y * 2, seed + 2) - 0.5) * 0.07;
+    } else {
+      // mail: little rings, half a ring out of phase each row
+      var rx = x % 6, ry = (y + (rx < 3 ? 0 : 3)) % 6;
+      var dx = rx - 2.5, dy = ry - 2.5;
+      var rr = Math.sqrt(dx * dx + dy * dy);
+      v = rr > 3.0 ? 0.36 : 0.5 + (rr - 2.1) * 0.16;
+    }
+    return v;
+  }
+
+  function textureTile(kind) {
+    if (TEX_TILES[kind]) return TEX_TILES[kind];
+    if (typeof document === "undefined" || !document.createElement) return null;
+    var cv = document.createElement("canvas");
+    cv.width = TEX_TILE;
+    cv.height = TEX_TILE;
+    var c = null;
+    try { c = cv.getContext("2d"); } catch (e) { c = null; }
+    if (!c) return null;
+    var img = null;
+    try { img = c.createImageData(TEX_TILE, TEX_TILE); } catch (e) { img = null; }
+    if (!img) return null;
+    var d = img.data, seed = kind.length * 29 + kind.charCodeAt(0) * 7;
+    for (var y = 0; y < TEX_TILE; y++) {
+      for (var x = 0; x < TEX_TILE; x++) {
+        var q = Math.round(Math.max(0, Math.min(1, texValue(kind, x, y, seed))) * 255);
+        var i = (y * TEX_TILE + x) * 4;
+        d[i] = q; d[i + 1] = q; d[i + 2] = q; d[i + 3] = 255;
+      }
+    }
+    c.putImageData(img, 0, 0);
+    TEX_TILES[kind] = cv;
+    return cv;
   }
 
   /* --------------------------------------------------------------- renderer */
@@ -5864,28 +7006,61 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       } else {
         var dk = nx * KEY.x + ny * KEY.y + nz * KEY.z;
         var df = nx * FILL.x + ny * FILL.y + nz * FILL.z;
-        var key = Math.max(0, (dk + 0.30) / 1.30);
+        var key = Math.max(0, (dk + 0.22) / 1.22);
         var fill = Math.max(0, df);
-        var amb = 0.26 + 0.11 * Math.max(0, ny);
+        var amb = 0.25 + 0.10 * Math.max(0, ny);
         var hx = KEY.x + tox, hy = KEY.y + toy, hz = KEY.z + toz;
         var hl = Math.sqrt(hx * hx + hy * hy + hz * hz) || 1;
         var sp2 = Math.max(0, (nx * hx + ny * hy + nz * hz) / hl);
-        var spec = Math.pow(sp2, 16 + 44 * m.metal) * (0.08 + 0.40 * m.metal);
-        var rim = Math.pow(1 - facing, 2.6) * (0.20 + 0.62 * m.metal);
-        var ao = 0.78 + 0.22 * Math.max(0, Math.min(1, c.y / 1.5));
+        var metal = m.metal;
+        var spec = Math.pow(sp2, 22 + 52 * metal) * (0.03 + 0.30 * metal);
+        var rim = Math.pow(1 - facing, 3.2) * (0.09 + 0.32 * metal);
+        var ao = 0.70 + 0.30 * Math.max(0, Math.min(1, c.y / 1.5));
+        // shade cools toward blue; metal tints its own highlight instead of
+        // turning every surface white, which is what bleached the armour.
+        var sc = [255 - (255 - m.c[0]) * 0.5 * metal,
+          255 - (255 - m.c[1]) * 0.5 * metal,
+          255 - (255 - m.c[2]) * 0.5 * metal];
         col = [
-          m.c[0] * (amb + key * KEYC[0] * 0.95 + fill * FILLC[0] * 0.40) * ao + 255 * (spec * 0.62 + rim * RIMC[0] * 0.42),
-          m.c[1] * (amb + key * KEYC[1] * 0.95 + fill * FILLC[1] * 0.40) * ao + 255 * (spec * 0.60 + rim * RIMC[1] * 0.42),
-          m.c[2] * (amb + key * KEYC[2] * 0.95 + fill * FILLC[2] * 0.40) * ao + 255 * (spec * 0.56 + rim * RIMC[2] * 0.42)
+          m.c[0] * (amb * 0.80 + key * KEYC[0] * 1.10 + fill * FILLC[0] * 0.36) * ao + sc[0] * (spec + rim * RIMC[0] * 0.55),
+          m.c[1] * (amb * 0.92 + key * KEYC[1] * 1.06 + fill * FILLC[1] * 0.38) * ao + sc[1] * (spec + rim * RIMC[1] * 0.55),
+          m.c[2] * (amb * 1.10 + key * KEYC[2] * 1.00 + fill * FILLC[2] * 0.40) * ao + sc[2] * (spec + rim * RIMC[2] * 0.55)
         ];
       }
+      // a breath of variation across the same flat plate, so large panels do
+      // not read as one moulded sheet of plastic
+      var jt = 0.972 + 0.055 * (((i * 37) % 13) / 13);
+      var r8 = Math.max(0, Math.min(255, (col[0] * jt) | 0));
+      var g8 = Math.max(0, Math.min(255, (col[1] * jt) | 0));
+      var b8 = Math.max(0, Math.min(255, (col[2] * jt) | 0));
+      // plate seams want a dark line; cloth and skin only a whisper of one,
+      // otherwise a big cape turns into a quilt of little tiles
+      var ef = face.m.glow ? 1 : face.m.metal > 0.5 ? 0.72 : 0.93;
       list.push({
-        z: sz, p: sx2, fill: "rgb(" + (col[0] | 0) + "," + (col[1] | 0) + "," +
-          (col[2] | 0) + ")"
+        z: sz, p: sx2, tex: face.m.tex,
+        fill: "rgb(" + r8 + "," + g8 + "," + b8 + ")",
+        edge: "rgb(" + ((r8 * ef) | 0) + "," + ((g8 * ef) | 0) + "," +
+          ((b8 * (ef + 0.01)) | 0) + ")"
       });
     }
 
     list.sort(function (p1, p2) { return p2.z - p1.z; });
+
+    var pats = a.tex || (a.tex = {});
+    function patternFor(kind) {
+      if (pats[kind] !== undefined) return pats[kind];
+      var cv = textureTile(kind), p = null;
+      if (cv) {
+        try {
+          p = ctx.createPattern(cv, "repeat");
+          if (p && p.setTransform && typeof DOMMatrix !== "undefined") {
+            p.setTransform(new DOMMatrix([1.35, 0, 0, 1.35, 0, 0]));
+          }
+        } catch (e) { p = null; }
+      }
+      pats[kind] = p;
+      return p;
+    }
 
     ctx.lineJoin = "round";
     for (i = 0; i < list.length; i++) {
@@ -5895,9 +7070,19 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       for (j = 1; j < p.length; j++) ctx.lineTo(p[j].x, p[j].y);
       ctx.closePath();
       ctx.fillStyle = it.fill;
-      ctx.strokeStyle = it.fill;
-      ctx.lineWidth = 0.9;
       ctx.fill();
+      // grain of the material, laid over the shaded colour so both survive
+      if (it.tex) {
+        var tp = patternFor(it.tex);
+        if (tp) {
+          ctx.globalCompositeOperation = "overlay";
+          ctx.fillStyle = tp;
+          ctx.fill();
+          ctx.globalCompositeOperation = "source-over";
+        }
+      }
+      ctx.strokeStyle = it.edge;
+      ctx.lineWidth = 0.7;
       ctx.stroke();
     }
 
@@ -10290,8 +11475,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var offKind = off ? window.ER_MODEL.weaponKind(off) : "";
     window.ER_MODEL.mount(stage, {
       head: head, chest: chest, arms: arms, legs: legs,
-      main: main ? { name: main.n, kind: mainKind, edge: edge } : null,
-      off: off ? { name: off.n, kind: offKind, edge: window.ER_MODEL.edge(pixelAffinity("lh1")) } : null,
+      main: main ? { name: main.n, cat: main.c, kind: mainKind, edge: edge } : null,
+      off: off ? { name: off.n, cat: off.c, kind: offKind, edge: window.ER_MODEL.edge(pixelAffinity("lh1")) } : null,
       runeActive: !!rune,
       talismans: talismans.map(function (item) { return item.n; })
     });
