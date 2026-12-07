@@ -1921,6 +1921,7 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
     background-repeat: no-repeat;
     background-size: cover;
     background-position: 50% 20%;
+    overflow: hidden;
   }
 
   .tcard-art::after {
@@ -2932,6 +2933,7 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
               <div class="tcard-arm" id="cardArm" hidden>
                 <img id="cardArmImg" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
               </div>
+              <img id="cardWeapon" class="tcard-weapon" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" hidden />
             </div>
             <div class="tcard-body">
               <h3 class="tcard-name" id="cardName">Unnamed Tarnished</h3>
@@ -2946,7 +2948,7 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></svg>
           Save card to photos
         </button>
-        <div class="card-note">The art wears the armour you have equipped — its metal, cloth and colours, piece by piece — and the frame beside it holds the exact armament in your hand. Change anything in the Builder and the card redraws.</div>
+        <div class="card-note">The art wears the armour you have equipped — its metal, cloth and colours, piece by piece — and the blade in its hand is the exact one you carry. Staffs, seals and bows stand in the frame beside it. Change anything in the Builder and the card redraws.</div>
       </section>
       <section class="panel">
         <h2>On the card <span class="hint">live</span></h2>
@@ -6041,6 +6043,84 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var art = window.ER_CARD_WEAPONS || {};
     var path = name ? art[imageKey(name)] || "" : "";
     return path ? CARD_WEAPON_HOST + path + "/revision/latest/scale-to-width-down/512" : "";
+  }
+
+  /* Where each painting holds its weapon: the grip at the hand and the tip at
+     the far end of the painted blade, as fractions of the painting itself. */
+  var CARD_HAND = {
+    heavy: { w: 360, h: 450, grip: [0.218, 0.304], tip: [0.936, 0.055] },
+    blade: { w: 360, h: 450, grip: [0.798, 0.681], tip: [0.191, 0.404] },
+    "leather-heavy": { w: 260, h: 325, grip: [0.19, 0.425], tip: [0.85, 0.075] },
+    "robe-heavy": { w: 260, h: 325, grip: [0.185, 0.41], tip: [0.97, 0.02] },
+    "leather-blade": { w: 260, h: 325, grip: [0.33, 0.545], tip: [0.97, 0.98] },
+    "robe-blade": { w: 260, h: 325, grip: [0.355, 0.495], tip: [0.875, 0.99] }
+  };
+
+  /* The game's weapon icons all lie on the same diagonal: hilt in the upper
+     right corner, tip in the lower left. */
+  var CARD_HAND_GRIP = [0.85, 0.15];
+  var CARD_HAND_TIP = [0.05, 0.96];
+
+  function cardHandRig(kind) {
+    return CARD_HAND[kind] || null;
+  }
+
+  /* The exact weapon, turned and sized to lie along the painting's blade. */
+  function cardHandBox() {
+    var art = document.getElementById("cardArt");
+    var img = document.getElementById("cardWeapon");
+    var rig = art ? cardHandRig(art.dataset.kind) : null;
+    if (!art || !img || !rig || img.hidden) return null;
+    var natW = img.naturalWidth || 0;
+    var natH = img.naturalHeight || 0;
+    if (!natW || !natH) return null;
+    var W = art.clientWidth;
+    var H = art.clientHeight;
+    if (!W || !H) return null;
+    var s = Math.max(W / rig.w, H / rig.h);
+    var ox = (W - rig.w * s) * 0.5;
+    var oy = (H - rig.h * s) * 0.2;
+    var gx = ox + rig.grip[0] * rig.w * s;
+    var gy = oy + rig.grip[1] * rig.h * s;
+    var tx = ox + rig.tip[0] * rig.w * s;
+    var ty = oy + rig.tip[1] * rig.h * s;
+    var len = Math.sqrt(Math.pow(tx - gx, 2) + Math.pow(ty - gy, 2));
+    if (!len) return null;
+    var iconX = (CARD_HAND_TIP[0] - CARD_HAND_GRIP[0]) * natW;
+    var iconY = (CARD_HAND_TIP[1] - CARD_HAND_GRIP[1]) * natH;
+    var iconLen = Math.sqrt(iconX * iconX + iconY * iconY);
+    if (!iconLen) return null;
+    var k = len / iconLen;
+    return {
+      x: gx,
+      y: gy,
+      w: natW * k,
+      h: natH * k,
+      gripX: CARD_HAND_GRIP[0] * natW * k,
+      gripY: CARD_HAND_GRIP[1] * natH * k,
+      angle: Math.atan2(ty - gy, tx - gx) - Math.atan2(iconY, iconX)
+    };
+  }
+
+  function layoutCardHand() {
+    var img = document.getElementById("cardWeapon");
+    if (!img) return;
+    var box = cardHandBox();
+    if (!box) {
+      img.style.width = "";
+      img.style.height = "";
+      img.style.left = "";
+      img.style.top = "";
+      img.style.transformOrigin = "";
+      img.style.transform = "";
+      return;
+    }
+    img.style.width = box.w + "px";
+    img.style.height = box.h + "px";
+    img.style.left = (box.x - box.gripX) + "px";
+    img.style.top = (box.y - box.gripY) + "px";
+    img.style.transformOrigin = box.gripX + "px " + box.gripY + "px";
+    img.style.transform = "rotate(" + (box.angle * 180 / Math.PI) + "deg)";
   }
 
   function itemInitials(name) {
@@ -10235,12 +10315,27 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     art.dataset.legs = legs ? gearPalette(legs.n).main : "";
     dyeCardArt(kind, chest, head, legs);
 
-    // The exact armament, in its own frame beside the portrait.
+    // The exact armament: a blade goes into the painting's own hand, anything
+    // else stands in the frame beside the portrait.
+    var weaponSrc = shown ? cardWeaponImage(shown.n) : "";
+    var inHand = !!(weaponSrc && cardHandRig(kind));
+    var handImg = document.getElementById("cardWeapon");
+    if (handImg) {
+      if (inHand) {
+        handImg.onload = layoutCardHand;
+        if (handImg.getAttribute("src") !== weaponSrc) handImg.src = weaponSrc;
+        handImg.hidden = false;
+        handImg.dataset.weapon = shown.n;
+        layoutCardHand();
+      } else {
+        handImg.hidden = true;
+        delete handImg.dataset.weapon;
+      }
+    }
     var arm = document.getElementById("cardArm");
     var armImg = document.getElementById("cardArmImg");
     if (arm && armImg) {
-      var weaponSrc = shown ? cardWeaponImage(shown.n) : "";
-      if (weaponSrc) {
+      if (weaponSrc && !inHand) {
         // The handler goes on first: a cached picture can finish loading before
         // the next line runs, and then it would never be sized.
         armImg.onload = layoutCardArm;
@@ -10515,6 +10610,19 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       }
     }
 
+    // The exact blade, laid along the one already painted in the hand.
+    var handEl = card.querySelector("#cardWeapon");
+    if (handEl && !handEl.hidden && handEl.complete && handEl.naturalWidth && cardImageSafe(handEl)) {
+      var handBox = cardHandBox();
+      if (handBox) {
+        ctx.save();
+        ctx.translate(artBox.x + handBox.x * k, artBox.y + handBox.y * k);
+        ctx.rotate(handBox.angle);
+        ctx.drawImage(handEl, -handBox.gripX * k, -handBox.gripY * k, handBox.w * k, handBox.h * k);
+        ctx.restore();
+      }
+    }
+
     // The affinity halo behind the words.
     ctx.save();
     ctx.globalCompositeOperation = "screen";
@@ -10663,7 +10771,10 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return ok;
   }
 
-  window.addEventListener("resize", function () { layoutCardArm(); });
+  window.addEventListener("resize", function () {
+    layoutCardArm();
+    layoutCardHand();
+  });
 
   function buildCardPicture(done) {
     var card = document.getElementById("tarnishCard");
@@ -11386,6 +11497,18 @@ window.ER_CARD_WEAPONS={
 </script>
 
 <style>
+  /* The exact blade in the painting's own hand, laid over the painted sword
+     so the figure carries the weapon you actually equipped. */
+  .tcard-weapon {
+    position: absolute;
+    z-index: 3;
+    max-width: none;
+    pointer-events: none;
+    filter: drop-shadow(0 0 9px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 3px rgba(0, 0, 0, 0.9)) brightness(1.05);
+  }
+
+  .tcard-weapon[hidden] { display: none; }
+
   /* The exact armament the build carries, stood upright on a dark pane of
      glass over the painting. */
   .tcard-arm {
