@@ -2928,7 +2928,11 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
               <span class="tcard-rank">Tarnished</span>
               <span class="tcard-class" id="cardClass">Wretch</span>
             </div>
-            <div class="tcard-art" id="cardArt" data-kind="fist"></div>
+            <div class="tcard-art" id="cardArt" data-kind="fist">
+              <div class="tcard-arm" id="cardArm" hidden>
+                <img id="cardArmImg" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
+              </div>
+            </div>
             <div class="tcard-body">
               <h3 class="tcard-name" id="cardName">Unnamed Tarnished</h3>
               <p class="tcard-gear" id="cardGear">Bare hands</p>
@@ -2942,7 +2946,7 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></svg>
           Save card to photos
         </button>
-        <div class="card-note">The art wears the armour you have equipped — its metal, cloth and colours, piece by piece — with the armament in your right hand. Change anything in the Builder and the card redraws.</div>
+        <div class="card-note">The art wears the armour you have equipped — its metal, cloth and colours, piece by piece — and the frame beside it holds the exact armament in your hand. Change anything in the Builder and the card redraws.</div>
       </section>
       <section class="panel">
         <h2>On the card <span class="hint">live</span></h2>
@@ -6026,6 +6030,17 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   function itemFile(name) {
     return ITEM_FILES[imageKey(name)] || "";
+  }
+
+  /* The exact weapon pictures for the card, from the same name lookup as the
+     rest of the item artwork. The map is read when the card is drawn, so the
+     page can load it after the rest of the scripts. */
+  var CARD_WEAPON_HOST = "https://static.wikia.nocookie.net/eldenring/images/";
+
+  function cardWeaponImage(name) {
+    var art = window.ER_CARD_WEAPONS || {};
+    var path = name ? art[imageKey(name)] || "" : "";
+    return path ? CARD_WEAPON_HOST + path + "/revision/latest/scale-to-width-down/512" : "";
   }
 
   function itemInitials(name) {
@@ -10219,6 +10234,25 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     art.dataset.helm = head ? gearPalette(head.n).main : "";
     art.dataset.legs = legs ? gearPalette(legs.n).main : "";
     dyeCardArt(kind, chest, head, legs);
+
+    // The exact armament, in its own frame beside the portrait.
+    var arm = document.getElementById("cardArm");
+    var armImg = document.getElementById("cardArmImg");
+    if (arm && armImg) {
+      var weaponSrc = shown ? cardWeaponImage(shown.n) : "";
+      if (weaponSrc) {
+        // The handler goes on first: a cached picture can finish loading before
+        // the next line runs, and then it would never be sized.
+        armImg.onload = layoutCardArm;
+        if (armImg.getAttribute("src") !== weaponSrc) armImg.src = weaponSrc;
+        arm.hidden = false;
+        arm.dataset.weapon = shown.n;
+        layoutCardArm();
+      } else {
+        arm.hidden = true;
+        delete arm.dataset.weapon;
+      }
+    }
     card.style.setProperty("--edge", cardEdge(affinity));
     // The armour's own colour, softened, washes over the painting.
     card.style.setProperty("--wash", chest ? cardMix(gearPalette(chest.n).main, "#8a8a8a", 0.35) : "#6a5a45");
@@ -10424,8 +10458,57 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     ctx.fillStyle = fade;
     ctx.fillRect(artBox.x, artBox.y, artBox.w, artBox.h);
 
-    // The affinity halo behind the words.
     var edge = (card.style.getPropertyValue("--edge") || "").trim() || "#e8edf5";
+
+    // The armament frame, with the exact weapon stood upright in it.
+    var armEl = card.querySelector("#cardArm");
+    var armImg = card.querySelector("#cardArmImg");
+    if (armEl && !armEl.hidden) {
+      var armBox = at(armEl);
+      if (armBox && armBox.w > 0) {
+        if (art && art.naturalWidth) {
+          var armScale = Math.max(artBox.w / art.naturalWidth, artBox.h / art.naturalHeight);
+          var armW0 = art.naturalWidth * armScale;
+          var armH0 = art.naturalHeight * armScale;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(armBox.x, armBox.y, armBox.w, armBox.h);
+          ctx.clip();
+          ctx.filter = "blur(7px) brightness(0.55) saturate(0.9)";
+          ctx.drawImage(art, artBox.x + (artBox.w - armW0) / 2, artBox.y + (artBox.h - armH0) * 0.2, armW0, armH0);
+          ctx.filter = "none";
+          ctx.restore();
+        }
+        ctx.fillStyle = cardLinear(ctx, armBox.x, 0, armBox.x + armBox.w, 0, [[0, "rgba(10,8,6,0.42)"], [0.24, "rgba(10,8,6,0.94)"]]);
+        ctx.fillRect(armBox.x, armBox.y, armBox.w, armBox.h);
+        var acx = armBox.x + armBox.w / 2;
+        var acy = armBox.y + armBox.h / 2;
+        var armGlow = ctx.createRadialGradient(acx, acy, 0, acx, acy, Math.max(armBox.w, armBox.h) * 0.8);
+        armGlow.addColorStop(0, edge);
+        armGlow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.save();
+        ctx.globalAlpha = 0.26;
+        ctx.fillStyle = armGlow;
+        ctx.fillRect(armBox.x, armBox.y, armBox.w, armBox.h);
+        ctx.restore();
+        ctx.fillStyle = "rgba(201,169,95,0.55)";
+        ctx.fillRect(armBox.x, armBox.y, Math.max(1, k), armBox.h);
+        if (armImg && armImg.complete && armImg.naturalWidth && cardImageSafe(armImg)) {
+          var armTarget = armBox.h * 0.9;
+          var armDiag = Math.sqrt(armImg.naturalWidth * armImg.naturalWidth + armImg.naturalHeight * armImg.naturalHeight);
+          var armW = armImg.naturalWidth * armTarget / armDiag;
+          var armH = armImg.naturalHeight * armTarget / armDiag;
+          ctx.save();
+          ctx.translate(acx, acy);
+          ctx.rotate(Math.PI * 0.75);
+          ctx.filter = "brightness(1.12) contrast(1.04)";
+          ctx.drawImage(armImg, -armW / 2, -armH / 2, armW, armH);
+          ctx.restore();
+        }
+      }
+    }
+
+    // The affinity halo behind the words.
     ctx.save();
     ctx.globalCompositeOperation = "screen";
     ctx.globalAlpha = 0.26;
@@ -10532,6 +10615,48 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var found = /url\(["']?([^"')]+)["']?\)/.exec(bg || "");
     return found ? found[1] : "";
   }
+
+  /* The weapon frame on the card: the exact armament stood upright beside the
+     portrait. Its picture is scaled so the blade, not the picture, fills the
+     frame. */
+  function layoutCardArm() {
+    var panel = document.getElementById("cardArm");
+    var img = document.getElementById("cardArmImg");
+    if (!panel || !img || panel.hidden || !img.naturalWidth) return;
+    var height = panel.clientHeight;
+    if (!height) return;
+    var target = height * 0.9;
+    var diag = Math.sqrt(img.naturalWidth * img.naturalWidth + img.naturalHeight * img.naturalHeight);
+    if (!diag) return;
+    img.style.width = (img.naturalWidth * target / diag) + "px";
+    img.style.height = "auto";
+  }
+
+  /* A picture the browser lets a canvas keep: the saved card can only carry
+     the weapon if the image arrived with permission to be drawn. */
+  var CARD_SAFE_IMAGE = Object.create(null);
+
+  function cardImageSafe(img) {
+    var src = img.currentSrc || img.src || "";
+    if (!src) return false;
+    if (CARD_SAFE_IMAGE[src] != null) return CARD_SAFE_IMAGE[src];
+    var ok = false;
+    try {
+      var canvas = document.createElement("canvas");
+      canvas.width = 1;
+      canvas.height = 1;
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 1, 1);
+      ctx.getImageData(0, 0, 1, 1);
+      ok = true;
+    } catch (err) {
+      ok = false;
+    }
+    CARD_SAFE_IMAGE[src] = ok;
+    return ok;
+  }
+
+  window.addEventListener("resize", function () { layoutCardArm(); });
 
   function buildCardPicture(done) {
     var card = document.getElementById("tarnishCard");
@@ -10821,6 +10946,416 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 })();
 </script>
 <script>
+/* The exact weapon pictures for the card, keyed the way item names are
+   looked up elsewhere. Pure game icons, so the card can hold the weapon
+   the build actually carries. Only the file path is stored; the picture
+   host is put in front of it when the card is drawn. */
+window.ER_CARD_WEAPONS={
+"academy glintstone staff":"8/86/ER_Icon_weapon_Academy_Glintstone_Staff.png",
+"alabaster lord s sword":"4/43/ER_Icon_weapon_Alabaster_Lord%27s_Sword.png",
+"albinauric bow":"b/b0/ER_Icon_weapon_Albinauric_Bow.png",
+"albinauric staff":"a/a6/ER_Icon_weapon_Albinauric_Staff.png",
+"ancient meteoric ore greatsword":"1/12/ER_Icon_Weapon_Ancient_Meteoric_Ore_Greatsword.png",
+"ansbach s longbow":"d/d2/ER_Icon_Weapon_Ansbach%27s_Longbow.png",
+"antspur rapier":"6/6f/ER_Icon_weapon_Antspur_Rapier.png",
+"anvil hammer":"8/8b/ER_Icon_Weapon_Anvil_Hammer.png",
+"arbalest":"b/b4/ER_Icon_weapon_Arbalest.png",
+"astrologer s staff":"7/73/ER_Icon_weapon_Astrologer%27s_Staff.png",
+"axe of godfrey":"0/0d/ER_Icon_weapon_Axe_of_Godfrey.png",
+"axe of godrick":"6/6d/ER_Icon_weapon_Axe_of_Godrick.png",
+"azur s glintstone staff":"3/37/ER_Icon_weapon_Azur%27s_Glintstone_Staff.png",
+"backhand blade":"a/a7/ER_Icon_Weapon_Backhand_Blade.png",
+"banished knight s greatsword":"7/78/ER_Icon_weapon_Banished_Knight%27s_Greatsword.png",
+"banished knight s halberd":"0/0b/ER_Icon_weapon_Banished_Knight%27s_Halberd.png",
+"barbed staff spear":"8/8d/ER_Icon_Weapon_Barbed_Staff-Spear.png",
+"bastard s stars":"7/78/ER_Icon_weapon_Bastard%27s_Stars.png",
+"bastard sword":"c/c5/ER_Icon_weapon_Bastard_Sword.png",
+"battle axe":"2/2e/ER_Icon_weapon_Battle_Axe.png",
+"battle hammer":"8/83/ER_Icon_weapon_Battle_Hammer.png",
+"beast claw":"1/1e/ER_Icon_Weapon_Beast_Claw.png",
+"beast repellent torch":"5/59/ER_Icon_weapon_Beast-Repellent_Torch.png",
+"beastclaw greathammer":"2/25/ER_Icon_weapon_Beastclaw_Greathammer.png",
+"beastman s cleaver":"f/f4/ER_Icon_weapon_Beastman%27s_Cleaver.png",
+"beastman s curved sword":"d/d3/ER_Icon_weapon_Beastman%27s_Curved_Sword.png",
+"black bow":"c/ce/ER_Icon_weapon_Black_Bow.png",
+"black knife":"5/59/ER_Icon_weapon_Black_Knife.png",
+"black steel greathammer":"7/73/ER_Icon_Weapon_Black_Steel_Greathammer.png",
+"black steel twinblade":"a/ab/ER_Icon_Weapon_Black_Steel_Twinblade.png",
+"blade of calling":"3/37/ER_Icon_weapon_Blade_of_Calling.png",
+"blasphemous blade":"8/87/ER_Icon_weapon_Blasphemous_Blade.png",
+"bloodfiend s arm":"f/f6/ER_Icon_Weapon_Bloodfiend%27s_Arm.png",
+"bloodfiend s fork":"9/92/ER_Icon_Weapon_Bloodfiend%27s_Fork.png",
+"bloodfiend s sacred spear":"2/2c/ER_Icon_Weapon_Bloodfiend%27s_Sacred_Spear.png",
+"bloodhound claws":"b/bb/ER_Icon_weapon_Bloodhound_Claws.png",
+"bloodhound s fang":"0/00/ER_Icon_weapon_Bloodhound%27s_Fang.png",
+"bloodstained dagger":"8/81/ER_Icon_weapon_Bloodstained_Dagger.png",
+"bloody helice":"4/4f/ER_Icon_weapon_Bloody_Helice.png",
+"bolt of gransax":"9/90/ER_Icon_weapon_Bolt_of_Gransax.png",
+"bone bow":"1/12/ER_Icon_Weapon_Bone_Bow.png",
+"brick hammer":"c/c2/ER_Icon_weapon_Brick_Hammer.png",
+"broadsword":"b/bf/ER_Icon_weapon_Broadsword.png",
+"butchering knife":"9/99/ER_Icon_weapon_Butchering_Knife.png",
+"caestus":"e/ef/ER_Icon_weapon_Caestus.png",
+"cane sword":"4/43/ER_Icon_weapon_Cane_Sword.png",
+"carian glintblade staff":"8/87/ER_Icon_weapon_Carian_Glintblade_Staff.png",
+"carian glintstone staff":"7/7e/ER_Icon_weapon_Carian_Glintstone_Staff.png",
+"carian knight s sword":"1/15/ER_Icon_weapon_Carian_Knight%27s_Sword.png",
+"carian regal scepter":"3/31/ER_Icon_weapon_Carian_Regal_Scepter.png",
+"carian sorcery sword":"0/09/ER_Icon_Weapon_Carian_Sorcery_Sword.png",
+"carian thrusting shield":"1/1f/ER_Icon_Weapon_Carian_Thrusting_Shield.png",
+"celebrant s cleaver":"8/81/ER_Icon_weapon_Celebrant%27s_Cleaver.png",
+"celebrant s rib rake":"1/1f/ER_Icon_weapon_Celebrant%27s_Rib-Rake.png",
+"celebrant s sickle":"4/4c/ER_Icon_weapon_Celebrant%27s_Sickle.png",
+"celebrant s skull":"7/7a/ER_Icon_weapon_Celebrant%27s_Skull.png",
+"chainlink flail":"f/fb/ER_Icon_weapon_Chainlink_Flail.png",
+"chilling perfume bottle":"a/a3/ER_Icon_Weapon_Chilling_Perfume_Bottle.png",
+"cinquedea":"b/b7/ER_Icon_weapon_Cinquedea.png",
+"cipher pata":"d/db/ER_Icon_weapon_Cipher_Pata.png",
+"clawmark seal":"7/71/ER_Icon_weapon_Clawmark_Seal.png",
+"claws of night":"0/07/ER_Icon_Weapon_Claws_of_Night.png",
+"clayman s harpoon":"a/a9/ER_Icon_weapon_Clayman%27s_Harpoon.png",
+"claymore":"8/8e/ER_Icon_weapon_Claymore.png",
+"cleanrot knight s sword":"7/70/ER_Icon_weapon_Cleanrot_Knight%27s_Sword.png",
+"cleanrot spear":"e/e8/ER_Icon_weapon_Cleanrot_Spear.png",
+"clinging bone":"c/c4/ER_Icon_weapon_Clinging_Bone.png",
+"club":"b/b6/ER_Icon_weapon_Club.png",
+"coded sword":"f/f3/ER_Icon_weapon_Coded_Sword.png",
+"commander s standard":"2/28/ER_Icon_weapon_Commander%27s_Standard.png",
+"composite bow":"3/35/ER_Icon_weapon_Composite_Bow.png",
+"cranial vessel candlestand":"4/4c/ER_Icon_weapon_Cranial_Vessel_Candlestand.png",
+"crepus s black key crossbow":"3/3d/ER_Icon_weapon_Crepus%27s_Black-Key_Crossbow.png",
+"crescent moon axe":"f/f0/ER_Icon_weapon_Crescent_Moon_Axe.png",
+"cross naginata":"e/e5/ER_Icon_weapon_Cross-Naginata.png",
+"crystal knife":"2/2b/ER_Icon_weapon_Crystal_Knife.png",
+"crystal spear":"a/ad/ER_Icon_weapon_Crystal_Spear.png",
+"crystal staff":"2/24/ER_Icon_weapon_Crystal_Staff.png",
+"crystal sword":"b/bc/ER_Icon_weapon_Crystal_Sword.png",
+"curseblade s cirque":"e/ec/ER_Icon_Weapon_Curseblade%27s_Cirque.png",
+"curved club":"a/a2/ER_Icon_weapon_Curved_Club.png",
+"curved great club":"8/8f/ER_Icon_weapon_Curved_Great_Club.png",
+"dagger":"c/c6/ER_Icon_weapon_Dagger.png",
+"dancing blade of ranah":"e/eb/ER_Icon_Weapon_Dancing_Blade_of_Ranah.png",
+"dane s footwork":"d/de/ER_Icon_Weapon_Dane%27s_Footwork.png",
+"dark moon greatsword":"8/8c/ER_Icon_weapon_Dark_Moon_Greatsword.png",
+"deadly poison perfume bottle":"6/66/ER_Icon_Weapon_Lightning_Perfume_Bottle.png",
+"death knight s longhaft axe":"a/ac/ER_Icon_Weapon_Death_Knight%27s_Longhaft_Axe.png",
+"death knight s twin axes":"1/10/ER_Icon_Weapon_Death_Knight%27s_Twin_Axes.png",
+"death ritual spear":"f/f4/ER_Icon_weapon_Death_Ritual_Spear.png",
+"death s poker":"a/a6/ER_Icon_weapon_Death%27s_Poker.png",
+"demi human queen s staff":"5/5c/ER_Icon_weapon_Demi-Human_Queen%27s_Staff.png",
+"devonia s hammer":"4/42/ER_Icon_Weapon_Devonia%27s_Hammer.png",
+"devourer s scepter":"7/79/ER_Icon_weapon_Devourer%27s_Scepter.png",
+"digger s staff":"3/3d/ER_Icon_weapon_Digger%27s_Staff.png",
+"dismounter":"2/27/ER_Icon_weapon_Dismounter.png",
+"dragon communion seal":"b/bf/ER_Icon_weapon_Dragon_Communion_Seal.png",
+"dragon greatclaw":"c/c0/ER_Icon_weapon_Dragon_Greatclaw.png",
+"dragon halberd":"c/c6/ER_Icon_weapon_Dragon_Halberd.png",
+"dragon hunter s great katana":"6/6f/ER_Icon_Weapon_Dragon-Hunter%27s_Great_Katana.png",
+"dragon king s cragblade":"7/7f/ER_Icon_weapon_Dragon_King%27s_Cragblade.png",
+"dragonscale blade":"d/d2/ER_Icon_weapon_Dragonscale_Blade.png",
+"dryleaf arts":"8/82/ER_Icon_Weapon_Dryleaf_Arts.png",
+"dryleaf seal":"0/0c/ER_Icon_Weapon_Dryleaf_Seal.png",
+"dueling shield":"2/26/ER_Icon_Weapon_Dueling_Shield.png",
+"duelist greataxe":"d/de/ER_Icon_weapon_Duelist_Greataxe.png",
+"eclipse shotel":"3/39/ER_Icon_weapon_Eclipse_Shotel.png",
+"eleonora s poleblade":"b/b5/ER_Icon_weapon_Eleonora%27s_Poleblade.png",
+"envoy s greathorn":"3/3f/ER_Icon_weapon_Envoy%27s_Greathorn.png",
+"envoy s horn":"1/1d/ER_Icon_weapon_Envoy%27s_Horn.png",
+"envoy s long horn":"4/41/ER_Icon_weapon_Envoy%27s_Long_Horn.png",
+"erdsteel dagger":"2/2f/ER_Icon_weapon_Erdsteel_Dagger.png",
+"erdtree bow":"e/e2/ER_Icon_weapon_Erdtree_Bow.png",
+"erdtree greatbow":"5/53/ER_Icon_weapon_Erdtree_Greatbow.png",
+"erdtree seal":"f/fb/ER_Icon_weapon_Erdtree_Seal.png",
+"estoc":"2/20/ER_Icon_weapon_Estoc.png",
+"euporia":"3/35/ER_Icon_Weapon_Euporia.png",
+"executioner s greataxe":"a/a6/ER_Icon_weapon_Executioner%27s_Greataxe.png",
+"falchion":"7/74/ER_Icon_weapon_Falchion.png",
+"fallingstar beast jaw":"6/69/ER_Icon_weapon_Fallingstar_Beast_Jaw.png",
+"falx":"e/ed/ER_Icon_Weapon_Falx.png",
+"family heads":"b/b8/ER_Icon_weapon_Family_Heads.png",
+"finger seal":"9/9e/ER_Icon_weapon_Finger_Seal.png",
+"fire knight s greatsword":"3/3c/ER_Icon_Weapon_Fire_Knight%27s_Greatsword.png",
+"fire knight s seal":"a/a0/ER_Icon_Weapon_Fire_Knight%27s_Seal.png",
+"fire knight s shortsword":"f/f1/ER_Icon_Weapon_Fire_Knight%27s_Shortsword.png",
+"firespark perfume bottle":"5/5b/ER_Icon_Weapon_Firespark_Perfume_Bottle.png",
+"flail":"9/9a/ER_Icon_weapon_Flail.png",
+"flamberge":"b/bd/ER_Icon_weapon_Flamberge.png",
+"flowerstone gavel":"5/54/ER_Icon_Weapon_Flowerstone_Gavel.png",
+"flowing curved sword":"c/c7/ER_Icon_weapon_Flowing_Curved_Sword.png",
+"forked greatsword":"0/09/ER_Icon_weapon_Forked_Greatsword.png",
+"forked hatchet":"c/ca/ER_Icon_weapon_Forked_Hatchet.png",
+"forked tongue hatchet":"4/41/ER_Icon_Weapon_Forked-Tongue_Hatchet.png",
+"frenzied flame seal":"e/e5/ER_Icon_weapon_Frenzied_Flame_Seal.png",
+"frenzyflame perfume bottle":"d/d0/ER_Icon_Weapon_Frenzyflame_Perfume_Bottle.png",
+"freyja s greatsword":"1/18/ER_Icon_Weapon_Freyja%27s_Greatsword.png",
+"frozen needle":"5/53/ER_Icon_weapon_Frozen_Needle.png",
+"full moon crossbow":"0/0e/ER_Icon_weapon_Full_Moon_Crossbow.png",
+"gargoyle s black axe":"8/80/ER_Icon_weapon_Gargoyle%27s_Black_Axe.png",
+"gargoyle s black blades":"7/78/ER_Icon_weapon_Gargoyle%27s_Black_Blades.png",
+"gargoyle s black halberd":"4/46/ER_Icon_weapon_Gargoyle%27s_Black_Halberd.png",
+"gargoyle s blackblade":"d/d7/ER_Icon_weapon_Gargoyle%27s_Blackblade.png",
+"gargoyle s great axe":"4/43/ER_Icon_weapon_Gargoyle%27s_Great_Axe.png",
+"gargoyle s greatsword":"1/13/ER_Icon_weapon_Gargoyle%27s_Greatsword.png",
+"gargoyle s halberd":"0/04/ER_Icon_weapon_Gargoyle%27s_Halberd.png",
+"gargoyle s twinblade":"a/ad/ER_Icon_weapon_Gargoyle%27s_Twinblade.png",
+"gazing finger":"5/55/ER_Icon_Weapon_Gazing_Finger.png",
+"gelmir glintstone staff":"7/77/ER_Icon_weapon_Gelmir_Glintstone_Staff.png",
+"ghiza s wheel":"e/e0/ER_Icon_weapon_Ghiza%27s_Wheel.png",
+"ghostflame torch":"f/fb/ER_Icon_weapon_Ghostflame_Torch.png",
+"giant crusher":"9/9b/ER_Icon_weapon_Giant-Crusher.png",
+"giant s red braid":"2/2b/ER_Icon_weapon_Giant%27s_Red_Braid.png",
+"giant s seal":"4/4c/ER_Icon_weapon_Giant%27s_Seal.png",
+"glaive":"8/8a/ER_Icon_weapon_Glaive.png",
+"glintstone kris":"8/88/ER_Icon_weapon_Glintstone_Kris.png",
+"glintstone staff":"0/06/ER_Icon_weapon_Glintstone_Staff.png",
+"godskin peeler":"8/86/ER_Icon_weapon_Godskin_Peeler.png",
+"godskin stitcher":"9/9b/ER_Icon_weapon_Godskin_Stitcher.png",
+"godslayer s greatsword":"0/0a/ER_Icon_weapon_Godslayer%27s_Greatsword.png",
+"godslayer s seal":"9/9b/ER_Icon_weapon_Godslayer%27s_Seal.png",
+"golden epitaph":"e/ea/ER_Icon_weapon_Golden_Epitaph.png",
+"golden halberd":"6/66/ER_Icon_weapon_Golden_Halberd.png",
+"golden order flail":"3/33/ER_Icon_Weapon_Golden_Order_Flail.png",
+"golden order greatsword":"0/08/ER_Icon_weapon_Golden_Order_Greatsword.png",
+"golden order seal":"6/61/ER_Icon_weapon_Golden_Order_Seal.png",
+"golem fist":"2/27/ER_Icon_Weapon_Golem_Fist.png",
+"golem greatbow":"3/3d/ER_Icon_weapon_Golem_Greatbow.png",
+"golem s halberd":"8/8a/ER_Icon_weapon_Golem%27s_Halberd.png",
+"grafted blade greatsword":"5/50/ER_Icon_weapon_Grafted_Blade_Greatsword.png",
+"grafted dragon":"9/90/ER_Icon_weapon_Grafted_Dragon.png",
+"grave scythe":"a/af/ER_Icon_weapon_Grave_Scythe.png",
+"great club":"1/10/ER_Icon_weapon_Great_Club.png",
+"great epee":"8/8c/ER_Icon_weapon_Great_Epee.png",
+"great katana":"8/8f/ER_Icon_Weapon_Great_Katana.png",
+"great knife":"3/31/ER_Icon_weapon_Great_Knife.png",
+"great mace":"2/2d/ER_Icon_weapon_Great_Mace.png",
+"great omenkiller cleaver":"a/a0/ER_Icon_weapon_Great_Omenkiller_Cleaver.png",
+"great stars":"5/5a/ER_Icon_weapon_Great_Stars.png",
+"greataxe":"0/08/ER_Icon_weapon_Greataxe.png",
+"greatbow":"2/22/ER_Icon_weapon_Greatbow.png",
+"greathorn hammer":"c/ce/ER_Icon_weapon_Greathorn_Hammer.png",
+"greatsword":"c/c4/ER_Icon_weapon_Greatsword.png",
+"greatsword of damnation":"c/c3/ER_Icon_Weapon_Greatsword_of_Damnation.png",
+"greatsword of radahn light":"a/a5/ER_Icon_Weapon_Greatsword_of_Radahn.png",
+"greatsword of radahn lord":"6/66/ER_Icon_Weapon_Greatsword_of_Radahn_%28Lord%29.png",
+"greatsword of solitude":"6/68/ER_Icon_Weapon_Greatsword_of_Solitude.png",
+"grossmesser":"f/ff/ER_Icon_weapon_Grossmesser.png",
+"guardian s swordspear":"1/1a/ER_Icon_weapon_Guardian%27s_Swordspear.png",
+"halberd":"9/93/ER_Icon_weapon_Halberd.png",
+"halo scythe":"a/a6/ER_Icon_weapon_Halo_Scythe.png",
+"hammer":"d/df/ER_Icon_weapon_Hammer.png",
+"hand axe":"2/29/ER_Icon_weapon_Hand_Axe.png",
+"hand ballista":"6/6d/ER_Icon_weapon_Hand_Ballista.png",
+"hand of malenia":"2/2a/ER_Icon_weapon_Hand_of_Malenia.png",
+"harp bow":"8/86/ER_Icon_weapon_Harp_Bow.png",
+"heavy crossbow":"f/f9/ER_Icon_weapon_Heavy_Crossbow.png",
+"hefty scimitar":"f/fa/ER_Icon_Weapon_Hefty_Scimitar.png",
+"helphen s steeple":"9/9a/ER_Icon_weapon_Helphen%27s_Steeple.png",
+"highland axe":"8/84/ER_Icon_weapon_Highland_Axe.png",
+"hookclaws":"f/fd/ER_Icon_weapon_Hookclaws.png",
+"horn bow":"4/46/ER_Icon_weapon_Horn_Bow.png",
+"horned warrior s greatsword":"a/a8/ER_Icon_Weapon_Horned_Warrior%27s_Greatsword.png",
+"horned warrior s sword":"f/f7/ER_Icon_Weapon_Horned_Warrior%27s_Sword.png",
+"hoslow s petal whip":"5/56/ER_Icon_weapon_Hoslow%27s_Petal_Whip.png",
+"icerind hatchet":"8/81/ER_Icon_weapon_Icerind_Hatchet.png",
+"idus sword":"4/43/ER_Icon_Weapon_Idus_Sword.png",
+"igon s greatbow":"5/51/ER_Icon_Weapon_Igon%27s_Greatbow.png",
+"inquisitor s girandole":"2/2e/ER_Icon_weapon_Inquisitor%27s_Girandole.png",
+"iron ball":"b/b4/ER_Icon_weapon_Iron_Ball.png",
+"iron cleaver":"d/d0/ER_Icon_weapon_Iron_Cleaver.png",
+"iron greatsword":"7/7e/ER_Icon_weapon_Iron_Greatsword.png",
+"iron spear":"0/0d/ER_Icon_weapon_Iron_Spear.png",
+"ivory sickle":"3/33/ER_Icon_weapon_Ivory_Sickle.png",
+"jar cannon":"6/6b/ER_Icon_weapon_Jar_Cannon.png",
+"jawbone axe":"5/55/ER_Icon_weapon_Jawbone_Axe.png",
+"katar":"a/a5/ER_Icon_weapon_Katar.png",
+"knight s greatsword":"0/04/ER_Icon_weapon_Knight%27s_Greatsword.png",
+"lamenting visage":"8/87/ER_Icon_Weapon_Lamenting_Visage.png",
+"lance":"9/98/ER_Icon_weapon_Lance.png",
+"large club":"6/60/ER_Icon_weapon_Large_Club.png",
+"lazuli glintstone sword":"b/bc/ER_Icon_weapon_Lazuli_Glintstone_Sword.png",
+"leda s sword":"d/df/ER_Icon_Weapon_Leda%27s_Sword.png",
+"leontiel s greatsword":"8/87/ER_Icon_Weapon_Leontiel%27s_Greatsword.png",
+"light crossbow":"8/89/ER_Icon_weapon_Light_Crossbow.png",
+"lightning perfume bottle":"6/66/ER_Icon_Weapon_Lightning_Perfume_Bottle.png",
+"lion greatbow":"a/a1/ER_Icon_weapon_Lion_Greatbow.png",
+"lizard greatsword":"9/90/ER_Icon_Weapon_Lizard_Greatsword.png",
+"longbow":"2/23/ER_Icon_weapon_Longbow.png",
+"longhaft axe":"e/e0/ER_Icon_weapon_Longhaft_Axe.png",
+"longsword":"4/44/ER_Icon_weapon_Longsword.png",
+"lordsworn s greatsword":"e/eb/ER_Icon_weapon_Lordsworn%27s_Greatsword.png",
+"lordsworn s straight sword":"b/b0/ER_Icon_weapon_Lordsworn%27s_Straight_Sword.png",
+"loretta s war sickle":"2/2f/ER_Icon_weapon_Loretta%27s_War_Sickle.png",
+"lucerne":"8/85/ER_Icon_weapon_Lucerne.png",
+"lusat s glintstone staff":"c/ce/ER_Icon_weapon_Lusat%27s_Glintstone_Staff.png",
+"mace":"e/ec/ER_Icon_weapon_Mace.png",
+"madding hand":"4/43/ER_Icon_Weapon_Madding_Hand.png",
+"magma blade":"7/7e/ER_Icon_weapon_Magma_Blade.png",
+"magma whip candlestick":"b/b7/ER_Icon_weapon_Magma_Whip_Candlestick.png",
+"magma wyrm s scalesword":"c/cc/ER_Icon_weapon_Magma_Wyrm%27s_Scalesword.png",
+"main gauche":"e/ec/ER_Icon_Weapon_Main-gauche.png",
+"maliketh s black blade":"3/3c/ER_Icon_weapon_Maliketh%27s_Black_Blade.png",
+"mantis blade":"9/9c/ER_Icon_weapon_Mantis_Blade.png",
+"marais executioner s sword":"0/03/ER_Icon_weapon_Marais_Executioner%27s_Sword.png",
+"marika s hammer":"3/3b/ER_Icon_weapon_Marika%27s_Hammer.png",
+"maternal staff":"9/91/ER_Icon_Weapon_Maternal_Staff.png",
+"messmer soldier s axe":"b/bf/ER_Icon_Weapon_Messmer_Soldier%27s_Axe.png",
+"messmer soldier s spear":"2/22/ER_Icon_Weapon_Messmer_Soldier%27s_Spear.png",
+"meteoric ore blade":"3/38/ER_Icon_weapon_Meteoric_Ore_Blade.png",
+"meteorite staff":"f/f7/ER_Icon_weapon_Meteorite_Staff.png",
+"milady":"1/1b/ER_Icon_Weapon_Milady.png",
+"miquellan knight s sword":"d/d6/ER_Icon_weapon_Miquellan_Knight%27s_Sword.png",
+"misbegotten shortbow":"8/8d/ER_Icon_weapon_Misbegotten_Shortbow.png",
+"misericorde":"6/67/ER_Icon_weapon_Misericorde.png",
+"mohgwyn s sacred spear":"1/18/ER_Icon_weapon_Mohgwyn%27s_Sacred_Spear.png",
+"monk s flameblade":"5/5b/ER_Icon_weapon_Monk%27s_Flameblade.png",
+"monk s flamemace":"4/45/ER_Icon_weapon_Monk%27s_Flamemace.png",
+"moonveil":"9/91/ER_Icon_weapon_Moonveil.png",
+"morgott s cursed sword":"8/8e/ER_Icon_weapon_Morgott%27s_Cursed_Sword.png",
+"morning star":"0/02/ER_Icon_weapon_Morning_Star.png",
+"nagakiba":"0/0b/ER_Icon_weapon_Nagakiba.png",
+"nanaya s torch":"5/52/ER_Icon_Weapon_Nanaya%27s_Torch.png",
+"nightrider flail":"6/6e/ER_Icon_weapon_Nightrider_Flail.png",
+"nightrider glaive":"c/c2/ER_Icon_weapon_Nightrider_Glaive.png",
+"noble s estoc":"6/6e/ER_Icon_weapon_Noble%27s_Estoc.png",
+"noble s slender sword":"e/e7/ER_Icon_weapon_Noble%27s_Slender_Sword.png",
+"nox flowing hammer":"7/78/ER_Icon_weapon_Nox_Flowing_Hammer.png",
+"nox flowing sword":"3/36/ER_Icon_weapon_Nox_Flowing_Sword.png",
+"obsidian lamina":"c/c2/ER_Icon_Weapon_Obsidian_Lamina.png",
+"omen cleaver":"1/15/ER_Icon_weapon_Omen_Cleaver.png",
+"onyx lord s greatsword":"3/37/ER_Icon_weapon_Onyx_Lord%27s_Greatsword.png",
+"ordovis s greatsword":"5/52/ER_Icon_weapon_Ordovis%27s_Greatsword.png",
+"ornamental straight sword":"e/ee/ER_Icon_weapon_Ornamental_Straight_Sword.png",
+"parrying dagger":"2/2f/ER_Icon_weapon_Parrying_Dagger.png",
+"partisan":"8/8c/ER_Icon_weapon_Partisan.png",
+"pata":"d/d3/ER_Icon_Weapon_Pata.png",
+"pest s glaive":"2/26/ER_Icon_weapon_Pest%27s_Glaive.png",
+"pickaxe":"b/b7/ER_Icon_weapon_Pickaxe.png",
+"pike":"4/44/ER_Icon_weapon_Pike.png",
+"poisoned hand":"c/c5/ER_Icon_Weapon_Poisoned_Hand.png",
+"poleblade of the bud":"3/3d/ER_Icon_Weapon_Poleblade_of_the_Bud.png",
+"prelate s inferno crozier":"e/e1/ER_Icon_weapon_Prelate%27s_Inferno_Crozier.png",
+"prince of death s staff":"1/14/ER_Icon_weapon_Prince_of_Death%27s_Staff.png",
+"pulley bow":"8/89/ER_Icon_weapon_Pulley_Bow.png",
+"pulley crossbow":"8/85/ER_Icon_weapon_Pulley_Crossbow.png",
+"putrescence cleaver":"7/78/ER_Icon_Weapon_Putrescence_Cleaver.png",
+"queelign s greatsword":"a/a2/ER_Icon_Weapon_Queelign%27s_Greatsword.png",
+"rabbath s cannon":"7/70/ER_Icon_Weapon_Rabbath%27s_Cannon.png",
+"rakshasa s great katana":"1/1c/ER_Icon_Weapon_Rakshasa%27s_Great_Katana.png",
+"rapier":"9/9b/ER_Icon_weapon_Rapier.png",
+"raptor talons":"3/3e/ER_Icon_weapon_Raptor_Talons.png",
+"red bear s claw":"f/f9/ER_Icon_Weapon_Red_Bear%27s_Claw.png",
+"red branch shortbow":"a/a1/ER_Icon_weapon_Red_Branch_Shortbow.png",
+"reduvia":"5/57/ER_Icon_weapon_Reduvia.png",
+"reed great katana":"c/c5/ER_Icon_Weapon_Reed_Great_Katana.png",
+"regalia of eochaid":"3/3f/ER_Icon_weapon_Regalia_of_Eochaid.png",
+"rellana s twin blades":"1/13/ER_Icon_Weapon_Rellana%27s_Twin_Blades.png",
+"repeating crossbow":"3/38/ER_Icon_Weapon_Repeating_Crossbow.png",
+"reverse bladed sword":"6/6d/ER_Icon_Weapon_Reverse-Bladed_Sword.png",
+"ringed finger":"f/f3/ER_Icon_weapon_Ringed_Finger.png",
+"ripple blade":"1/1d/ER_Icon_weapon_Ripple_Blade.png",
+"ripple crescent halberd":"8/82/ER_Icon_weapon_Ripple_Crescent_Halberd.png",
+"rivers of blood":"a/a9/ER_Icon_weapon_Rivers_of_Blood.png",
+"rogier s rapier":"a/ae/ER_Icon_weapon_Rogier%27s_Rapier.png",
+"rosus axe":"c/ce/ER_Icon_weapon_Rosus%27_Axe.png",
+"rotten battle hammer":"f/f7/ER_Icon_weapon_Rotten_Battle_Hammer.png",
+"rotten crystal spear":"c/c6/ER_Icon_weapon_Rotten_Crystal_Spear.png",
+"rotten crystal staff":"8/80/ER_Icon_weapon_Rotten_Crystal_Staff.png",
+"rotten crystal sword":"8/86/ER_Icon_weapon_Rotten_Crystal_Sword.png",
+"rotten greataxe":"1/13/ER_Icon_weapon_Rotten_Greataxe.png",
+"rotten staff":"7/75/ER_Icon_weapon_Rotten_Staff.png",
+"royal greatsword":"b/b1/ER_Icon_weapon_Royal_Greatsword.png",
+"ruins greatsword":"b/bb/ER_Icon_weapon_Ruins_Greatsword.png",
+"rusted anchor":"6/68/ER_Icon_weapon_Rusted_Anchor.png",
+"sacred relic sword":"e/e1/ER_Icon_weapon_Sacred_Relic_Sword.png",
+"sacrificial axe":"5/57/ER_Icon_weapon_Sacrificial_Axe.png",
+"scavenger s curved sword":"d/dd/ER_Icon_weapon_Scavenger%27s_Curved_Sword.png",
+"scepter of the all knowing":"b/b4/ER_Icon_weapon_Scepter_of_the_All-Knowing.png",
+"scimitar":"1/1f/ER_Icon_weapon_Scimitar.png",
+"scorpion s stinger":"1/1a/ER_Icon_weapon_Scorpion%27s_Stinger.png",
+"scythe":"9/97/ER_Icon_weapon_Scythe.png",
+"sentry s torch":"8/89/ER_Icon_weapon_Sentry%27s_Torch.png",
+"serpent bow":"b/b5/ER_Icon_weapon_Serpent_Bow.png",
+"serpent flail":"7/70/ER_Icon_Weapon_Serpent_Flail.png",
+"serpent god s curved sword":"3/35/ER_Icon_weapon_Serpent-God%27s_Curved_Sword.png",
+"serpent hunter":"0/06/ER_Icon_weapon_Serpent-Hunter.png",
+"serpentbone blade":"7/7e/ER_Icon_weapon_Serpentbone_Blade.png",
+"shadow sunflower blossom":"a/ae/ER_Icon_Weapon_Shadow_Sunflower_Blossom.png",
+"shamshir":"7/7f/ER_Icon_weapon_Shamshir.png",
+"short spear":"b/b1/ER_Icon_weapon_Short_Spear.png",
+"short sword":"b/b2/ER_Icon_weapon_Short_Sword.png",
+"shortbow":"c/cf/ER_Icon_weapon_Shortbow.png",
+"shotel":"8/86/ER_Icon_weapon_Shotel.png",
+"siluria s tree":"c/c3/ER_Icon_weapon_Siluria%27s_Tree.png",
+"smithscript axe":"4/45/ER_Icon_Weapon_Smithscript_Axe.png",
+"smithscript cirque":"3/37/ER_Icon_Weapon_Smithscript_Cirque.png",
+"smithscript dagger":"f/f4/ER_Icon_Weapon_Smithscript_Dagger.png",
+"smithscript greathammer":"3/38/ER_Icon_Weapon_Smithscript_Greathammer.png",
+"smithscript spear":"b/b7/ER_Icon_Weapon_Smithscript_Spear.png",
+"soldier s crossbow":"4/44/ER_Icon_weapon_Soldier%27s_Crossbow.png",
+"spear":"7/72/ER_Icon_weapon_Spear.png",
+"spear of the impaler":"3/30/ER_Icon_Weapon_Spear_of_the_Impaler.png",
+"spiked caestus":"b/bf/ER_Icon_weapon_Spiked_Caestus.png",
+"spiked club":"d/d5/ER_Icon_weapon_Spiked_Club.png",
+"spiked spear":"4/45/ER_Icon_weapon_Spiked_Spear.png",
+"spiraltree seal":"8/85/ER_Icon_Weapon_Spiraltree_Seal.png",
+"spirit glaive":"e/ee/ER_Icon_Weapon_Spirit_Glaive.png",
+"spirit sword":"f/f5/ER_Icon_Weapon_Spirit_Sword.png",
+"spread crossbow":"e/ef/ER_Icon_Weapon_Spread_Crossbow.png",
+"st trina s torch":"c/cb/ER_Icon_weapon_St._Trina%27s_Torch.png",
+"staff of loss":"c/c8/ER_Icon_weapon_Staff_of_Loss.png",
+"staff of the avatar":"b/b4/ER_Icon_weapon_Staff_of_the_Avatar.png",
+"staff of the great beyond":"b/b3/ER_Icon_Weapon_Staff_of_the_Great_Beyond.png",
+"staff of the guilty":"4/46/ER_Icon_weapon_Staff_of_the_Guilty.png",
+"star fist":"a/a4/ER_Icon_weapon_Star_Fist.png",
+"star lined sword":"f/f3/ER_Icon_Weapon_Star-Lined_Sword.png",
+"starscourge greatsword":"d/da/ER_Icon_weapon_Starscourge_Greatsword.png",
+"steel wire torch":"9/9a/ER_Icon_weapon_Steel-Wire_Torch.png",
+"stone club":"b/b5/ER_Icon_weapon_Stone_Club.png",
+"stone sheathed sword":"a/ab/ER_Icon_Weapon_Stone-Sheathed_Sword.png",
+"stormhawk axe":"0/0b/ER_Icon_weapon_Stormhawk_Axe.png",
+"swift spear":"c/cd/ER_Icon_Weapon_Swift_Spear.png",
+"sword lance":"7/70/ER_Icon_Weapon_Sword_Lance.png",
+"sword of darkness":"5/50/ER_Icon_Weapon_Sword_of_Darkness.png",
+"sword of light":"0/0f/ER_Icon_Weapon_Sword_of_Light.png",
+"sword of milos":"8/8b/ER_Icon_weapon_Sword_of_Milos.png",
+"sword of night":"e/ee/ER_Icon_Weapon_Sword_of_Night.png",
+"sword of night and flame":"b/bc/ER_Icon_weapon_Sword_of_Night_and_Flame.png",
+"sword of st trina":"8/8a/ER_Icon_weapon_Sword_of_St_Trina.png",
+"thiollier s hidden needle":"c/c0/ER_Icon_Weapon_Thiollier%27s_Hidden_Needle.png",
+"thorned whip":"5/53/ER_Icon_weapon_Thorned_Whip.png",
+"tooth whip":"7/7f/ER_Icon_Weapon_Tooth_Whip.png",
+"torch":"7/70/ER_Icon_weapon_Torch.png",
+"torchpole":"b/ba/ER_Icon_weapon_Torchpole.png",
+"treespear":"9/90/ER_Icon_weapon_Treespear.png",
+"troll knight s sword":"4/48/ER_Icon_weapon_Troll_Knight%27s_Sword.png",
+"troll s golden sword":"0/00/ER_Icon_weapon_Troll%27s_Golden_Sword.png",
+"troll s hammer":"3/34/ER_Icon_weapon_Troll%27s_Hammer.png",
+"twinblade":"8/85/ER_Icon_weapon_Twinblade.png",
+"twinned knight swords":"0/05/ER_Icon_weapon_Twinned_Knight_Swords.png",
+"uchigatana":"b/b3/ER_Icon_weapon_Uchigatana.png",
+"urumi":"3/32/ER_Icon_weapon_Urumi.png",
+"varre s bouquet":"6/6d/ER_Icon_weapon_Varre%27s_Bouquet.png",
+"venomous fang":"1/17/ER_Icon_weapon_Venomous_Fang.png",
+"veteran s prosthesis":"b/bc/ER_Icon_weapon_Veteran%27s_Prosthesis.png",
+"vulgar militia saw":"c/cf/ER_Icon_weapon_Vulgar_Militia_Saw.png",
+"vulgar militia shotel":"9/9f/ER_Icon_weapon_Vulgar_Militia_Shotel.png",
+"vyke s war spear":"7/7f/ER_Icon_weapon_Vyke%27s_War_Spear.png",
+"wakizashi":"7/70/ER_Icon_weapon_Wakizashi.png",
+"warhawk s talon":"5/53/ER_Icon_weapon_Warhawk%27s_Talon.png",
+"warped axe":"7/70/ER_Icon_weapon_Warped_Axe.png",
+"warpick":"0/07/ER_Icon_weapon_Warpick.png",
+"watchdog s greatsword":"6/67/ER_Icon_weapon_Watchdog%27s_Greatsword.png",
+"watchdog s staff":"c/c2/ER_Icon_weapon_Watchdog%27s_Staff.png",
+"weathered straight sword":"8/8c/ER_Icon_weapon_Weathered_Straight_Sword.png",
+"whip":"7/76/ER_Icon_weapon_Whip.png",
+"wing of astel":"6/65/ER_Icon_weapon_Wing_of_Astel.png",
+"winged greathorn":"d/d1/ER_Icon_weapon_Winged_Greathorn.png",
+"winged scythe":"d/d3/ER_Icon_weapon_Winged_Scythe.png",
+"zamor curved sword":"6/67/ER_Icon_weapon_Zamor_Curved_Sword.png",
+"zweihander":"9/9c/ER_Icon_weapon_Zweihander.png"
+};
+</script>
+<script>
 /* Visitor tally: counted once per browser, shown at the very bottom of the page. */
 (function () {
   var box = document.getElementById("visitCount");
@@ -10842,5 +11377,43 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     .catch(function () {});
 })();
 </script>
+
+<style>
+  /* The exact armament the build carries, stood upright on a dark pane of
+     glass over the painting. */
+  .tcard-arm {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 31%;
+    overflow: hidden;
+    border-left: 1px solid rgba(201, 169, 95, 0.55);
+    background: linear-gradient(90deg, rgba(10, 8, 6, 0.3), rgba(10, 8, 6, 0.94) 24%);
+    -webkit-backdrop-filter: blur(7px) saturate(0.9);
+    backdrop-filter: blur(7px) saturate(0.9);
+  }
+
+  .tcard-arm[hidden] { display: none; }
+
+  .tcard-arm::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 46%, var(--edge, #e8edf5), transparent 70%);
+    opacity: 0.26;
+  }
+
+  .tcard-arm img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    max-width: none;
+    transform: translate(-50%, -50%) rotate(135deg);
+    filter: brightness(1.12) contrast(1.04) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.85));
+    pointer-events: none;
+  }
+</style>
 </body>
 </html>
