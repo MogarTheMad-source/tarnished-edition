@@ -2335,6 +2335,32 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
     .modal-list { flex: 1 1 auto; }
     .db-head h2 { font-size: 22px; }
   }
+  /* The armour's colour washes over the painting, so a green set reads green
+     and a pale one reads pale. */
+  .tcard-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.5;
+    mix-blend-mode: soft-light;
+    background: var(--wash, transparent);
+  }
+
+  .tcard-art[data-kind="leather-heavy"] { background-image: url("assets/card-leather-heavy.webp"); }
+  .tcard-art[data-kind="leather-blade"] { background-image: url("assets/card-leather-blade.webp"); }
+  .tcard-art[data-kind="leather-staff"] { background-image: url("assets/card-leather-staff.webp"); }
+  .tcard-art[data-kind="leather-seal"] { background-image: url("assets/card-leather-seal.webp"); }
+  .tcard-art[data-kind="leather-bow"] { background-image: url("assets/card-leather-bow.webp"); }
+  .tcard-art[data-kind="leather-fist"] { background-image: url("assets/card-leather-fist.webp"); }
+  .tcard-art[data-kind="robe-heavy"] { background-image: url("assets/card-robe-heavy.webp"); }
+  .tcard-art[data-kind="robe-blade"] { background-image: url("assets/card-robe-blade.webp"); }
+  .tcard-art[data-kind="robe-staff"] { background-image: url("assets/card-robe-staff.webp"); }
+  .tcard-art[data-kind="robe-seal"] { background-image: url("assets/card-robe-seal.webp"); }
+  .tcard-art[data-kind="robe-bow"] { background-image: url("assets/card-robe-bow.webp"); }
+  .tcard-art[data-kind="robe-fist"] { background-image: url("assets/card-robe-fist.webp"); }
+
 </style>
 </head>
 <body>
@@ -9482,9 +9508,22 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     staff: "staff", seal: "seal", bow: "bow"
   };
 
-  function cardArtKind(item, spells) {
-    if (item) return CARD_ART[cardWeaponKind(item)] || "blade";
-    return spells && spells.length ? "staff" : "fist";
+  /* ...and how the Tarnished is dressed, taken from the armour they wear. */
+  var CARD_DRESS = {
+    plate: "plate", mail: "plate", scale: "plate", shield: "plate",
+    leather: "leather", feather: "leather", robe: "robe"
+  };
+
+  function cardDress(chest) {
+    return chest ? (CARD_DRESS[gearPalette(chest.n).style] || "plate") : "leather";
+  }
+
+  function cardArtKind(item, spells, chest) {
+    var weapon = item ? (CARD_ART[cardWeaponKind(item)] || "blade")
+      : spells && spells.length ? "staff" : "fist";
+    var dress = cardDress(chest);
+    // Steel plate is the original set of paintings, so it keeps their names.
+    return dress === "plate" ? weapon : dress + "-" + weapon;
   }
 
   function cardAffinity(key) {
@@ -9541,6 +9580,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var vitals = vitalsFor(state.stats, state.rune, state.runeActive);
     var main = resolve(state.slots.rh1);
     var off = resolve(state.slots.lh1);
+    var chest = resolve(state.slots.chest);
     var key = main ? "rh1" : off ? "lh1" : null;
     var shown = key ? resolve(state.slots[key]) : null;
     var isShield = shown ? String(shown.c || "").toLowerCase().indexOf("shield") !== -1 : false;
@@ -9554,10 +9594,12 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       if (info) hit = damageFor(info).total;
     }
 
-    var kind = cardArtKind(shown, state.spells);
+    var kind = cardArtKind(shown, state.spells, chest);
     art.dataset.kind = kind;
     card.dataset.kind = kind;
     card.style.setProperty("--edge", cardEdge(affinity));
+    // The armour's own colour, softened, washes over the painting.
+    card.style.setProperty("--wash", chest ? cardMix(gearPalette(chest.n).main, "#8a8a8a", 0.35) : "#6a5a45");
 
     document.getElementById("cardLevelTop").textContent = level;
     document.getElementById("cardClass").textContent = state.cls;
@@ -9593,7 +9635,6 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
     // The gear rail beside the card.
     var head = resolve(state.slots.head);
-    var chest = resolve(state.slots.chest);
     var arms = resolve(state.slots.arms);
     var legs = resolve(state.slots.legs);
     var rune = activeRune();
@@ -9745,6 +9786,16 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       var dw = art.naturalWidth * scale;
       var dh = art.naturalHeight * scale;
       ctx.drawImage(art, artBox.x + (artBox.w - dw) / 2, artBox.y + (artBox.h - dh) * 0.2, dw, dh);
+    }
+    // The same armour wash the card shows, so the saved picture matches.
+    var wash = (card.style.getPropertyValue("--wash") || "").trim();
+    if (wash) {
+      ctx.save();
+      ctx.globalCompositeOperation = "soft-light";
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = wash;
+      ctx.fillRect(artBox.x, artBox.y, artBox.w, artBox.h);
+      ctx.restore();
     }
     var fade = ctx.createLinearGradient(0, artBox.y, 0, artBox.y + artBox.h);
     fade.addColorStop(0, "rgba(12,10,8,0)");
