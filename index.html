@@ -764,6 +764,16 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
   }
   .random-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .random-line .mini-field input { width: 62px; }
+  .random-line .mini-field select {
+    background: var(--panel-2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    color: var(--text);
+    font: inherit;
+    font-size: 10.5px;
+    padding: 2px 3px;
+  }
+  .random-line .mini-field select:focus { outline: none; border-color: var(--gold); }
   .random-line .btn { padding: 6px 7px; }
   .random-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
   .random-actions .btn { white-space: nowrap; }
@@ -2220,6 +2230,7 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
     .random-line .btn { min-height: 44px; }
     .mini-field { font-size: 11.5px; }
     .random-line .mini-field input { width: 72px; min-height: 44px; font-size: 16px; }
+    .random-line .mini-field select { min-height: 44px; font-size: 16px; }
     .quickstart .btn { min-height: 44px; }
     #dmgMv, #dmgDef, #dmgNeg { min-height: 44px; font-size: 16px; width: 64px; }
     /* The collapsible headings are a tap target too, so give the text room. */
@@ -2638,13 +2649,23 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
               <label class="mini-field">Random build level
                 <input id="randomLevel" type="number" min="1" max="713" step="1" value="150" aria-label="Level for the random build" />
               </label>
+              <label class="mini-field" title="Which stat God Tier builds around. Any lets it choose one of the five.">God Tier stat
+                <select id="godStat" aria-label="Stat God Tier builds around">
+                  <option value="">Any (random)</option>
+                  <option value="strength">Strength</option>
+                  <option value="dexterity">Dexterity</option>
+                  <option value="intelligence">Intelligence</option>
+                  <option value="faith">Faith</option>
+                  <option value="arcane">Arcane</option>
+                </select>
+              </label>
               <div class="random-actions">
                 <button class="btn" id="btnRandom" type="button" title="Roll a class, stats and gear the build can really use">Viable build</button>
                 <button class="btn madness" id="btnMadness" type="button" title="Roll anything at all: no stat, weight or requirement rules">Madness</button>
                 <button class="btn god" id="btnGod" type="button" title="The best build this sheet can make: soft-capped stats, the strongest weapon at full upgrade, the best affinity and armour packed to a medium roll">God Tier</button>
               </div>
             </div>
-            <div class="rune-foot"><b>Viable build</b> rolls a class, stats and gear it can actually use. <b>Madness</b> throws the rules out: any stats, any gear, any spells, no matter the requirements or weight. <b>God Tier</b> holds nothing back: the class that wastes the fewest points, stats at their soft caps, the hardest-hitting weapon maxed out with its best affinity, and armour, talismans, buffs and blessings pushed as far as they go. This level belongs to the randomizer only, and your own build stays as it is until you roll.</div>
+            <div class="rune-foot"><b>Viable build</b> rolls a class, stats and gear it can actually use. <b>Madness</b> throws the rules out: any stats, any gear, any spells, no matter the requirements or weight. <b>God Tier</b> holds nothing back: the class that wastes the fewest points, stats at their soft caps, the hardest-hitting weapon maxed out with its best affinity, and armour, talismans, buffs and blessings pushed as far as they go. The <b>God Tier stat</b> beside the level decides what it builds around; leave it on <b>Any</b> and it picks one of the five itself. This level belongs to the randomizer only, and your own build stays as it is until you roll.</div>
           </div>
           <details class="about">
             <summary>About the classes and the two packs</summary>
@@ -7908,6 +7929,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   var btnMadness = document.getElementById("btnMadness");
   var btnGod = document.getElementById("btnGod");
+  var godStat = document.getElementById("godStat");
   if (btnRandom) btnRandom.addEventListener("click", function () { rollRandomBuild(false); });
   if (btnMadness) btnMadness.addEventListener("click", function () { rollRandomBuild(true); });
   if (btnGod) btnGod.addEventListener("click", function () { rollGodTier(); });
@@ -7960,6 +7982,13 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       "Godfrey Icon", "Dragoncrest Greatshield Talisman", "Erdtree's Favor +2",
       "Carian Filigreed Crest", "Ritual Sword Talisman"]
   };
+
+  // The stat picker beside the level fixes the plan; left on Any, God Tier
+  // chooses one of the five by itself, exactly as it always did.
+  function godPlanFor(lead) {
+    var chosen = GOD_PLANS.filter(function (plan) { return plan.lead === lead; })[0];
+    return chosen || pickOne(GOD_PLANS);
+  }
 
   var GOD_SCALING_KEY = { strength: "Str", dexterity: "Dex", intelligence: "Int", faith: "Fai", arcane: "Arc" };
   var GOD_GRADE = { S: 5, A: 4, B: 3, C: 2, D: 1, E: 0.5 };
@@ -8249,7 +8278,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   function rollGodTier() {
     if (!randomLevel) return;
     var target = Math.max(1, Math.min(713, Math.round(num(randomLevel.value)) || 150));
-    var plan = pickOne(GOD_PLANS);
+    var plan = godPlanFor(godStat ? godStat.value : "");
     var cls = godClassFor(plan);
     var budget = Math.max(0, target + 79 - statSum(cls.stats));
 
