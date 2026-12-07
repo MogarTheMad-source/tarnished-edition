@@ -10720,7 +10720,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
         steel.width = iw;
         steel.height = ih;
         var sc = steel.getContext("2d");
-        sc.filter = "blur(0.6px) saturate(0.86) contrast(1.05) brightness(0.97)";
+        sc.filter = "blur(0.6px) saturate(0.88) contrast(1.04) brightness(1.02)";
         sc.drawImage(handEl, 0, 0, iw, ih);
         sc.filter = "none";
         sc.globalCompositeOperation = "source-atop";
@@ -10736,8 +10736,8 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
         sheen.addColorStop(0, "rgba(255, 240, 210, 0.34)");
         sheen.addColorStop(0.18, "rgba(255, 232, 196, 0.12)");
         sheen.addColorStop(0.42, "rgba(70, 84, 104, 0.06)");
-        sheen.addColorStop(0.78, "rgba(8, 12, 20, 0.22)");
-        sheen.addColorStop(1, "rgba(4, 6, 10, 0.4)");
+        sheen.addColorStop(0.78, "rgba(8, 12, 20, 0.12)");
+        sheen.addColorStop(1, "rgba(4, 6, 10, 0.28)");
         sc.fillStyle = sheen;
         sc.fillRect(0, 0, iw, ih);
         ctx.save();
@@ -11630,7 +11630,7 @@ window.ER_CARD_WEAPONS={
     z-index: 3;
     max-width: none;
     pointer-events: none;
-    filter: blur(0.35px) saturate(0.88) contrast(1.04) brightness(0.96) drop-shadow(0 0 7px rgba(0, 0, 0, 0.85)) drop-shadow(0 5px 14px rgba(0, 0, 0, 0.55));
+    filter: blur(0.35px) saturate(0.9) contrast(1.03) brightness(1.02) drop-shadow(0 0 7px rgba(0, 0, 0, 0.85)) drop-shadow(0 5px 14px rgba(0, 0, 0, 0.55));
   }
 
   .tcard-weapon img {
@@ -11645,7 +11645,7 @@ window.ER_CARD_WEAPONS={
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(160deg, rgba(255, 240, 210, 0.42) 0%, rgba(255, 232, 196, 0.16) 18%, rgba(70, 84, 104, 0.1) 44%, rgba(8, 12, 20, 0.26) 78%, rgba(4, 6, 10, 0.46) 100%),
+      linear-gradient(160deg, rgba(255, 240, 210, 0.42) 0%, rgba(255, 232, 196, 0.16) 18%, rgba(70, 84, 104, 0.08) 44%, rgba(8, 12, 20, 0.14) 78%, rgba(4, 6, 10, 0.32) 100%),
       linear-gradient(102deg, rgba(255, 208, 146, 0.3) 0%, rgba(150, 168, 190, 0.16) 52%, rgba(18, 26, 40, 0.3) 100%);
     mix-blend-mode: soft-light;
     -webkit-mask-image: var(--hand-mask, none);
