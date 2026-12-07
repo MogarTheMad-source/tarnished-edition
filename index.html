@@ -10143,6 +10143,19 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return "sword";
   }
 
+  /* Not every armament is pictured as a blade. A fist, a claw, a shield or a
+     coiled whip is drawn as a compact object, so stretching one to the painted
+     blade's length turns it into a giant prop lying across the chest. Those
+     keep the frame beside the portrait; hafted weapons still go in the hand. */
+  function cardHandFits(item) {
+    if (!item) return false;
+    var c = String(item.c || "").toLowerCase();
+    return !(c.indexOf("claw") !== -1 || c.indexOf("fist") !== -1 ||
+      c.indexOf("hand-to-hand") !== -1 || c.indexOf("shield") !== -1 ||
+      c.indexOf("perfume") !== -1 || c.indexOf("whip") !== -1 ||
+      c.indexOf("backhand") !== -1 || c.indexOf("throwing blade") !== -1);
+  }
+
   /* Which painted key visual a build gets: the kind of armament in hand, or the
      magic it carries when it fights empty-handed. */
   var CARD_ART = {
@@ -10384,10 +10397,10 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     art.dataset.legs = legs ? gearPalette(legs.n).main : "";
     dyeCardArt(kind, chest, head, legs);
 
-    // The exact armament: a blade goes into the painting's own hand, anything
-    // else stands in the frame beside the portrait.
+    // The exact armament: a hafted weapon goes into the painting's own hand, a
+    // fist, claw or other compact weapon stands in the frame beside it.
     var weaponSrc = shown ? cardWeaponImage(shown.n) : "";
-    var inHand = !!(weaponSrc && cardHandRig(kind));
+    var inHand = !!(weaponSrc && cardHandRig(kind) && cardHandFits(shown));
     var handImg = document.getElementById("cardWeapon");
     var handWrap = document.getElementById("cardWeaponWrap");
     var gripEl = document.getElementById("cardGrip");
@@ -10453,7 +10466,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     // Screen readers get the same card the picture shows.
     card.setAttribute("aria-label", "Card of " + (state.name || "Unnamed Tarnished") +
       ", level " + level + " " + state.cls + ". " +
-      (shown ? shown.n + " in hand. " : "") +
+      (shown ? shown.n + (inHand ? " in hand. " : " in the weapon frame. ") : "") +
       "HP " + vitals.hp + ", FP " + vitals.fp + ", stamina " + vitals.sta +
       (hit == null ? "." : ", about " + hit + " damage per hit."));
 
