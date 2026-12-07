@@ -2942,7 +2942,7 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></svg>
           Save card to photos
         </button>
-        <div class="card-note">The art follows the armament in your right hand — big weapon, blade, bow, or a staff or seal for magic. Change anything in the Builder and the card redraws.</div>
+        <div class="card-note">The art wears the armour you have equipped — its metal, cloth and colours, piece by piece — with the armament in your right hand. Change anything in the Builder and the card redraws.</div>
       </section>
       <section class="panel">
         <h2>On the card <span class="hint">live</span></h2>
@@ -10005,6 +10005,141 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     return dress === "plate" ? weapon : dress + "-" + weapon;
   }
 
+  /* The painting is dyed with the armour actually worn: the chest gives the
+     metal and the cloth their colour, the helm lends its own colour to the
+     head and the greaves to the legs. Skin and gold trim keep their own, so
+     the Tarnished still has a face and the halo still burns gold. */
+  var CARD_DYE_CACHE = Object.create(null);
+  var CARD_DYE_KEYS = [];
+  var cardDyeToken = 0;
+
+  function cardDyeRgb(pal) {
+    return {
+      main: cardHexRgb(pal.main), dark: cardHexRgb(pal.dark), light: cardHexRgb(pal.light),
+      cloth: cardHexRgb(pal.cloth || pal.main), clothDark: cardHexRgb(pal.clothDark || pal.dark)
+    };
+  }
+
+  function cardDyeMix(a, b, t) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+
+  function cardDyeShade(pal, lum) {
+    if (lum < 0.3) return cardDyeMix(pal.dark, pal.main, lum / 0.3);
+    if (lum < 0.7) return cardDyeMix(pal.main, pal.light, (lum - 0.3) / 0.4);
+    return cardDyeMix(pal.light, [255, 255, 255], (lum - 0.7) / 0.3);
+  }
+
+  function cardDyeCloth(pal, lum) {
+    if (lum < 0.5) return cardDyeMix(pal.clothDark, pal.cloth, lum / 0.5);
+    return cardDyeMix(pal.cloth, cardDyeMix(pal.cloth, [255, 255, 255], 0.35), (lum - 0.5) / 0.5);
+  }
+
+  function cardDyeHue(r, g, b) {
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    if (!d) return -1;
+    var h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h *= 60;
+    return h < 0 ? h + 360 : h;
+  }
+
+  function cardDyeSupported() {
+    return typeof window !== "undefined" && typeof window.CanvasRenderingContext2D !== "undefined" &&
+      typeof document !== "undefined" && !!document.createElement("canvas");
+  }
+
+  function cardDyePicture(img, base, helm, greaves) {
+    var W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+    if (!W || !H) return "";
+    var canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return "";
+    ctx.drawImage(img, 0, 0, W, H);
+    var data;
+    try { data = ctx.getImageData(0, 0, W, H); } catch (err) { return ""; }
+    var p = data.data;
+    var add = function (target, rgb, weight) {
+      target[0] += rgb[0] * weight;
+      target[1] += rgb[1] * weight;
+      target[2] += rgb[2] * weight;
+    };
+    for (var y = 0; y < H; y++) {
+      var ny = (y + 0.5) / H;
+      var headBand = ny < 0.42 ? (1 - ny / 0.42) * 0.6 : 0;
+      var legBand = ny > 0.8 ? ((ny - 0.8) / 0.2) * 0.5 : 0;
+      for (var x = 0; x < W; x++) {
+        var i = (y * W + x) * 4;
+        var r = p[i], g = p[i + 1], b = p[i + 2];
+        var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        if (lum < 0.13) continue;
+        var max = Math.max(r, g, b), min = Math.min(r, g, b);
+        var sat = max ? (max - min) / max : 0;
+        var hue = cardDyeHue(r, g, b);
+        // A face and the gold of the halo, trim and eyes are not armour.
+        if (hue >= 4 && hue <= 45 && sat > 0.05 && lum > 0.3) continue;
+        if (hue >= 35 && hue <= 60 && sat > 0.28) continue;
+        var nx = (x + 0.5) / W;
+        var wHead = helm ? headBand * Math.max(0, 1 - Math.abs(nx - 0.5) / 0.36) : 0;
+        var wLegs = greaves ? legBand * Math.max(0, 1 - Math.abs(nx - 0.5) / 0.55) : 0;
+        var wBase = Math.max(0, 1 - wHead - wLegs);
+        var main = [0, 0, 0], dark = [0, 0, 0], light = [0, 0, 0],
+          cloth = [0, 0, 0], clothDark = [0, 0, 0];
+        add(main, base.main, wBase); add(dark, base.dark, wBase); add(light, base.light, wBase);
+        add(cloth, base.cloth, wBase); add(clothDark, base.clothDark, wBase);
+        if (wHead) {
+          add(main, helm.main, wHead); add(dark, helm.dark, wHead); add(light, helm.light, wHead);
+          add(cloth, helm.cloth, wHead); add(clothDark, helm.clothDark, wHead);
+        }
+        if (wLegs) {
+          add(main, greaves.main, wLegs); add(dark, greaves.dark, wLegs); add(light, greaves.light, wLegs);
+          add(cloth, greaves.cloth, wLegs); add(clothDark, greaves.clothDark, wLegs);
+        }
+        var pal = { main: main, dark: dark, light: light, cloth: cloth, clothDark: clothDark };
+        var target = sat > 0.32 ? cardDyeCloth(pal, lum) : cardDyeShade(pal, lum);
+        var strength = 0.9 * (0.5 + 0.5 * Math.min(1, lum * 1.7));
+        p[i] = r + (target[0] - r) * strength;
+        p[i + 1] = g + (target[1] - g) * strength;
+        p[i + 2] = b + (target[2] - b) * strength;
+      }
+    }
+    ctx.putImageData(data, 0, 0);
+    try { return canvas.toDataURL("image/jpeg", 0.92); } catch (err) { return ""; }
+  }
+
+  function dyeCardArt(kind, chest, head, legs) {
+    var art = document.getElementById("cardArt");
+    if (!art) return;
+    var key = chest ? kind + "|" + chest.n + "|" + (head ? head.n : "") + "|" + (legs ? legs.n : "") : "";
+    if (art.dataset.dye === key) return;
+    art.dataset.dye = key;
+    // A new set starts from the plain painting until its dye is ready.
+    art.style.backgroundImage = "";
+    if (!key || !cardDyeSupported()) return;
+    if (CARD_DYE_CACHE[key]) {
+      art.style.backgroundImage = 'url("' + CARD_DYE_CACHE[key] + '")';
+      return;
+    }
+    var token = ++cardDyeToken;
+    var src = cardArtSource();
+    if (!src) return;
+    var base = cardDyeRgb(gearPalette(chest.n));
+    var helm = head ? cardDyeRgb(gearPalette(head.n)) : null;
+    var greaves = legs ? cardDyeRgb(gearPalette(legs.n)) : null;
+    var img = new Image();
+    img.onload = function () {
+      if (token !== cardDyeToken || art.dataset.dye !== key) return;
+      var url = cardDyePicture(img, base, helm, greaves);
+      if (!url) return;
+      CARD_DYE_CACHE[key] = url;
+      CARD_DYE_KEYS.push(key);
+      if (CARD_DYE_KEYS.length > 24) delete CARD_DYE_CACHE[CARD_DYE_KEYS.shift()];
+      art.style.backgroundImage = 'url("' + url + '")';
+    };
+    img.src = src;
+  }
+
   function cardAffinity(key) {
     var affinity = state.aff && state.aff[key];
     return affinity && affinity !== "Standard" ? affinity : "Standard";
@@ -10060,6 +10195,9 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var main = resolve(state.slots.rh1);
     var off = resolve(state.slots.lh1);
     var chest = resolve(state.slots.chest);
+    var head = resolve(state.slots.head);
+    var arms = resolve(state.slots.arms);
+    var legs = resolve(state.slots.legs);
     var key = main ? "rh1" : off ? "lh1" : null;
     var shown = key ? resolve(state.slots[key]) : null;
     var isShield = shown ? String(shown.c || "").toLowerCase().indexOf("shield") !== -1 : false;
@@ -10076,6 +10214,11 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var kind = cardArtKind(shown, state.spells, chest);
     art.dataset.kind = kind;
     card.dataset.kind = kind;
+    // The worn set's own colours are reported on the art, then painted in.
+    art.dataset.palette = chest ? gearPalette(chest.n).main : "";
+    art.dataset.helm = head ? gearPalette(head.n).main : "";
+    art.dataset.legs = legs ? gearPalette(legs.n).main : "";
+    dyeCardArt(kind, chest, head, legs);
     card.style.setProperty("--edge", cardEdge(affinity));
     // The armour's own colour, softened, washes over the painting.
     card.style.setProperty("--wash", chest ? cardMix(gearPalette(chest.n).main, "#8a8a8a", 0.35) : "#6a5a45");
@@ -10113,9 +10256,6 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       (hit == null ? "." : ", about " + hit + " damage per hit."));
 
     // The gear rail beside the card.
-    var head = resolve(state.slots.head);
-    var arms = resolve(state.slots.arms);
-    var legs = resolve(state.slots.legs);
     var rune = activeRune();
     var chosenRune = greatRuneByName(state.rune);
     var html = "";
