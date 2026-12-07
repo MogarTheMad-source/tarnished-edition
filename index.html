@@ -1368,6 +1368,22 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
 
   .page-foot p { margin: 0; font-size: 11.5px; color: var(--dim); }
 
+  .visit-count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .visit-count[hidden] { display: none; }
+
+  .visit-count strong { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+
+  .visit-label { letter-spacing: 0.02em; }
+
   .donate-btn {
     display: inline-flex;
     align-items: baseline;
@@ -2711,6 +2727,10 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
     Donate via Cash App
     <span class="donate-tag">$austinshamblin</span>
   </a>
+  <span class="visit-count" id="visitCount" hidden>
+    <strong id="visitNum">0</strong>
+    <span class="visit-label">Tarnished visited</span>
+  </span>
 </footer>
 
 <div class="toast" id="toast"></div>
@@ -11704,6 +11724,28 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   if ("serviceWorker" in navigator && window.location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(function () { /* not installable, no harm */ });
   }
+})();
+</script>
+<script>
+/* Visitor tally: counted once per browser, shown at the very bottom of the page. */
+(function () {
+  var box = document.getElementById("visitCount");
+  var num = document.getElementById("visitNum");
+  if (!box || !num || !window.fetch) return;
+  var SEEN = "te_visited_v1";
+  var API = "https://abacus.jasoncameron.dev/";
+  var COUNTER = "tarnished-edition/tarnished";
+  var seen = true;
+  try { seen = localStorage.getItem(SEEN) === "1"; } catch (e) { seen = true; }
+  fetch(API + (seen ? "get/" : "hit/") + COUNTER, { cache: "no-store" })
+    .then(function (res) { return res.ok ? res.json() : null; })
+    .then(function (data) {
+      if (!data || typeof data.value !== "number") return;
+      num.textContent = data.value.toLocaleString();
+      box.hidden = false;
+      if (!seen) { try { localStorage.setItem(SEEN, "1"); } catch (e) {} seen = true; }
+    })
+    .catch(function () {});
 })();
 </script>
 </body>
