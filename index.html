@@ -2933,7 +2933,11 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
               <div class="tcard-arm" id="cardArm" hidden>
                 <img id="cardArmImg" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
               </div>
-              <img id="cardWeapon" class="tcard-weapon" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" hidden />
+              <div class="tcard-weapon" id="cardWeaponWrap" hidden>
+                <img id="cardWeapon" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
+                <span class="tcard-weapon-tint"></span>
+              </div>
+              <div class="tcard-grip" id="cardGrip" hidden></div>
             </div>
             <div class="tcard-body">
               <h3 class="tcard-name" id="cardName">Unnamed Tarnished</h3>
@@ -6048,29 +6052,75 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
   /* Where each painting holds its weapon: the grip at the hand and the tip at
      the far end of the painted blade, as fractions of the painting itself. */
   var CARD_HAND = {
-    heavy: { w: 360, h: 450, grip: [0.218, 0.304], tip: [0.936, 0.055] },
-    blade: { w: 360, h: 450, grip: [0.798, 0.681], tip: [0.191, 0.404] },
+    heavy: { w: 360, h: 450, grip: [0.218, 0.304], tip: [0.912, 0.098] },
+    blade: { w: 360, h: 450, grip: [0.798, 0.675], tip: [0.191, 0.398] },
     "leather-heavy": { w: 260, h: 325, grip: [0.19, 0.425], tip: [0.85, 0.075] },
     "robe-heavy": { w: 260, h: 325, grip: [0.185, 0.41], tip: [0.97, 0.02] },
     "leather-blade": { w: 260, h: 325, grip: [0.33, 0.545], tip: [0.97, 0.98] },
     "robe-blade": { w: 260, h: 325, grip: [0.355, 0.495], tip: [0.875, 0.99] }
   };
 
-  /* The game's weapon icons all lie on the same diagonal: hilt in the upper
-     right corner, tip in the lower left. */
-  var CARD_HAND_GRIP = [0.85, 0.15];
-  var CARD_HAND_TIP = [0.05, 0.96];
-
   function cardHandRig(kind) {
     return CARD_HAND[kind] || null;
+  }
+
+  /* Where an icon's own weapon actually begins and ends. Every icon is drawn
+     on a slightly different diagonal, so the picture's box corners are a bad
+     guess; the mask is measured once and the two farthest points of the
+     weapon become its grip and tip. The game draws hilts to the upper right,
+     which tells the blade from the handle. */
+  var CARD_ICON_GEOM = Object.create(null);
+
+  function cardIconGeometry(img) {
+    var src = img.currentSrc || img.src || "";
+    if (!src || !img.naturalWidth) return null;
+    if (CARD_ICON_GEOM[src]) return CARD_ICON_GEOM[src];
+    try {
+      var side = 64;
+      var canvas = document.createElement("canvas");
+      canvas.width = side;
+      canvas.height = side;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      ctx.drawImage(img, 0, 0, side, side);
+      var data = ctx.getImageData(0, 0, side, side).data;
+      var pts = [];
+      for (var y = 0; y < side; y += 2) {
+        for (var x = 0; x < side; x += 2) {
+          if (data[(y * side + x) * 4 + 3] > 40) pts.push([x / side, y / side]);
+        }
+      }
+      if (pts.length < 4) return null;
+      var best = -1;
+      var a = pts[0];
+      var b = pts[0];
+      for (var i = 0; i < pts.length; i++) {
+        for (var j = i + 1; j < pts.length; j++) {
+          var dx = pts[i][0] - pts[j][0];
+          var dy = pts[i][1] - pts[j][1];
+          var d = dx * dx + dy * dy;
+          if (d > best) {
+            best = d;
+            a = pts[i];
+            b = pts[j];
+          }
+        }
+      }
+      var geom = a[0] - a[1] >= b[0] - b[1] ? { grip: a, tip: b } : { grip: b, tip: a };
+      CARD_ICON_GEOM[src] = geom;
+      return geom;
+    } catch (err) {
+      return null;
+    }
   }
 
   /* The exact weapon, turned and sized to lie along the painting's blade. */
   function cardHandBox() {
     var art = document.getElementById("cardArt");
     var img = document.getElementById("cardWeapon");
+    var wrap = document.getElementById("cardWeaponWrap");
     var rig = art ? cardHandRig(art.dataset.kind) : null;
-    if (!art || !img || !rig || img.hidden) return null;
+    if (!art || !img || !wrap || !rig || wrap.hidden) return null;
     var natW = img.naturalWidth || 0;
     var natH = img.naturalHeight || 0;
     if (!natW || !natH) return null;
@@ -6086,41 +6136,60 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var ty = oy + rig.tip[1] * rig.h * s;
     var len = Math.sqrt(Math.pow(tx - gx, 2) + Math.pow(ty - gy, 2));
     if (!len) return null;
-    var iconX = (CARD_HAND_TIP[0] - CARD_HAND_GRIP[0]) * natW;
-    var iconY = (CARD_HAND_TIP[1] - CARD_HAND_GRIP[1]) * natH;
+    // If the picture cannot be measured (a browser that hides its pixels),
+    // the icons' usual diagonal still puts the weapon in the hand.
+    var geom = cardIconGeometry(img) || { grip: [0.85, 0.15], tip: [0.05, 0.96] };
+    var iconX = (geom.tip[0] - geom.grip[0]) * natW;
+    var iconY = (geom.tip[1] - geom.grip[1]) * natH;
     var iconLen = Math.sqrt(iconX * iconX + iconY * iconY);
     if (!iconLen) return null;
-    var k = len / iconLen;
+    var k = (len / iconLen) * 1.03;
     return {
       x: gx,
       y: gy,
       w: natW * k,
       h: natH * k,
-      gripX: CARD_HAND_GRIP[0] * natW * k,
-      gripY: CARD_HAND_GRIP[1] * natH * k,
+      gripX: geom.grip[0] * natW * k,
+      gripY: geom.grip[1] * natH * k,
       angle: Math.atan2(ty - gy, tx - gx) - Math.atan2(iconY, iconX)
     };
   }
 
   function layoutCardHand() {
+    var wrap = document.getElementById("cardWeaponWrap");
     var img = document.getElementById("cardWeapon");
-    if (!img) return;
+    var grip = document.getElementById("cardGrip");
+    var art = document.getElementById("cardArt");
+    if (!wrap) return;
     var box = cardHandBox();
-    if (!box) {
-      img.style.width = "";
-      img.style.height = "";
-      img.style.left = "";
-      img.style.top = "";
-      img.style.transformOrigin = "";
-      img.style.transform = "";
+    if (!box || !art) {
+      wrap.style.width = "";
+      wrap.style.height = "";
+      wrap.style.left = "";
+      wrap.style.top = "";
+      wrap.style.transformOrigin = "";
+      wrap.style.transform = "";
       return;
     }
-    img.style.width = box.w + "px";
-    img.style.height = box.h + "px";
-    img.style.left = (box.x - box.gripX) + "px";
-    img.style.top = (box.y - box.gripY) + "px";
-    img.style.transformOrigin = box.gripX + "px " + box.gripY + "px";
-    img.style.transform = "rotate(" + (box.angle * 180 / Math.PI) + "deg)";
+    wrap.style.width = box.w + "px";
+    wrap.style.height = box.h + "px";
+    wrap.style.left = (box.x - box.gripX) + "px";
+    wrap.style.top = (box.y - box.gripY) + "px";
+    wrap.style.transformOrigin = box.gripX + "px " + box.gripY + "px";
+    wrap.style.transform = "rotate(" + (box.angle * 180 / Math.PI) + "deg)";
+    // The tint is cut to the weapon's own shape, and the painted fist is
+    // brought back over the grip with a soft edge, so the fingers close on it.
+    if (img && img.currentSrc) {
+      wrap.style.setProperty("--hand-mask", 'url("' + img.currentSrc + '")');
+    }
+    if (grip) {
+      var reach = Math.max(12, art.clientWidth * 0.088);
+      var soft = Math.round(reach * 0.52) + "px";
+      var edge = Math.round(reach) + "px";
+      var circle = "radial-gradient(circle at " + box.x.toFixed(1) + "px " + box.y.toFixed(1) + "px, #000 " + soft + ", rgba(0,0,0,0) " + edge + ")";
+      grip.style.webkitMaskImage = circle;
+      grip.style.maskImage = circle;
+    }
   }
 
   function itemInitials(name) {
@@ -10320,15 +10389,19 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     var weaponSrc = shown ? cardWeaponImage(shown.n) : "";
     var inHand = !!(weaponSrc && cardHandRig(kind));
     var handImg = document.getElementById("cardWeapon");
-    if (handImg) {
+    var handWrap = document.getElementById("cardWeaponWrap");
+    var gripEl = document.getElementById("cardGrip");
+    if (handImg && handWrap) {
       if (inHand) {
         handImg.onload = layoutCardHand;
         if (handImg.getAttribute("src") !== weaponSrc) handImg.src = weaponSrc;
-        handImg.hidden = false;
+        handWrap.hidden = false;
         handImg.dataset.weapon = shown.n;
+        if (gripEl) gripEl.hidden = false;
         layoutCardHand();
       } else {
-        handImg.hidden = true;
+        handWrap.hidden = true;
+        if (gripEl) gripEl.hidden = true;
         delete handImg.dataset.weapon;
       }
     }
@@ -10610,16 +10683,69 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       }
     }
 
-    // The exact blade, laid along the one already painted in the hand.
+    // The exact blade, laid along the one already painted in the hand, graded
+    // to the painting's light and then gripped: the painted fist, taken from
+    // the card itself, goes back over the handle with a soft edge.
     var handEl = card.querySelector("#cardWeapon");
-    if (handEl && !handEl.hidden && handEl.complete && handEl.naturalWidth && cardImageSafe(handEl)) {
+    var handWrapEl = card.querySelector("#cardWeaponWrap");
+    if (handEl && handWrapEl && !handWrapEl.hidden && handEl.complete && handEl.naturalWidth && cardImageSafe(handEl)) {
       var handBox = cardHandBox();
       if (handBox) {
+        var fistX = artBox.x + handBox.x * k;
+        var fistY = artBox.y + handBox.y * k;
+        var reach = Math.max(10, artBox.w * 0.11);
+        var patch = Math.ceil(reach * 3);
+        var patchX = Math.round(fistX - patch / 2);
+        var patchY = Math.round(fistY - patch / 2);
+        var gripPatch = null;
+        try {
+          gripPatch = document.createElement("canvas");
+          gripPatch.width = patch;
+          gripPatch.height = patch;
+          var gc = gripPatch.getContext("2d");
+          gc.drawImage(ctx.canvas, patchX, patchY, patch, patch, 0, 0, patch, patch);
+          gc.globalCompositeOperation = "destination-in";
+          var soft = gc.createRadialGradient(patch / 2, patch / 2, 0, patch / 2, patch / 2, patch / 2);
+          soft.addColorStop(0, "rgba(0,0,0,1)");
+          soft.addColorStop(0.56, "rgba(0,0,0,1)");
+          soft.addColorStop(1, "rgba(0,0,0,0)");
+          gc.fillStyle = soft;
+          gc.fillRect(0, 0, patch, patch);
+        } catch (err) {
+          gripPatch = null;
+        }
+        var iw = Math.max(1, Math.round(handBox.w * k));
+        var ih = Math.max(1, Math.round(handBox.h * k));
+        var steel = document.createElement("canvas");
+        steel.width = iw;
+        steel.height = ih;
+        var sc = steel.getContext("2d");
+        sc.filter = "blur(0.6px) saturate(0.86) contrast(1.05) brightness(0.97)";
+        sc.drawImage(handEl, 0, 0, iw, ih);
+        sc.filter = "none";
+        sc.globalCompositeOperation = "source-atop";
+        var tint = sc.createLinearGradient(0, 0, iw, ih);
+        tint.addColorStop(0, "rgba(255, 206, 146, 0.22)");
+        tint.addColorStop(0.55, "rgba(150, 168, 190, 0.12)");
+        tint.addColorStop(1, "rgba(14, 22, 36, 0.26)");
+        sc.fillStyle = tint;
+        sc.fillRect(0, 0, iw, ih);
+        // A sheen across the steel, so the blade reads as a rounded edge lit
+        // from the painting's upper left rather than a flat decal.
+        var sheen = sc.createLinearGradient(0, ih, iw, 0);
+        sheen.addColorStop(0, "rgba(255, 240, 210, 0.34)");
+        sheen.addColorStop(0.18, "rgba(255, 232, 196, 0.12)");
+        sheen.addColorStop(0.42, "rgba(70, 84, 104, 0.06)");
+        sheen.addColorStop(0.78, "rgba(8, 12, 20, 0.22)");
+        sheen.addColorStop(1, "rgba(4, 6, 10, 0.4)");
+        sc.fillStyle = sheen;
+        sc.fillRect(0, 0, iw, ih);
         ctx.save();
-        ctx.translate(artBox.x + handBox.x * k, artBox.y + handBox.y * k);
+        ctx.translate(fistX, fistY);
         ctx.rotate(handBox.angle);
-        ctx.drawImage(handEl, -handBox.gripX * k, -handBox.gripY * k, handBox.w * k, handBox.h * k);
+        ctx.drawImage(steel, -handBox.gripX * k, -handBox.gripY * k, iw, ih);
         ctx.restore();
+        if (gripPatch) ctx.drawImage(gripPatch, patchX, patchY);
       }
     }
 
@@ -11504,10 +11630,46 @@ window.ER_CARD_WEAPONS={
     z-index: 3;
     max-width: none;
     pointer-events: none;
-    filter: drop-shadow(0 0 9px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 3px rgba(0, 0, 0, 0.9)) brightness(1.05);
+    filter: blur(0.35px) saturate(0.88) contrast(1.04) brightness(0.96) drop-shadow(0 0 7px rgba(0, 0, 0, 0.85)) drop-shadow(0 5px 14px rgba(0, 0, 0, 0.55));
+  }
+
+  .tcard-weapon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The scene's light, laid over the steel: warm where the painting is warm,
+     cool shadow where it is dark, so the weapon sits in the picture. */
+  .tcard-weapon-tint {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(160deg, rgba(255, 240, 210, 0.42) 0%, rgba(255, 232, 196, 0.16) 18%, rgba(70, 84, 104, 0.1) 44%, rgba(8, 12, 20, 0.26) 78%, rgba(4, 6, 10, 0.46) 100%),
+      linear-gradient(102deg, rgba(255, 208, 146, 0.3) 0%, rgba(150, 168, 190, 0.16) 52%, rgba(18, 26, 40, 0.3) 100%);
+    mix-blend-mode: soft-light;
+    -webkit-mask-image: var(--hand-mask, none);
+    mask-image: var(--hand-mask, none);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
   }
 
   .tcard-weapon[hidden] { display: none; }
+
+  /* The painted fist, laid back over the new grip: the fingers close on it. */
+  .tcard-grip {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: inherit;
+    background-size: cover;
+    background-position: 50% 20%;
+    pointer-events: none;
+  }
+
+  .tcard-grip[hidden] { display: none; }
 
   /* The exact armament the build carries, stood upright on a dark pane of
      glass over the painting. */
