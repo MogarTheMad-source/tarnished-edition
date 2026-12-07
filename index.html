@@ -2007,6 +2007,57 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
       radial-gradient(circle at 86% 94%, rgba(255, 255, 255, 0.1), transparent 34%);
   }
 
+  .card-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    color: var(--gold);
+    border-color: var(--line-strong);
+    letter-spacing: 0.12em;
+  }
+
+  .card-save:hover:not(:disabled) {
+    color: var(--gold-bright);
+    border-color: var(--gold);
+    background: rgba(201, 169, 95, 0.06);
+  }
+
+  .card-save:disabled { opacity: 0.6; cursor: progress; }
+
+  .card-save svg { width: 14px; height: 14px; flex: 0 0 auto; }
+
+  /* The finished picture, so a phone can hold it and put it in Photos. */
+  .card-shot-box {
+    width: min(430px, 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .card-shot-img {
+    display: block;
+    margin: 12px auto 0;
+    max-width: 100%;
+    max-height: 54vh;
+    border-radius: 10px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  }
+
+  .card-shot-note {
+    margin: 10px 0 0;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .card-shot-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
   .card-note {
     max-width: 366px;
     text-align: center;
@@ -2836,6 +2887,10 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
             <div class="tcard-foil"></div>
           </div>
         </div>
+        <button class="btn card-save" id="btnSaveCard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></svg>
+          Save card to photos
+        </button>
         <div class="card-note">The art follows the armament in your right hand — big weapon, blade, bow, or a staff or seal for magic. Change anything in the Builder and the card redraws.</div>
       </section>
       <section class="panel">
@@ -2870,6 +2925,21 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
       <button class="modal-x" id="buildModalClose" type="button" aria-label="Close">✕</button>
     </div>
     <div id="buildModalBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="cardShot" hidden>
+  <div class="modal-box card-shot-box" role="dialog" aria-modal="true" aria-labelledby="cardShotTitle">
+    <div class="modal-head">
+      <h3 id="cardShotTitle">Your card is ready</h3>
+      <button class="modal-x" id="cardShotClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <p class="card-shot-note">Saved as a picture. On a phone, press and hold the card and choose “Save to Photos”.</p>
+    <img class="card-shot-img" id="cardShotImg" alt="Your Tarnished card as a picture" />
+    <div class="card-shot-actions">
+      <a class="btn share" id="cardShotDownload" href="#" download="tarnished-card.jpg">Download again</a>
+      <button class="btn" id="cardShotDone" type="button">Done</button>
+    </div>
   </div>
 </div>
 
@@ -9550,7 +9620,347 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
       html += cardRow(slot.label, esc(item.n), esc(item.e), gearPalette(item.n).main);
     });
     document.getElementById("cardGearList").innerHTML = html;
-  }  /* ------------------------------------------------------------------ tabs */
+  }
+
+  /* ------------------------------------------------------- card picture */
+
+  // The card can leave the page as a picture. It is painted onto a canvas at
+  // photo size, reading the laid-out card as it goes, so the PNG carries the
+  // same frame, art and figures that are on screen.
+  var CARD_PICTURE_W = 1080;
+
+  function cardRoundRect(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function cardLinear(ctx, x0, y0, x1, y1, stops) {
+    var g = ctx.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach(function (stop) { g.addColorStop(stop[0], stop[1]); });
+    return g;
+  }
+
+  // One element's words at its laid-out box. Size, face, spacing and colour all
+  // come from the live card, so the picture keeps whatever the stylesheet says.
+  function cardPaintText(ctx, el, box, align, mode, k) {
+    var cs = getComputedStyle(el);
+    var size = (parseFloat(cs.fontSize) || 12) * k;
+    var family = cs.fontFamily || "Georgia, serif";
+    var weight = cs.fontWeight || "400";
+    var spacing = parseFloat(cs.letterSpacing);
+    spacing = isNaN(spacing) ? 0 : spacing * k;
+    var text = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (!text) return;
+    var setFont = function () { ctx.font = weight + " " + size + "px " + family; };
+    var widthOf = function (value) {
+      return ctx.measureText(value).width + spacing * Math.max(0, value.length - 1);
+    };
+    setFont();
+    if (mode === "clip" && widthOf(text) > box.w) {
+      while (text.length > 1 && widthOf(text + "…") > box.w) text = text.slice(0, -1);
+      text += "…";
+    } else if (mode === "shrink") {
+      while (size > 9 * k && widthOf(text) > box.w) {
+        size -= 0.5;
+        setFont();
+      }
+    }
+    ctx.fillStyle = cs.color;
+    ctx.textBaseline = "middle";
+    var y = box.y + box.h / 2;
+    var x = align === "right" ? box.x + box.w : align === "center" ? box.x + box.w / 2 : box.x;
+    if (spacing) {
+      // Letter-spaced small caps have to be set one glyph at a time.
+      var widths = [];
+      var total = 0;
+      var i;
+      for (i = 0; i < text.length; i++) {
+        widths.push(ctx.measureText(text[i]).width);
+        total += widths[i] + spacing;
+      }
+      total -= spacing;
+      var cx = align === "right" ? x - total : align === "center" ? x - total / 2 : x;
+      for (i = 0; i < text.length; i++) {
+        ctx.fillText(text[i], cx, y);
+        cx += widths[i] + spacing;
+      }
+    } else {
+      ctx.textAlign = align === "center" ? "center" : align === "right" ? "right" : "left";
+      ctx.fillText(text, x, y);
+    }
+    ctx.textAlign = "left";
+  }
+
+  function paintCardPicture(ctx, card, art) {
+    var cr = card.getBoundingClientRect();
+    var k = ctx.canvas.width / cr.width;
+    var W = ctx.canvas.width;
+    var H = ctx.canvas.height;
+    var at = function (target) {
+      var el = typeof target === "string" ? card.querySelector(target) : target;
+      if (!el) return null;
+      var r = el.getBoundingClientRect();
+      return { x: (r.left - cr.left) * k, y: (r.top - cr.top) * k, w: r.width * k, h: r.height * k };
+    };
+    var radiusOf = function (el, fallback) {
+      var value = parseFloat(getComputedStyle(el).borderRadius);
+      return isNaN(value) ? fallback : value * k;
+    };
+
+    var innerEl = card.querySelector(".tcard-inner");
+    var inner = at(innerEl);
+    var top = at(".tcard-top");
+    var artBox = at("#cardArt");
+    var statsBox = at("#cardStats");
+    var pad = inner.x;
+
+    // A photo file has no transparency, so the corners get the card's own
+    // dark backdrop instead of turning white in the photos app.
+    ctx.fillStyle = "#0c0a08";
+    ctx.fillRect(0, 0, W, H);
+
+    // The gold foil edge.
+    cardRoundRect(ctx, 0, 0, W, H, radiusOf(card, pad));
+    ctx.fillStyle = cardLinear(ctx, 0, 0, W * 0.36, H, [
+      [0, "#e9d5a0"], [0.22, "#8a6f34"], [0.45, "#dcc78d"], [0.72, "#6b5426"], [1, "#edd9a4"]
+    ]);
+    ctx.fill();
+
+    // The black face, with everything on it kept inside the rounded corners.
+    cardRoundRect(ctx, inner.x, inner.y, inner.w, inner.h, radiusOf(innerEl, 12 * k));
+    ctx.fillStyle = "#0c0a08";
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+
+    // The painting, cropped the way the card crops its cover image.
+    if (art && art.naturalWidth) {
+      var scale = Math.max(artBox.w / art.naturalWidth, artBox.h / art.naturalHeight);
+      var dw = art.naturalWidth * scale;
+      var dh = art.naturalHeight * scale;
+      ctx.drawImage(art, artBox.x + (artBox.w - dw) / 2, artBox.y + (artBox.h - dh) * 0.2, dw, dh);
+    }
+    var fade = ctx.createLinearGradient(0, artBox.y, 0, artBox.y + artBox.h);
+    fade.addColorStop(0, "rgba(12,10,8,0)");
+    fade.addColorStop(0.48, "rgba(12,10,8,0)");
+    fade.addColorStop(0.72, "rgba(12,10,8,0.4)");
+    fade.addColorStop(1, "rgba(12,10,8,1)");
+    ctx.fillStyle = fade;
+    ctx.fillRect(artBox.x, artBox.y, artBox.w, artBox.h);
+
+    // The affinity halo behind the words.
+    var edge = (card.style.getPropertyValue("--edge") || "").trim() || "#e8edf5";
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = 0.26;
+    ctx.translate(inner.x + inner.w / 2, inner.y + inner.h * 0.26);
+    ctx.scale(1, 0.8);
+    var halo = ctx.createRadialGradient(0, 0, 0, 0, 0, inner.w * 0.66);
+    halo.addColorStop(0, edge);
+    halo.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = halo;
+    ctx.fillRect(-inner.w, -inner.w, inner.w * 2, inner.w * 2);
+    ctx.restore();
+
+    // The header bar with the level, the rank and the class.
+    ctx.fillStyle = cardLinear(ctx, 0, top.y, 0, top.y + top.h, [[0, "#151109"], [1, "#0c0a08"]]);
+    ctx.fillRect(top.x, top.y, top.w, top.h);
+    ctx.fillStyle = "rgba(201,169,95,0.3)";
+    ctx.fillRect(top.x, top.y + top.h - k, top.w, k);
+
+    var levelBox = at("#cardLevelTop");
+    if (levelBox) {
+      cardRoundRect(ctx, levelBox.x, levelBox.y, levelBox.w, levelBox.h, levelBox.h / 2);
+      var pill = ctx.createRadialGradient(
+        levelBox.x + levelBox.w / 2, levelBox.y + levelBox.h * 0.28, 0,
+        levelBox.x + levelBox.w / 2, levelBox.y + levelBox.h * 0.28, levelBox.h * 0.9
+      );
+      pill.addColorStop(0, "#2c2214");
+      pill.addColorStop(1, "#0f0c08");
+      ctx.fillStyle = pill;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(201,169,95,0.6)";
+      ctx.lineWidth = Math.max(1, k);
+      ctx.stroke();
+      cardPaintText(ctx, card.querySelector("#cardLevelTop"), levelBox, "center", "", k);
+    }
+    var rankBox = at(".tcard-rank");
+    if (rankBox) cardPaintText(ctx, card.querySelector(".tcard-rank"), rankBox, "left", "", k);
+    var classBox = at(".tcard-class");
+    if (classBox) cardPaintText(ctx, card.querySelector(".tcard-class"), classBox, "right", "", k);
+
+    // The name and the armament line.
+    var nameBox = at("#cardName");
+    if (nameBox) cardPaintText(ctx, card.querySelector("#cardName"), nameBox, "left", "shrink", k);
+    var gearBox = at("#cardGear");
+    if (gearBox) cardPaintText(ctx, card.querySelector("#cardGear"), gearBox, "left", "clip", k);
+
+    // The four figures, with their rules.
+    if (statsBox) {
+      ctx.fillStyle = "rgba(201,169,95,0.3)";
+      ctx.fillRect(statsBox.x, statsBox.y, statsBox.w, k);
+      var cells = card.querySelectorAll("#cardStats .card-stat");
+      for (var i = 0; i < cells.length; i++) {
+        var cell = cells[i];
+        var cellBox = at(cell);
+        if (!cellBox) continue;
+        if (i < cells.length - 1) {
+          ctx.fillStyle = "rgba(201,169,95,0.16)";
+          ctx.fillRect(cellBox.x + cellBox.w - k, cellBox.y, k, cellBox.h);
+        }
+        var labelEl = cell.querySelector("span");
+        var labelBox = at(labelEl);
+        if (labelBox) cardPaintText(ctx, labelEl, labelBox, "center", "", k);
+        var valueEl = cell.querySelector("b");
+        var valueBox = at(valueEl);
+        if (valueBox) cardPaintText(ctx, valueEl, valueBox, "center", "shrink", k);
+      }
+    }
+
+    // The foil sheen across the finished card.
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = 0.45;
+    var foil = ctx.createLinearGradient(
+      inner.x + inner.w * 0.12, inner.y + inner.h,
+      inner.x + inner.w, inner.y + inner.h * 0.06
+    );
+    foil.addColorStop(0.34, "rgba(255,255,255,0)");
+    foil.addColorStop(0.45, "rgba(255,255,255,0.14)");
+    foil.addColorStop(0.54, "rgba(255,255,255,0)");
+    ctx.fillStyle = foil;
+    ctx.fillRect(inner.x, inner.y, inner.w, inner.h);
+    [[0.16, 0.09, 0.13], [0.86, 0.94, 0.1]].forEach(function (spot) {
+      var gx = inner.x + inner.w * spot[0];
+      var gy = inner.y + inner.h * spot[1];
+      var glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, inner.w * 0.34);
+      glow.addColorStop(0, "rgba(255,255,255," + spot[2] + ")");
+      glow.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(inner.x, inner.y, inner.w, inner.h);
+    });
+    ctx.restore();
+
+    // A hairline where the face meets the frame.
+    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.lineWidth = Math.max(1, k);
+    cardRoundRect(ctx, inner.x + k / 2, inner.y + k / 2, inner.w - k, inner.h - k, radiusOf(innerEl, 12 * k));
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function cardArtSource() {
+    var art = document.getElementById("cardArt");
+    var bg = art ? getComputedStyle(art).backgroundImage : "";
+    var found = /url\(["']?([^"')]+)["']?\)/.exec(bg || "");
+    return found ? found[1] : "";
+  }
+
+  function buildCardPicture(done) {
+    var card = document.getElementById("tarnishCard");
+    var cr = card ? card.getBoundingClientRect() : null;
+    if (!cr || !cr.width || !cr.height) { done(null); return; }
+    var make = function (art) {
+      try {
+        var canvas = document.createElement("canvas");
+        canvas.width = CARD_PICTURE_W;
+        canvas.height = Math.round(CARD_PICTURE_W * cr.height / cr.width);
+        var ctx = canvas.getContext("2d");
+        if (!ctx) { done(null); return; }
+        paintCardPicture(ctx, card, art);
+        done(canvas);
+      } catch (err) {
+        done(null);
+      }
+    };
+    var src = cardArtSource();
+    if (!src) { make(null); return; }
+    var img = new Image();
+    img.onload = function () { make(img); };
+    img.onerror = function () { make(null); };
+    img.src = src;
+  }
+
+  function cardFileName() {
+    var slug = (state.name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return (slug ? "tarnished-card-" + slug : "tarnished-card") + ".jpg";
+  }
+
+  var cardShotEl = document.getElementById("cardShot");
+  var cardShotImg = document.getElementById("cardShotImg");
+  var cardShotLink = document.getElementById("cardShotDownload");
+  var cardShotUrl = "";
+
+  function hideCardShot() {
+    if (cardShotEl) cardShotEl.hidden = true;
+    if (cardShotUrl) {
+      URL.revokeObjectURL(cardShotUrl);
+      cardShotUrl = "";
+    }
+  }
+
+  function showCardShot(url) {
+    if (cardShotImg) cardShotImg.src = url;
+    if (cardShotLink) {
+      cardShotLink.href = url;
+      cardShotLink.download = cardFileName();
+    }
+    if (cardShotEl) cardShotEl.hidden = false;
+  }
+
+  // Draw the card, hand it to the browser as a download, and show it so a phone
+  // can put it in Photos with a press and hold.
+  function saveCardPicture() {
+    var btn = document.getElementById("btnSaveCard");
+    var markup = btn ? btn.innerHTML : "";
+    var restore = function () {
+      if (!btn) return;
+      btn.disabled = false;
+      btn.innerHTML = markup;
+    };
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Drawing your card…";
+    }
+    var draw = function () {
+      buildCardPicture(function (canvas) {
+        if (!canvas || !canvas.toBlob) {
+          restore();
+          toast("Couldn't draw the card — try again.");
+          return;
+        }
+        // A photo wants a photo file: JPEG keeps the card crisp and small.
+        canvas.toBlob(function (blob) {
+          restore();
+          if (!blob) {
+            toast("Couldn't draw the card — try again.");
+            return;
+          }
+          if (cardShotUrl) URL.revokeObjectURL(cardShotUrl);
+          cardShotUrl = URL.createObjectURL(blob);
+          var link = document.createElement("a");
+          link.href = cardShotUrl;
+          link.download = cardFileName();
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          showCardShot(cardShotUrl);
+          sfx("up");
+        }, "image/jpeg", 0.93);
+      });
+    };
+    var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : null;
+    if (fonts && fonts.then) fonts.then(draw); else draw();
+  }
+
+  /* ------------------------------------------------------------------ tabs */
 
   function activateTab(name) {
     var current = document.querySelector(".tab-btn.on");
@@ -9646,6 +10056,23 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     });
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && !buildModalEl.hidden) closeBuildModal();
+    });
+  }
+
+  // Saving the card as a picture, and the sheet that shows the finished PNG.
+  var saveCardBtn = document.getElementById("btnSaveCard");
+  if (saveCardBtn) saveCardBtn.addEventListener("click", saveCardPicture);
+
+  if (cardShotEl) {
+    cardShotEl.addEventListener("click", function (event) {
+      if (event.target === cardShotEl) hideCardShot();
+    });
+    var cardShotClose = document.getElementById("cardShotClose");
+    if (cardShotClose) cardShotClose.addEventListener("click", hideCardShot);
+    var cardShotDone = document.getElementById("cardShotDone");
+    if (cardShotDone) cardShotDone.addEventListener("click", hideCardShot);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !cardShotEl.hidden) hideCardShot();
     });
   }
 
