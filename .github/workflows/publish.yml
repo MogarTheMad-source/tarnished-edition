@@ -54,6 +54,13 @@ jobs:
             echo "no pending update"
           fi
 
+      - name: Bake in the card art
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/art-venv
+          /tmp/art-venv/bin/pip install --quiet pillow
+          /tmp/art-venv/bin/python scripts/inline_card_art.py
+
       - name: Draw the home-screen icons
         run: |
           set -euo pipefail
