@@ -429,6 +429,17 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
   .name-input:focus { outline: none; border-bottom-color: var(--gold); }
   .name-input::placeholder { color: var(--dim); }
 
+  /* Off-screen copy of the build name, used to measure how wide the name is so
+     it can shrink to fit its field; see fitBuildName in app.js. */
+  .name-ruler {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    visibility: hidden;
+    white-space: pre;
+    pointer-events: none;
+  }
+
   .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
   /* Content toggles read as settings, not as another pair of action buttons. */
@@ -1834,9 +1845,11 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
     .top { gap: 8px; position: static; padding: 10px 12px 12px; }
     .brand-title { font-size: 21px; }
     .brand-sub { font-size: 11px; }
-    /* Brand and build name share the first row, so the header stops eating a
-       quarter of the screen before any of the build is visible. */
-    .name-wrap { flex: 1 1 120px; min-width: 0; }
+    /* The build name gets a row of its own. Beside the brand there are only
+       about 150px left, which cut names like "Level 150 Heavy Knight" short;
+       on a full row the whole name fits. Very long names shrink to fit instead
+       of being clipped (see fitBuildName in app.js). */
+    .name-wrap { flex: 1 1 100%; min-width: 0; }
     .name-input { font-size: 16px; min-height: 44px; }
     .top-actions .btn { min-height: 44px; padding: 0 12px; }
     .top-group { padding-left: 0; margin-left: 0; border-left: 0; }
@@ -8538,6 +8551,7 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
 
   function render() {
     document.getElementById("buildName").value = state.name;
+    fitBuildName();
     var t = totals();
     document.getElementById("armamentWeight").textContent = t.armamentWeight.toFixed(1) + " wt";
     document.getElementById("armorWeight").textContent =
@@ -8867,10 +8881,40 @@ window.ER_AR={"tiers":[[1.75,"S"],[1.4,"A"],[0.9,"B"],[0.6,"C"],[0.25,"D"],[0.01
     toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
   }
 
-  document.getElementById("buildName").addEventListener("input", function (event) {
+  /* A build name can run to 60 characters, which is wider than the field on a
+     narrow screen. Rather than chopping the end off, the text shrinks until the
+     whole name fits; it goes back to the stylesheet size whenever the name fits
+     at that size. An off-screen copy of the text does the measuring. */
+  var nameField = document.getElementById("buildName");
+  var nameRuler = document.createElement("span");
+  nameRuler.className = "name-ruler";
+  nameRuler.setAttribute("aria-hidden", "true");
+  document.body.appendChild(nameRuler);
+
+  function fitBuildName() {
+    if (!nameField) return;
+    nameField.style.fontSize = "";
+    var style = window.getComputedStyle(nameField);
+    var size = parseFloat(style.fontSize) || 16;
+    var text = nameField.value || nameField.placeholder || "";
+    var avail = nameField.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (!text || avail <= 0) return;
+    nameRuler.style.font = style.fontStyle + " " + style.fontWeight + " " + size + "px " + style.fontFamily;
+    nameRuler.textContent = text;
+    var width = nameRuler.getBoundingClientRect().width;
+    if (!width || width <= avail) return;
+    nameField.style.fontSize = Math.max(11, Math.floor(size * avail / width)) + "px";
+  }
+
+  nameField.addEventListener("input", function (event) {
     state.name = event.target.value;
     persist();
+    fitBuildName();
   });
+
+  window.addEventListener("resize", fitBuildName);
+  window.addEventListener("orientationchange", fitBuildName);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBuildName);
 
   function savedBuilds() {
     try {
