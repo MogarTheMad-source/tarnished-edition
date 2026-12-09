@@ -1853,6 +1853,10 @@ window.ER_STATUS={"Antspur Rapier":{"a":{"Blood":["Scarlet rot",57,82],"Cold":["
     .name-input { font-size: 16px; min-height: 44px; }
     .top-actions .btn { min-height: 44px; padding: 0 12px; }
     .top-group { padding-left: 0; margin-left: 0; border-left: 0; }
+    /* Save/Load/New/Copy/Share stayed on one line, which ran off the right edge
+       of narrow phones. The row now wraps, so every button stays in view. */
+    .top-actions { width: 100%; min-width: 0; }
+    .top-actions .top-group { flex-wrap: wrap; min-width: 0; }
     main { padding-bottom: 26px; }
     .builder { grid-template-columns: 1fr; }
     .col-left, .col-right, .col-mid { grid-row: auto; grid-column: auto; }
